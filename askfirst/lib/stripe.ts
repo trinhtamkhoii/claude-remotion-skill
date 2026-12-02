@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 
 /**
  * Minimal Stripe client over the REST API (no SDK, so no new dependencies).
- * Prices are created inline in Checkout, so no products need to be set up in the Stripe dashboard.
+ * Checkout uses prices with lookup keys askfirst_monthly / askfirst_yearly when they exist, else inline prices.
  */
 
 type Params = Record<string, string | number | boolean | undefined>;
