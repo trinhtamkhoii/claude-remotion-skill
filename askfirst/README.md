@@ -25,7 +25,7 @@ We never store what people submit, only counts and verdicts.
 3. **Environment variables** (Settings → Environment Variables), see `.env.example`:
    - Required: `ANTHROPIC_API_KEY`, `ADMIN_KEY`.
    - Google sign-in: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (redirect URI `https://<site>/api/auth/google/callback`).
-   - Payments: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook URL `https://<site>/api/billing/webhook`).
+   - Payments: `STRIPE_SECRET_KEY` only. Webhook URL `https://<site>/api/billing/webhook`; events are re-fetched from Stripe, so `STRIPE_WEBHOOK_SECRET` is optional (adds signature checks).
      Also turn on Stripe → Settings → Billing → **Customer portal** so "Manage or cancel plan" works.
    - Emails (sign-in links and family alerts): `RESEND_API_KEY`, `EMAIL_FROM`. Needs a domain you own.
 4. Redeploy after changing variables.
