@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "AskFirst Shield: scam blocker for families",
+  "short_name": "AskFirst Shield",
+  "version": "1.0.0",
+  "description": "Blocks scam and fake-shop websites, stops fake virus warnings, and tells your family. In your own language.",
+  "homepage_url": "https://askfirst.now/shield",
+  "permissions": ["storage", "declarativeNetRequest", "webNavigation", "contextMenus", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["i18n.js", "content.js"], "run_at": "document_idle" }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AskFirst Shield",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "web_accessible_resources": [{ "resources": ["blocked.html", "blocked.js", "i18n.js"], "matches": ["<all_urls>"] }]
+}
