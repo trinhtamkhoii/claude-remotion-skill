@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import LoginBox from "./LoginBox";
-import TrialBox from "./TrialBox";
+import TrialBox, { type PlanInfo } from "./TrialBox";
+import { t as tr, uiLang, type UIKey } from "@/lib/ui";
 
 type Verdict = {
   verdict: "scam" | "suspicious" | "likely_safe" | "not_sure";
@@ -27,15 +28,10 @@ export type Me = {
     trialDays: number;
     monthly: number;
     yearly: number;
+    plans: PlanInfo[];
   };
 };
 
-const LABELS: Record<Verdict["verdict"], string> = {
-  scam: "🛑 This is a scam",
-  suspicious: "⚠️ Be careful",
-  likely_safe: "✅ Looks OK",
-  not_sure: "❔ Not sure yet",
-};
 
 // Minimal typing for the browser speech recognition API (not in TS's DOM lib).
 type Recognition = {
@@ -63,6 +59,8 @@ async function resizeImage(file: File): Promise<string> {
 
 export default function Checker({ parentMode = false }: { parentMode?: boolean }) {
   const [me, setMe] = useState<Me | null>(null);
+  const [lang, setLang] = useState("en");
+  const t = (key: UIKey, vars?: Record<string, string | number>) => tr(lang, key, vars);
   const [text, setText] = useState("");
   const [showType, setShowType] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -90,6 +88,7 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
   }
 
   useEffect(() => {
+    setLang(uiLang(navigator.language));
     const w = window as unknown as SpeechWindow;
     setCanListen(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
     fetch("/api/visit", { method: "POST" }).catch(() => {});
@@ -147,7 +146,7 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
       const img = await resizeImage(f);
       runCheck("", img);
     } catch {
-      setError("Sorry, we couldn't open that picture. Please try a different one.");
+      setError(t("errPicture"));
     }
   }
 
@@ -165,7 +164,7 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
     setResult(null);
     setFamilyAlerted(false);
     if (!t.trim() && !image) {
-      setError("Please add a screenshot, or type or say what you want checked.");
+      setError(tr(lang, "errEmpty"));
       return;
     }
     recRef.current?.stop();
@@ -192,7 +191,7 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
         setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       }
     } catch {
-      setError("We couldn't connect. Please check your internet and try again.");
+      setError(tr(lang, "errConnect"));
     } finally {
       setLoading(false);
     }
@@ -211,7 +210,7 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
   }
 
   async function shareWithFamily(v: Verdict) {
-    const msg = `I checked something with AskFirst: ${LABELS[v.verdict]}. ${v.headline}`;
+    const msg = `AskFirst: ${tr(lang, v.verdict)}. ${v.headline}`;
     if (navigator.share) {
       try {
         await navigator.share({ text: msg });
@@ -244,42 +243,42 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
           <span className="mega-icon" aria-hidden="true">
             📷
           </span>
-          {loading ? "Checking… about 20 seconds" : "Check a screenshot"}
+          {loading ? t("checking") : t("mega")}
         </button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
         <p id="mega-help" className="hint center">
-          Take a screenshot of the strange message, then tap the big button and choose it.
+          {t("megaHelp")}
         </p>
 
         {freeLeft !== null && freeLeft > 0 && (
           <p className="hint center">
-            {freeLeft} free {freeLeft === 1 ? "check" : "checks"} left. No sign-up needed.
+            {freeLeft === 1 ? t("freeLeftOne") : t("freeLeft", { n: freeLeft })}
           </p>
         )}
 
         {!showType ? (
           <button type="button" className="link-btn" onClick={() => setShowType(true)}>
-            Or type, paste or say it instead
+            {t("typeInstead")}
           </button>
         ) : (
           <div className="typebox">
             <label className="big" htmlFor="msg">
-              What do you want to check?
+              {t("whatCheck")}
             </label>
             <textarea
               id="msg"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Paste the message here, or tell us what the caller said…"
+              placeholder={t("placeholder")}
             />
             <div className="row">
               {canListen && (
                 <button type="button" onClick={toggleListening} className={listening ? "listening" : ""} aria-pressed={listening}>
-                  {listening ? "⏹ Stop listening" : "🎤 Say it out loud"}
+                  {listening ? t("stopListening") : t("sayIt")}
                 </button>
               )}
               <button type="button" className="primary" onClick={() => runCheck(text)} disabled={loading}>
-                {loading ? "Checking…" : "Check it for me"}
+                {loading ? t("checkingShort") : t("checkIt")}
               </button>
             </div>
           </div>
@@ -294,25 +293,25 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
 
       {result && (
         <div ref={resultRef} className={`card result v-${result.verdict}`} aria-live="polite">
-          <span className="badge">{LABELS[result.verdict]}</span>
+          <span className="badge">{t(result.verdict)}</span>
           <h2>{result.headline}</h2>
 
           <div className="row">
             <button type="button" className="primary" onClick={() => speak(result)}>
-              🔊 Read it to me
+              {t("readIt")}
             </button>
             <button type="button" onClick={() => shareWithFamily(result)}>
-              👪 Send to family
+              {t("sendFamily")}
             </button>
           </div>
 
           {familyAlerted && (
-            <div className="family-alert">✉️ We've emailed your family so they can check in with you.</div>
+            <div className="family-alert">{t("familyEmailed")}</div>
           )}
 
           {result.reasons.length > 0 && (
             <>
-              <h3>Why we think so</h3>
+              <h3>{t("why")}</h3>
               <ul>
                 {result.reasons.map((r) => (
                   <li key={r}>{r}</li>
@@ -323,7 +322,7 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
 
           {result.what_to_do.length > 0 && (
             <>
-              <h3>What to do now</h3>
+              <h3>{t("whatToDo")}</h3>
               <ol>
                 {result.what_to_do.map((r) => (
                   <li key={r}>{r}</li>
@@ -334,13 +333,13 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
 
           {result.shopping_note && (
             <>
-              <h3>About this product</h3>
+              <h3>{t("aboutProduct")}</h3>
               <p>{result.shopping_note}</p>
             </>
           )}
 
           {result.tell_family && !familyAlerted && (
-            <div className="family-alert">Please tell a family member or someone you trust about this today.</div>
+            <div className="family-alert">{t("tellFamily")}</div>
           )}
 
           <button
@@ -352,7 +351,7 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
-            Check something else
+            {t("checkAnother")}
           </button>
         </div>
       )}
@@ -372,14 +371,9 @@ export default function Checker({ parentMode = false }: { parentMode?: boolean }
               </>
             ) : (
               <>
-                <h2 id="gate-title">Try AskFirst Family free</h2>
-                <p>Keep checking without limits, and protect Mum and Dad too.</p>
-                <TrialBox
-                  monthly={me.features.monthly}
-                  yearly={me.features.yearly}
-                  trialDays={me.features.trialDays}
-                  onNeedLogin={() => setGate("login")}
-                />
+                <h2 id="gate-title">Protect your family, free for {me.features.trialDays} days</h2>
+                <p>Unlimited checks, AskFirst Shield on their computer, and an alert to you the moment a scam shows up.</p>
+                <TrialBox plans={me.features.plans} trialDays={me.features.trialDays} onNeedLogin={() => setGate("login")} />
               </>
             )}
             <button type="button" className="huge" onClick={() => setGate(null)}>

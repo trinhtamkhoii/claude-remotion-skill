@@ -2,23 +2,26 @@
 
 import { useState } from "react";
 
+export type PlanInfo = { tier: "solo" | "family"; name: string; parents: number; monthly: number; yearly: number };
+
 export default function TrialBox({
-  monthly,
-  yearly,
+  plans,
   trialDays,
   next = "/",
   onNeedLogin,
 }: {
-  monthly: number;
-  yearly: number;
+  plans: PlanInfo[];
   trialDays: number;
   next?: string;
   onNeedLogin?: () => void;
 }) {
-  const [plan, setPlan] = useState<"month" | "year">("month");
+  const [tier, setTier] = useState<PlanInfo["tier"]>("family");
+  const [billing, setBilling] = useState<"year" | "month">("year");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const saving = Math.round((1 - yearly / (monthly * 12)) * 100);
+  const chosen = plans.find((p) => p.tier === tier) ?? plans[0];
+  const price = billing === "year" ? `$${chosen.yearly}/year` : `$${chosen.monthly.toFixed(2)}/month`;
+  const saving = Math.round((1 - chosen.yearly / (chosen.monthly * 12)) * 100);
 
   async function start() {
     setError("");
@@ -27,7 +30,7 @@ export default function TrialBox({
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, next }),
+        body: JSON.stringify({ plan: billing, tier, next }),
       });
       const data = await res.json();
       if (res.status === 401 && onNeedLogin) {
@@ -47,39 +50,37 @@ export default function TrialBox({
   return (
     <div className="stack">
       <div className="plans" role="radiogroup" aria-label="Choose a plan">
-        <button
-          type="button"
-          role="radio"
-          aria-checked={plan === "month"}
-          className={`plan ${plan === "month" ? "on" : ""}`}
-          onClick={() => setPlan("month")}
-        >
-          <b>${monthly.toFixed(2)}</b>
-          <span>per month</span>
+        {plans.map((p) => (
+          <button
+            key={p.tier}
+            type="button"
+            role="radio"
+            aria-checked={tier === p.tier}
+            className={`plan ${tier === p.tier ? "on" : ""}`}
+            onClick={() => setTier(p.tier)}
+          >
+            <span className="plan-name">{p.name}</span>
+            <b>${(p.yearly / 12).toFixed(2)}</b>
+            <span>a month, paid yearly</span>
+            <span className="plan-who">{p.parents === 1 ? "1 parent" : `Up to ${p.parents} parents`}</span>
+            {p.tier === "family" && <em>Most popular</em>}
+          </button>
+        ))}
+      </div>
+      <div className="billing-toggle" role="radiogroup" aria-label="How often to pay">
+        <button type="button" role="radio" aria-checked={billing === "year"} className={billing === "year" ? "on" : ""} onClick={() => setBilling("year")}>
+          Yearly ${chosen.yearly} {saving > 0 && <small>save {saving}%</small>}
         </button>
-        <button
-          type="button"
-          role="radio"
-          aria-checked={plan === "year"}
-          className={`plan ${plan === "year" ? "on" : ""}`}
-          onClick={() => setPlan("year")}
-        >
-          <b>${yearly}</b>
-          <span>per year</span>
-          {saving > 0 && <em>Save {saving}%</em>}
+        <button type="button" role="radio" aria-checked={billing === "month"} className={billing === "month" ? "on" : ""} onClick={() => setBilling("month")}>
+          Monthly ${chosen.monthly.toFixed(2)}
         </button>
       </div>
-      <ul className="ticks">
-        <li>Unlimited checks for you and your parents</li>
-        <li>An email to you when Mum or Dad finds a scam</li>
-        <li>Answers in their own language, read out loud</li>
-      </ul>
       <button type="button" className="primary huge" onClick={start} disabled={loading}>
-        {loading ? "Opening secure checkout…" : `Start ${trialDays}-day free trial`}
+        {loading ? "Opening secure checkout…" : `Start my ${trialDays}-day free trial`}
       </button>
       <p className="hint center">
-        $0 today. Then ${plan === "month" ? `${monthly.toFixed(2)}/month` : `${yearly}/year`} after {trialDays} days.
-        Cancel anytime in one tap. Apple Pay, Google Pay or card, through Stripe.
+        $0 today. We email you before the trial ends. Then {price}. Cancel anytime in two taps. Apple Pay, Google Pay or card,
+        through Stripe.
       </p>
       {error && (
         <p className="error" role="alert">
