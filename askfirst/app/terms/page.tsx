@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "../LegalPage";
 import { SUPPORT_EMAIL } from "../SiteFooter";
-import { config } from "@/lib/config";
+import { config, PLANS, type Tier } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Terms of service · AskFirst" };
 
+function price(tier: Tier): string {
+  const p = PLANS[tier];
+  const who = p.parents === 1 ? "1 parent" : `up to ${p.parents} parents`;
+  return `${p.name} (${who}) costs US$${(p.monthlyCents / 100).toFixed(2)} per month or US$${p.yearlyCents / 100} per year`;
+}
+
 export default function Terms() {
-  const monthly = (config.priceMonthlyCents / 100).toFixed(2);
-  const yearly = config.priceYearlyCents / 100;
   return (
     <LegalPage title="Terms of service" updated="2 December 2026">
       <p>By using AskFirst at askfirst.now you agree to these terms. Please read them; they’re short.</p>
@@ -25,8 +29,8 @@ export default function Terms() {
       <ul>
         <li>Anyone can make {config.freeChecks} free checks. After that you need an account.</li>
         <li>
-          AskFirst Family costs US${monthly} per month or US${yearly} per year and starts with a {config.trialDays}-day free
-          trial. We ask for a card to start the trial but charge nothing until it ends.
+          {price("solo")}. {price("family")}. Both start with a {config.trialDays}-day free trial. We ask for a card to start
+          the trial but charge nothing until it ends.
         </li>
         <li>
           If you don’t cancel before the trial ends, your plan starts and renews automatically each month or year until you
