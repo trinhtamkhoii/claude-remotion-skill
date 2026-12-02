@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { syncCheckoutSession } from "@/lib/billing";
-import { config } from "@/lib/config";
+import { config, PLANS } from "@/lib/config";
 import { getFamily } from "@/lib/family";
 import { getSessionEmail } from "@/lib/session";
 import { getStore } from "@/lib/store";
@@ -41,6 +41,13 @@ export async function GET(req: Request) {
       trialDays: config.trialDays,
       monthly: config.priceMonthlyCents / 100,
       yearly: config.priceYearlyCents / 100,
+      plans: (["solo", "family"] as const).map((tier) => ({
+        tier,
+        name: PLANS[tier].name,
+        parents: PLANS[tier].parents,
+        monthly: PLANS[tier].monthlyCents / 100,
+        yearly: PLANS[tier].yearlyCents / 100,
+      })),
     },
   });
 }
