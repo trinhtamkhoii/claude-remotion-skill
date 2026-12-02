@@ -58,7 +58,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const goal = 100;
   return (
     <main className="wrap">
-      <h1>SurePause test results</h1>
+      <h1>AskFirst test results</h1>
       <p>
         Goal: <strong>{goal} signups</strong> who come back and use the checker. Progress:{" "}
         <strong>

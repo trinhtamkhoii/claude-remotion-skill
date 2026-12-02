@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SurePause: Is it a scam? Pause and check first",
+  title: "AskFirst: Is it a scam? Ask first, before you pay",
   description:
     "A free, simple scam checker for older adults and their families. Paste a message, describe a call, or add a screenshot and get a clear answer in plain words.",
 };

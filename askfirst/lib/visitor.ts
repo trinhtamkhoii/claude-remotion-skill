@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { randomUUID } from "crypto";
 
-const COOKIE = "sp_vid";
+const COOKIE = "af_vid";
 
 /** Anonymous visitor id kept in a cookie, used only for counting and free-check limits. */
 export async function getVisitorId(): Promise<string> {

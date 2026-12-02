@@ -1,4 +1,4 @@
-# SurePause: scam checker test website
+# AskFirst: scam checker test website
 
 A simple website to test whether people want a scam checker before we build the phone app.
 
@@ -11,7 +11,7 @@ We never store what people submit, only counts.
 ## Go live (about 30 minutes)
 
 1. **Claude API key**: go to platform.claude.com → API keys → create a key. Add a spending limit in Billing (for example $50/month) to start.
-2. **Vercel**: sign up at vercel.com with GitHub → "Add New Project" → pick this repository → set **Root Directory** to `surepause`.
+2. **Vercel**: sign up at vercel.com with GitHub → "Add New Project" → pick this repository → set **Root Directory** to `askfirst`.
 3. **Storage**: in the Vercel project → Storage / Marketplace → add **Upstash for Redis** (free tier). It fills in `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for you.
 4. **Settings → Environment Variables**: add `ANTHROPIC_API_KEY` and `ADMIN_KEY` (any long random password). See `.env.example`.
 5. Deploy. Then connect your own domain in Vercel → Domains.
@@ -19,7 +19,7 @@ We never store what people submit, only counts.
 ## Run on your computer
 
 ```bash
-cd surepause
+cd askfirst
 cp .env.example .env.local   # fill in ANTHROPIC_API_KEY and ADMIN_KEY
 npm install
 npm run dev                  # open http://localhost:3000

@@ -6,13 +6,13 @@ export default function Home() {
     <main className="wrap">
       <header className="top">
         <a className="logo" href="/">
-          Sure<span>Pause</span>
+          Ask<span>First</span>
         </a>
         <a href="#family">For families</a>
       </header>
 
       <section className="hero">
-        <h1>Is it a scam? Pause and check first.</h1>
+        <h1>Is it a scam? Ask first.</h1>
         <p className="lead">
           Got a strange text, email, phone call or online deal? Tell us about it and get a clear answer in plain
           words. Free and simple.
@@ -84,7 +84,7 @@ export default function Home() {
       </section>
 
       <footer>
-        SurePause gives general guidance using AI and may make mistakes. It is not a bank, the police, or a lawyer. In an
+        AskFirst gives general guidance using AI and may make mistakes. It is not a bank, the police, or a lawyer. In an
         emergency, call your local emergency number.
       </footer>
     </main>

@@ -144,7 +144,7 @@ export default function Checker() {
   }
 
   function shareText(v: Verdict) {
-    return `I checked something with SurePause: ${LABELS[v.verdict]}. ${v.headline}`;
+    return `I checked something with AskFirst: ${LABELS[v.verdict]}. ${v.headline}`;
   }
 
   async function shareWithFamily(v: Verdict) {
@@ -286,7 +286,7 @@ export default function Checker() {
         <div className="modal-back" role="dialog" aria-modal="true" aria-labelledby="signup-title">
           <div className="modal">
             <h2 id="signup-title">Keep checking for free</h2>
-            <p>Enter your email to keep using SurePause. It's free, and we'll never share your email.</p>
+            <p>Enter your email to keep using AskFirst. It's free, and we'll never share your email.</p>
             <SignupForm
               source="limit"
               onDone={() => {
