@@ -199,3 +199,57 @@ input[type="text"] {
 .linkcard code { display: block; word-break: break-all; font-size: 0.85rem; background: var(--bg); padding: 8px; border-radius: 8px; }
 .account-footer { margin: 10px 0 50px; }
 .hero .row .btn { flex: 1 1 220px; }
+
+/* --- Landing v3: wow --- */
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; font-weight: 800; color: var(--brand); margin: 0 0 8px; }
+.hl { color: var(--brand); background: linear-gradient(transparent 62%, #f2d98a 62%); }
+.hero-split { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 820px) { .hero-split { grid-template-columns: 1.15fr 0.85fr; } }
+.phone {
+  justify-self: center; width: 280px; border-radius: 38px; padding: 12px; background: #1b2430;
+  box-shadow: 0 24px 60px rgba(27, 36, 48, 0.28); transform: rotate(2deg);
+}
+.phone-screen { background: #f4f1ea; border-radius: 28px; padding: 18px 14px; font-size: 0.78rem; position: relative; min-height: 420px; }
+.phone-tag { position: absolute; top: 8px; right: 14px; margin: 0; font-size: 0.65rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+.sms { background: #e4e4e8; border-radius: 16px 16px 16px 4px; padding: 10px 12px; margin-top: 14px; }
+.sms b { display: block; font-size: 0.7rem; color: var(--ink-soft); }
+.verdict-demo { margin-top: 14px; background: var(--scam-bg); border: 3px solid var(--scam); border-radius: 16px; padding: 12px; animation: pop 0.6s 0.4s both; }
+.verdict-demo p { margin: 8px 0 0; }
+.badge-demo { display: inline-block; background: var(--scam); color: #fff; font-weight: 800; padding: 4px 12px; border-radius: 999px; font-size: 0.9rem; }
+.speaker { color: var(--scam); font-weight: 700; }
+.alert-demo { margin-top: 12px; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; animation: pop 0.6s 1.4s both; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .verdict-demo, .alert-demo { animation: none; } .phone { transform: none; } }
+
+.langs { margin: 26px 0 6px; text-align: center; }
+.langs > p { font-weight: 700; color: var(--ink-soft); font-size: 0.85rem; margin: 0 0 10px; }
+.lang-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lang-row span { background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; }
+
+.usp { display: grid; gap: 14px; }
+@media (min-width: 700px) { .usp { grid-template-columns: repeat(3, 1fr); } }
+.usp > div { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 18px; }
+.usp strong { display: block; font-size: 1.1rem; margin: 6px 0; }
+.usp-icon { font-size: 2rem; }
+
+.scam-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 700px) { .scam-grid { grid-template-columns: repeat(4, 1fr); } }
+.scam-grid li { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 12px; font-weight: 700; font-size: 0.9rem; }
+
+.table-wrap { overflow-x: auto; }
+table.compare { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; font-size: 0.9rem; }
+table.compare th, table.compare td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: center; }
+table.compare td:first-child, table.compare th:first-child { text-align: left; }
+table.compare .us { background: var(--brand-soft); color: var(--brand); font-weight: 800; }
+
+.save { display: inline-block; background: var(--safe); color: #fff; font-size: 0.75rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; vertical-align: middle; }
+.price b.small-b { font-size: 1.4rem; }
+
+.sticky-cta { position: sticky; bottom: 0; padding: 10px 0 14px; background: linear-gradient(transparent, var(--bg) 30%); z-index: 20; }
+.sticky-cta .btn { width: 100%; min-height: 60px; box-shadow: 0 6px 20px rgba(31, 95, 82, 0.35); }
+@media (min-width: 900px) { .sticky-cta { display: none; } }
+
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.footer-links a { color: var(--ink-soft); }
+.legal h2 { font-size: 1.2rem; margin-top: 26px; }
+.legal li { margin: 6px 0; }
