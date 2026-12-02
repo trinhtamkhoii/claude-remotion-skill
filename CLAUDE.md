@@ -7,7 +7,7 @@ This file brings any new Claude session up to speed. The owner is a non-technica
 A free AI **scam checker** for older adults and their families. Someone pastes a suspicious text or email, describes a phone call, says it out loud, or uploads a screenshot. Claude answers in plain words: **scam / be careful / looks OK / not sure**, gives reasons and next steps, and can read the answer aloud or send it to family. For online shops, it warns when product photos look AI-generated or the shop looks fake.
 
 - **Goal of this stage:** a cheap test. If about **100 people sign up and keep coming back**, we build the phone app. The app would have one big button that checks what's on screen (floating button on Android, back-tap or Share on iPhone) and alerts family.
-- **Business model (decided 2 Dec 2026):** the adult child pays **$9.99/month or $79/year**, with a **7-day free trial that needs a card** (Stripe Checkout with Apple Pay / Google Pay, "Shopify-easy"). 3 free checks with no sign-up, then sign in (Google or email link), then the trial.
+- **Business model (updated 2 Dec 2026, owner to confirm prices):** two plans, yearly shown first: **Solo** (1 parent) $12.99/mo or $99/yr, **Family** (up to 4 parents, "Most popular") $19.99/mo or $149/yr, **14-day free trial with a card**. Prices live in `lib/config.ts` `PLANS`; Stripe lookup keys `askfirst_{solo|family}_{monthly|yearly}`, inline-price fallback. Legacy subscribers keep 2 parents. Stripe Checkout with Apple Pay / Google Pay ("Shopify-easy"). 3 free checks with no sign-up, then sign in (Google or email link), then the trial.
 - **Long-term ambition:** $1M/day revenue. The market research says this is a 3–5 year, top-0.1% outcome at best. Be honest about that, but build so it can scale.
 
 ## Product decisions (2 Dec 2026, with the owner)
@@ -33,6 +33,17 @@ A free AI **scam checker** for older adults and their families. Someone pastes a
 - Daily check limit per user: 10.
 - Stripe (2 Dec 2026, via the Stripe MCP, **sandbox "AskFirst sandbox" only**): product `AskFirst Family`, prices with lookup keys `askfirst_monthly` ($9.99) and `askfirst_yearly` ($79), webhook to `/api/billing/webhook` (5 subscription events), customer portal config (cancel at period end, switch plan). Live mode needs the owner to activate the Stripe account, then recreate the same objects in live mode with the same lookup keys.
 - Owner still has to paste into Vercel: `ANTHROPIC_API_KEY` and `STRIPE_SECRET_KEY` (sandbox `sk_test_…` for testing, live key after activation).
+
+## v4: always-on protection (2 Dec 2026)
+
+The owner asked for daily-use value, not a check-once tool. What's built:
+- **AskFirst Shield** (`askfirst-shield/`, Chrome/Edge MV3 extension; zip at `askfirst/public/askfirst-shield.zip`, install page `/shield`). Blocks ~85k known scam domains (destroylist, MIT, refreshed daily into Redis set `shield:bad`), brand look-alikes (whole-word match), brand-new domains on risky TLDs (RDAP age), covers fake virus pop-ups, warns on young shops. Pairs with a family via `<meta name="askfirst-family">` on askfirst.now. Server: `lib/shield.ts`, `/api/shield/check|list|event`. Not yet in the Chrome Web Store (owner: $5 developer account, then set `SHIELD_STORE_URL`). If you change the extension, rebuild the zip.
+- **Daily Scam Radar + 5-second quiz with streak** (`lib/radar.ts`, `/api/radar`, `app/Daily.tsx`): one real current scam per day, written with web search in English, translated (12 languages), cached per day.
+- **Pause before you pay** button (`/api/pause`): emails the child "Call {name} now". **Family safe word** and **parent email** per family (account page `FamilySettings.tsx`, `PATCH /api/family`).
+- **check@ email forwarding** (`/api/inbound/email`, Resend inbound webhook, Svix-verified) and **weekly family report** (Monday, in `/api/cron/daily`). Both need Resend set up: `RESEND_API_KEY`, `EMAIL_FROM`, `RESEND_WEBHOOK_SECRET`, `INBOUND_EMAIL`.
+- **Parent UI in 7 languages** (`lib/ui.ts`): en, es, vi, zh, ko, tl, hi.
+- **Daily cron** `vercel.json` → `/api/cron/daily` 11:00 UTC (optional `CRON_SECRET`, else 6-hour lock).
+- Honest limits: phones can't be blocked by a website; on phones AskFirst checks, on computers Shield blocks. Gmail inbox scanning needs a Google CASA assessment (later). WhatsApp/SMS and native apps are later steps.
 
 ## Launch checklist (next steps)
 
