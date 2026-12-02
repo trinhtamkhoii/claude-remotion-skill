@@ -10,7 +10,7 @@ import path from "path";
  * We never store what people submit for checking, only counts.
  */
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 interface Store {
   incr(key: string): Promise<number>;
@@ -21,12 +21,20 @@ interface Store {
   hset(key: string, field: string, value: Json): Promise<void>;
   hgetall(key: string): Promise<Record<string, Json>>;
   expire(key: string, seconds: number): Promise<void>;
+  /** Short-lived JSON value (login tokens, OAuth state). */
+  setTemp(key: string, value: Json, seconds: number): Promise<void>;
+  /** Read and delete a short-lived value. */
+  take(key: string): Promise<Json | null>;
 }
 
 class RedisStore implements Store {
   private r: Redis;
   constructor() {
-    this.r = Redis.fromEnv();
+    // Vercel's Upstash integration sets KV_REST_API_*; plain Upstash uses UPSTASH_REDIS_REST_*.
+    this.r = new Redis({
+      url: (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL)!,
+      token: (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)!,
+    });
   }
   async incr(key: string) {
     return this.r.incr(key);
@@ -57,12 +65,21 @@ class RedisStore implements Store {
   async expire(key: string, seconds: number) {
     await this.r.expire(key, seconds);
   }
+  async setTemp(key: string, value: Json, seconds: number) {
+    await this.r.set(key, JSON.stringify(value), { ex: seconds });
+  }
+  async take(key: string) {
+    const v = await this.r.getdel<unknown>(key);
+    if (v == null) return null;
+    return (typeof v === "string" ? JSON.parse(v) : v) as Json;
+  }
 }
 
 interface FileData {
   counters: Record<string, number>;
   sets: Record<string, string[]>;
   hashes: Record<string, Record<string, Json>>;
+  temp?: Record<string, { value: Json; until: number }>;
 }
 
 class FileStore implements Store {
@@ -111,12 +128,25 @@ class FileStore implements Store {
   async expire() {
     /* not needed for local dev */
   }
+  async setTemp(key: string, value: Json, seconds: number) {
+    const d = await this.load();
+    d.temp = { ...(d.temp ?? {}), [key]: { value, until: Date.now() + seconds * 1000 } };
+    await this.save(d);
+  }
+  async take(key: string) {
+    const d = await this.load();
+    const t = d.temp?.[key];
+    if (!t) return null;
+    delete d.temp![key];
+    await this.save(d);
+    return t.until > Date.now() ? t.value : null;
+  }
 }
 
 let store: Store | null = null;
 export function getStore(): Store {
   if (!store) {
-    store = process.env.UPSTASH_REDIS_REST_URL ? new RedisStore() : new FileStore();
+    store = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL ? new RedisStore() : new FileStore();
   }
   return store;
 }

@@ -25,6 +25,9 @@ export const VerdictSchema = z.object({
   spoken_summary: z
     .string()
     .describe("2-3 warm sentences to read aloud. Start with the verdict. Calm, never scolding."),
+  language: z
+    .string()
+    .describe("BCP 47 code of the language you answered in, for example en-US, vi-VN, zh-CN, ko-KR, es-US."),
 });
 
 export type Verdict = z.infer<typeof VerdictSchema>;
@@ -40,6 +43,10 @@ How to judge:
 - Be honest about uncertainty. Use "not_sure" when you truly cannot tell, and say how to check safely (for example, call the company using the number on the back of their card or on the official website, never the number in the message).
 - Never tell someone something is definitely safe just because you found no warning signs. Prefer "likely_safe" with a reminder.
 
+Language:
+- Answer in the person's own language. Their phone is set to the language given in <device_language>. Use that language, unless the person's own words to you are clearly in a different language; then use theirs.
+- The suspicious message itself may be in another language (scammers often write in English). That doesn't change the language you answer in.
+
 How to talk:
 - Write for someone who is not good with technology. Short sentences. Everyday words. No acronyms.
 - Be warm and reassuring. Never make the person feel foolish. Scammers fool smart people every day.
@@ -53,6 +60,7 @@ const client = new Anthropic();
 export interface CheckInput {
   text: string;
   imageBase64?: string; // JPEG, already resized in the browser
+  lang?: string; // browser language, e.g. "vi-VN"
 }
 
 export async function checkForScam(input: CheckInput): Promise<Verdict> {
@@ -66,7 +74,7 @@ export async function checkForScam(input: CheckInput): Promise<Verdict> {
   content.push({
     type: "text",
     text:
-      "Please check this for me." +
+      `<device_language>${input.lang || "en-US"}</device_language>\n\nPlease check this for me.` +
       (input.text.trim()
         ? `\n\n<what_the_person_sent>\n${input.text.trim()}\n</what_the_person_sent>`
         : "\n\n(They only sent the picture above.)"),
