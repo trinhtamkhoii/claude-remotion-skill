@@ -7,31 +7,43 @@ This file brings any new Claude session up to speed. The owner is a solo founder
 A free AI **scam checker** for older adults and their families. Someone pastes a suspicious text or email, describes a phone call, says it out loud, or uploads a screenshot. Claude answers in plain words: **scam / be careful / looks OK / not sure**, gives reasons and next steps, and can read the answer aloud or send it to family. For online shops, it warns when product photos look AI-generated or the shop looks fake.
 
 - **Goal of this stage:** a cheap test. If about **100 people sign up and keep coming back**, we build the phone app. The app would have one big button that checks what's on screen (floating button on Android, back-tap or Share on iPhone) and alerts family.
-- **Business model later:** adult children pay about $15/month or $149/year to protect their parents. Payments through Stripe.
+- **Business model (decided 2 Dec 2026):** the adult child pays **$9.99/month or $79/year**, with a **7-day free trial that needs a card** (Stripe Checkout with Apple Pay / Google Pay, "Shopify-easy"). 3 free checks with no sign-up, then sign in (Google or email link), then the trial.
 - **Long-term ambition:** $1M/day revenue. The market research says this is a 3–5 year, top-0.1% outcome at best. Be honest about that, but build so it can scale.
+
+## Product decisions (2 Dec 2026, with the owner)
+
+- **Website only, no app.** Must be ultra simple for older people.
+- **USP:** not "paste into a chatbot". It's: parent takes a screenshot → taps **one big button** → hears the answer out loud **in their own language** → the **adult child gets an email** if it's a scam. The child sets it up and pays; the parent never logs in (family link).
+- **Target:** adult children (buyers, 35–60, US) and their parents (users).
+- **Languages:** answer automatically in the phone's language (or the person's own words).
+- **No domain yet.** Use the free vercel.app address; owner buys a domain only if the MVP proves easy and good.
+- **$100 ad test expectations:** ~35–100 clicks, ~1–4 card trials, 0–2 paying. ≥2 trials = promising. 10 signups needs ~$300–500 or no-card signup.
+- **$1M/day:** only possible in 3–5 years via automatic phone protection + bank/telco/insurer distribution, not via this website alone.
 
 ## Status (as of 2 Dec 2026)
 
-- `askfirst/`: **finished, working Next.js website** (builds cleanly). Not deployed yet.
+- `askfirst/`: MVP v2 written (one big button, Android share target, Google + email sign-in, Stripe 7-day card trial, family links + alert emails, account page, admin funnel). **Built without a local Node.js install, so Vercel's build is the compile check.**
+- Sign-in, payments and emails are hand-written over REST (no new npm packages, so `package-lock.json` stays valid).
+- Email sign-in **without Resend** (no domain yet) signs people in without verifying the address. Acceptable for the test; turn on Resend once there's a domain.
 - Domain: **askfirst.us** is available (about $15) but **not bought**. Warning: .us domains require a US person or US company, and the owner is in Australia. Alternatives: askfirst.shop or askfirst.store, or register a US company first (for example Stripe Atlas).
-- Vercel: **no account yet.** Logging in returned "Account not found", so the owner must click **Sign Up → Continue with GitHub** (the GitHub account that owns `trinhtamkhoii/claude-remotion-skill`) and choose the free Hobby plan.
+- Vercel: account created (Hobby, team "trinhtamkhoii's projects"). Project **askfirst** creation was paused at Vercel's emailed 6-digit identity check, which the owner must enter. `main` has no `askfirst/` folder, so after creation set **Settings → Git → Production Branch** to this branch and **Root Directory** to `askfirst`.
 
 ## Launch checklist (next steps)
 
 1. Owner creates a Vercel account (Sign Up, not Log in) with GitHub.
 2. Import repo `trinhtamkhoii/claude-remotion-skill`, branch `claude/million-daily-profit-strategy-cekpma`, **Root Directory = `askfirst`**, framework Next.js.
-3. Add **Upstash for Redis** (free) from the Vercel Marketplace. It sets `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-4. Owner pastes secrets in Settings → Environment Variables: `ANTHROPIC_API_KEY` (from platform.claude.com, with a spending limit of about $50/month) and `ADMIN_KEY` (any long random password). Claude must not type secrets into websites.
+3. Add **Upstash for Redis** (free) from the Vercel Marketplace. Done 2 Dec 2026: database `askfirst-redis` (Free), env prefix `KV` (`KV_REST_API_URL`, `KV_REST_API_TOKEN`); `lib/store.ts` reads either name.
+4. Owner pastes secrets in Settings → Environment Variables: `ANTHROPIC_API_KEY` (from platform.claude.com, with a spending limit of about $50/month) and `ADMIN_KEY` (any long random password). Optional, each switches a feature on: Google OAuth (`GOOGLE_CLIENT_ID/SECRET`), Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), Resend (`RESEND_API_KEY`, `EMAIL_FROM`). See `askfirst/.env.example`. Claude must not type secrets into websites.
 5. Deploy. Test a few real scam texts on a phone.
-6. Buy the domain (owner approves the purchase) and connect it in Vercel → Domains.
+6. Later, only if the MVP proves itself: buy a domain (owner approves) and connect it in Vercel → Domains.
 7. Stats page: `/admin?key=<ADMIN_KEY>` shows visitors, people who checked something, returning users and signups.
 
 ## How the site works (`askfirst/`)
 
 - `lib/scam.ts`: the Claude call (model `claude-opus-5-5`, web search for checking links and shops, structured output, server-side refusal fallback). The system prompt lives here.
-- `app/api/check/route.ts`: 2 free checks per visitor, then a free email signup; daily limit per user. Stores **counts only, never what people submit**.
-- `app/api/signup`, `app/api/visit`: signups and visit counting. `lib/store.ts`: Upstash Redis in production, `.data/store.json` locally.
-- `app/page.tsx`, `app/Checker.tsx`: senior-friendly UI (big text, voice input, photo upload, read aloud, share with family).
+- `app/api/check/route.ts`: 3 free checks per visitor → sign in → trial. Covered if the person has a plan or opened a family link from someone with a plan. Records family verdicts and emails the child on scam/suspicious. Stores **counts and verdicts only, never what people submit**.
+- `lib/session.ts` (signed cookie), `lib/users.ts`, `app/api/auth/*` (Google OAuth, email link), `lib/stripe.ts` + `lib/billing.ts` + `app/api/billing/*` (Checkout with inline prices, portal, webhook), `lib/family.ts` + `app/f/[id]` (parent link), `app/account` (child's page), `lib/config.ts` (feature switches from env vars).
+- `app/page.tsx`: child-facing landing page; switches to a simple parent page when the phone has a family link. `app/Checker.tsx`: the big screenshot button, typing/voice, sign-in and trial pop-ups. `app/manifest.ts`: home-screen app + Android share target.
 - `askfirst/README.md`: deploy steps.
 
 ## Rules we agreed on
