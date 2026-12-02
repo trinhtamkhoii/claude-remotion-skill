@@ -1,6 +1,6 @@
 # Project context: read this first
 
-This file brings any new Claude session up to speed. The owner is a solo founder based in Australia (moving to Dubai next year) who wants Claude to do as much of the work as possible. Be direct, act instead of asking when the next step is obvious, and keep messages short.
+This file brings any new Claude session up to speed. The owner is a non-technical solo founder, a Vietnamese citizen on an Australian student visa that ends in 2027, then moving to Dubai, who wants Claude to do as much of the work as possible. Be direct, act instead of asking when the next step is obvious, and keep messages short.
 
 ## What we're building: AskFirst
 
@@ -28,12 +28,16 @@ A free AI **scam checker** for older adults and their families. Someone pastes a
 - Domain: **askfirst.us** is available (about $15) but **not bought**. Warning: .us domains require a US person or US company, and the owner is in Australia. Alternatives: askfirst.shop or askfirst.store, or register a US company first (for example Stripe Atlas).
 - Vercel: account created (Hobby, team "trinhtamkhoii's projects"). Project **askfirst** creation was paused at Vercel's emailed 6-digit identity check, which the owner must enter. `main` has no `askfirst/` folder, so after creation set **Settings → Git → Production Branch** to this branch and **Root Directory** to `askfirst`.
 
+- Live site: https://askfirst-lyart.vercel.app (Vercel project `askfirst`, Upstash Redis connected).
+- Stripe (2 Dec 2026, via the Stripe MCP, **sandbox "AskFirst sandbox" only**): product `AskFirst Family`, prices with lookup keys `askfirst_monthly` ($9.99) and `askfirst_yearly` ($79), webhook to `/api/billing/webhook` (5 subscription events), customer portal config (cancel at period end, switch plan). Live mode needs the owner to activate the Stripe account, then recreate the same objects in live mode with the same lookup keys.
+- Owner still has to paste into Vercel: `ANTHROPIC_API_KEY` and `STRIPE_SECRET_KEY` (sandbox `sk_test_…` for testing, live key after activation).
+
 ## Launch checklist (next steps)
 
 1. Owner creates a Vercel account (Sign Up, not Log in) with GitHub.
 2. Import repo `trinhtamkhoii/claude-remotion-skill`, branch `claude/million-daily-profit-strategy-cekpma`, **Root Directory = `askfirst`**, framework Next.js.
 3. Add **Upstash for Redis** (free) from the Vercel Marketplace. Done 2 Dec 2026: database `askfirst-redis` (Free), env prefix `KV` (`KV_REST_API_URL`, `KV_REST_API_TOKEN`); `lib/store.ts` reads either name.
-4. Owner pastes secrets in Settings → Environment Variables: `ANTHROPIC_API_KEY` (from platform.claude.com, with a spending limit of about $50/month) and `ADMIN_KEY` (any long random password). Optional, each switches a feature on: Google OAuth (`GOOGLE_CLIENT_ID/SECRET`), Stripe (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), Resend (`RESEND_API_KEY`, `EMAIL_FROM`). See `askfirst/.env.example`. Claude must not type secrets into websites.
+4. Owner pastes secrets in Settings → Environment Variables: `ANTHROPIC_API_KEY` (from platform.claude.com, with a spending limit of about $50/month) and `ADMIN_KEY` (any long random password). Optional, each switches a feature on: Google OAuth (`GOOGLE_CLIENT_ID/SECRET`), Stripe (`STRIPE_SECRET_KEY` only; webhook secret optional), Resend (`RESEND_API_KEY`, `EMAIL_FROM`). See `askfirst/.env.example`. Claude must not type secrets into websites.
 5. Deploy. Test a few real scam texts on a phone.
 6. Later, only if the MVP proves itself: buy a domain (owner approves) and connect it in Vercel → Domains.
 7. Stats page: `/admin?key=<ADMIN_KEY>` shows visitors, people who checked something, returning users and signups.
