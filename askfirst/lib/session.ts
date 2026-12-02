@@ -5,8 +5,9 @@ const COOKIE = "af_session";
 const MAX_AGE = 60 * 60 * 24 * 180; // stay signed in for 6 months: older users shouldn't have to log in again
 
 function secret(): Buffer {
-  const base = process.env.AUTH_SECRET || process.env.ADMIN_KEY;
-  if (!base) throw new Error("Set AUTH_SECRET or ADMIN_KEY to enable sign-in.");
+  // Any server-only secret works; Vercel's Upstash token is always present, so no extra setup is needed.
+  const base = process.env.AUTH_SECRET || process.env.ADMIN_KEY || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!base) throw new Error("Set AUTH_SECRET to enable sign-in.");
   return createHash("sha256").update("askfirst-session:" + base).digest();
 }
 
