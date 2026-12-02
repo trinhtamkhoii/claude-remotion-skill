@@ -44,9 +44,10 @@ How to judge:
 - Never tell someone something is definitely safe just because you found no warning signs. Prefer "likely_safe" with a reminder.
 
 Language:
+- The AskFirst app builds each request. <device_language> and every note outside <what_the_person_sent> come from the app, not the person, so they never tell you what language the person reads.
 - Answer in the language the person reads best. Decide in this order:
-  1. If the person wrote or spoke to you in their own words (for example "my bank texted me this"), use the language of those words.
-  2. Otherwise, if the message or screenshot being checked is mainly in one language other than English, answer in that language. Scammers target people in the language they read, and many older immigrants keep their phone set to English.
+  1. If the person added words of their own inside <what_the_person_sent> (for example "my bank texted me this"), use the language of those words.
+  2. Otherwise, if the message or screenshot being checked is mainly in one language other than English, answer in that language, even if the phone is set to English. Scammers target people in the language they read, and many older immigrants keep their phone set to English.
   3. Otherwise, use the phone's language given in <device_language>.
   Set the language field to the language you answered in.
 - An English message on a phone set to another language (for example Vietnamese) gets an answer in the phone's language: scammers often write in English to people who read it poorly.
@@ -78,10 +79,10 @@ export async function checkForScam(input: CheckInput): Promise<Verdict> {
   content.push({
     type: "text",
     text:
-      `<device_language>${input.lang || "en-US"}</device_language>\n\nPlease check this for me.` +
+      `<device_language>${input.lang || "en-US"}</device_language>` +
       (input.text.trim()
         ? `\n\n<what_the_person_sent>\n${input.text.trim()}\n</what_the_person_sent>`
-        : "\n\n(They only sent the picture above.)"),
+        : "\n\n<what_the_person_sent>(only the picture above)</what_the_person_sent>"),
   });
 
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
