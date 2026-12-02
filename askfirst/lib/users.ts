@@ -11,11 +11,27 @@ export interface User {
   status?: string; // Stripe subscription status
   trialEnd?: number; // seconds
   plan?: string; // "month" | "year"
+  syncedAt?: number; // ms: last time the subscription was read from Stripe
+}
+
+const RESYNC_MS = 6 * 60 * 60 * 1000;
+
+/** The saved user record, exactly as stored (no Stripe refresh). */
+export async function getUserRaw(email: string): Promise<User | null> {
+  const raw = (await getStore().hgetall("users"))[email];
+  return raw ? (raw as unknown as User) : null;
 }
 
 export async function getUser(email: string): Promise<User | null> {
-  const u = (await getStore().hgetall("users"))[email];
-  return u ? (u as unknown as User) : null;
+  const u = await getUserRaw(email);
+  if (!u) return null;
+  // Self-healing: re-read the subscription from Stripe every few hours, so cancellations,
+  // failed payments and trial endings show up even if a webhook was missed or isn't set up.
+  if (config.billing && u.subscriptionId && Date.now() - (Number(u.syncedAt) || 0) > RESYNC_MS) {
+    const { refreshSubscription } = await import("./billing");
+    return (await refreshSubscription(u)) ?? u;
+  }
+  return u;
 }
 
 export async function saveUser(u: User): Promise<void> {
@@ -25,7 +41,7 @@ export async function saveUser(u: User): Promise<void> {
 /** Create the user on first sign-in, and count it as a signup. */
 export async function signIn(email: string, via: string, name?: string, visitorId?: string): Promise<User> {
   const store = getStore();
-  let u = await getUser(email);
+  let u = await getUserRaw(email);
   if (!u) {
     u = { email, via, name, created: today() };
     await saveUser(u);
@@ -50,7 +66,7 @@ export function hasPlan(u: User | null): boolean {
 
 export async function userByCustomer(customerId: string): Promise<User | null> {
   const ref = (await getStore().hgetall("customers"))[customerId];
-  return ref ? getUser(String(ref.email)) : null;
+  return ref ? getUserRaw(String(ref.email)) : null;
 }
 
 export async function linkCustomer(customerId: string, email: string): Promise<void> {
