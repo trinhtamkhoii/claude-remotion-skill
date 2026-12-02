@@ -13,7 +13,14 @@ function lastDays(n: number): string[] {
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
   const { key } = await searchParams;
-  if (!process.env.ADMIN_KEY || key !== process.env.ADMIN_KEY) {
+  if (!process.env.ADMIN_KEY) {
+    return (
+      <main className="wrap">
+        <p>Stats are switched off. Add an ADMIN_KEY password in Vercel to see them at /admin?key=YOUR_PASSWORD.</p>
+      </main>
+    );
+  }
+  if (key !== process.env.ADMIN_KEY) {
     return (
       <main className="wrap">
         <p>Not found.</p>
