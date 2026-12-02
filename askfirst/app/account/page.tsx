@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { config } from "@/lib/config";
+import { config, planLimits, PLANS } from "@/lib/config";
 import { familiesOf, familyEvents } from "@/lib/family";
 import { getSessionEmail } from "@/lib/session";
 import { getUser, hasPlan } from "@/lib/users";
 import AccountActions from "./AccountActions";
+import FamilySettings from "./FamilySettings";
 import LoginBox from "../LoginBox";
 import TrialBox from "../TrialBox";
 
@@ -12,11 +13,23 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "My account · AskFirst", robots: { index: false } };
 
 const VERDICT: Record<string, string> = {
-  scam: "🛑 Scam",
-  suspicious: "⚠️ Be careful",
-  likely_safe: "✅ Looks OK",
-  not_sure: "❔ Not sure",
+  scam: "🛑 Checked a scam",
+  suspicious: "⚠️ Checked something suspicious",
+  likely_safe: "✅ Checked something that looked OK",
+  not_sure: "❔ Checked something unclear",
+  shield_blocked: "🛡️ Shield blocked a scam website",
+  shield_popup: "🚫 Shield stopped a fake virus warning",
+  help: "🆘 Asked for your help",
+  pause: "✋ Paused before paying",
 };
+
+const PLAN_LIST = (["solo", "family"] as const).map((tier) => ({
+  tier,
+  name: PLANS[tier].name,
+  parents: PLANS[tier].parents,
+  monthly: PLANS[tier].monthlyCents / 100,
+  yearly: PLANS[tier].yearlyCents / 100,
+}));
 
 function when(ms: number): string {
   return new Date(ms).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -66,13 +79,11 @@ export default async function Account() {
       {!active ? (
         <div className="card family">
           <h2>Start your free trial</h2>
-          <p>Protect Mum and Dad: unlimited checks, answers in their language, and an email to you when they find a scam.</p>
-          <TrialBox
-            monthly={config.priceMonthlyCents / 100}
-            yearly={config.priceYearlyCents / 100}
-            trialDays={config.trialDays}
-            next="/account"
-          />
+          <p>
+            Shield blocks scam websites on their computer, they can check anything in one tap in their language, and you get
+            an alert the moment something’s wrong.
+          </p>
+          <TrialBox plans={PLAN_LIST} trialDays={config.trialDays} next="/account" />
         </div>
       ) : (
         <>
@@ -83,7 +94,7 @@ export default async function Account() {
                 ? "Free access while we're testing."
                 : trialEnds
                   ? `Free trial. Ends ${trialEnds}; cancel anytime before then and you pay nothing.`
-                  : "AskFirst Family is active."}
+                  : `${user?.tier === "solo" ? PLANS.solo.name : PLANS.family.name} is active.`}
             </p>
           </div>
 
@@ -95,29 +106,52 @@ export default async function Account() {
             </p>
             <AccountActions
               mode="family"
-              canAdd={families.length < 2}
+              canAdd={families.length < planLimits(user?.tier).parents}
               existing={families.map((f) => ({ name: f.parentName, link: `${origin}/f/${f.id}` }))}
             />
           </div>
 
+          <div className="card shield-card">
+            <h2>🛡️ Put AskFirst Shield on their computer</h2>
+            <p>
+              Blocks scam websites, fake shops and fake virus pop-ups automatically, on Chrome or Edge. Install it on their
+              computer, then open their family link once on that computer to connect it to your plan.
+            </p>
+            <Link className="btn primary" href="/shield">
+              Get AskFirst Shield
+            </Link>
+          </div>
+
           {families.map((f, i) => (
             <div className="card" key={f.id}>
-              <h2>{f.parentName}'s checks</h2>
+              <h2>{f.parentName}</h2>
+              <FamilySettings
+                id={f.id}
+                name={f.parentName}
+                safeWord={f.safeWord ?? ""}
+                parentEmail={f.parentEmail ?? ""}
+                inboundEmail={config.inboundEmail}
+              />
+              <h3>Activity</h3>
               {events[i].length === 0 ? (
-                <p>No checks yet. Once {f.parentName} opens the link and checks something, it shows here.</p>
+                <p>Nothing yet. Once {f.parentName} opens the link and checks something, or Shield blocks something, it shows here.</p>
               ) : (
                 <table className="stats">
                   <tbody>
                     {events[i].map((e) => (
                       <tr key={e.at}>
                         <td>{when(e.at)}</td>
-                        <td>{VERDICT[e.verdict] ?? e.verdict}</td>
+                        <td>
+                          {VERDICT[e.verdict] ?? e.verdict}
+                          {e.detail && e.detail !== "email" ? <span className="hint"> · {e.detail}</span> : null}
+                          {e.detail === "email" ? <span className="hint"> · by email</span> : null}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               )}
-              <p className="hint">We never keep what was checked, only when and the answer.</p>
+              <p className="hint">We never keep what was checked, only when and the answer. You also get a weekly summary by email.</p>
             </div>
           ))}
         </>
