@@ -11,6 +11,7 @@ export interface User {
   status?: string; // Stripe subscription status
   trialEnd?: number; // seconds
   plan?: string; // "month" | "year"
+  tier?: string; // "solo" | "family" (missing for early subscribers)
   syncedAt?: number; // ms: last time the subscription was read from Stripe
 }
 

@@ -12,11 +12,15 @@ export interface Family {
   ownerEmail: string;
   parentName: string; // what the child calls them, e.g. "Mum"
   date: string;
+  parentEmail?: string; // lets the parent forward suspicious emails to check@ for a reply
+  safeWord?: string; // family code word against "grandchild in trouble" and voice-clone calls
+  lang?: string; // the parent's phone language, so emailed answers come in their language
 }
 
 export interface FamilyEvent {
   at: number; // ms timestamp
-  verdict: string;
+  verdict: string; // a check verdict (scam, suspicious, likely_safe, not_sure) or an event kind (shield_blocked, shield_popup, help, pause, email_check)
+  detail?: string; // a website name for Shield events; never message content
 }
 
 const ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
@@ -43,15 +47,39 @@ export async function familiesOf(ownerEmail: string): Promise<Family[]> {
 }
 
 export async function recordFamilyCheck(id: string, verdict: string): Promise<void> {
-  const at = Date.now();
-  await getStore().hset(`family:${id}:events`, String(at), { at, verdict });
+  await recordFamilyEvent(id, verdict);
   await getStore().incr("checks:family");
 }
 
-export async function familyEvents(id: string): Promise<FamilyEvent[]> {
+export async function recordFamilyEvent(id: string, kind: string, detail = ""): Promise<void> {
+  const at = Date.now() + Math.random(); // unique field even for two events in the same millisecond
+  await getStore().hset(`family:${id}:events`, String(at), { at, verdict: kind, detail });
+}
+
+export async function familyEvents(id: string, limit = 20): Promise<FamilyEvent[]> {
   const raw = await getStore().hgetall(`family:${id}:events`);
   return Object.values(raw)
-    .map((e) => ({ at: Number(e.at), verdict: String(e.verdict) }))
+    .map((e) => ({ at: Math.floor(Number(e.at)), verdict: String(e.verdict), detail: e.detail ? String(e.detail) : undefined }))
     .sort((a, b) => b.at - a.at)
-    .slice(0, 20);
+    .slice(0, limit);
+}
+
+export async function updateFamily(fam: Family, changes: Partial<Pick<Family, "parentEmail" | "safeWord" | "parentName" | "lang">>): Promise<Family> {
+  const next = { ...fam, ...changes };
+  await getStore().hset("families", fam.id, { ...next });
+  if (changes.parentEmail !== undefined && changes.parentEmail !== fam.parentEmail) {
+    if (fam.parentEmail) await getStore().hset("families:byParentEmail", fam.parentEmail, { id: "" });
+    if (changes.parentEmail) await getStore().hset("families:byParentEmail", changes.parentEmail, { id: fam.id });
+  }
+  return next;
+}
+
+export async function familyByParentEmail(email: string): Promise<Family | null> {
+  const ref = (await getStore().hgetall("families:byParentEmail"))[email];
+  return ref?.id ? getFamily(String(ref.id)) : null;
+}
+
+/** Everyone with a family link, for the daily/weekly jobs. */
+export async function allFamilies(): Promise<Family[]> {
+  return Object.values(await getStore().hgetall("families")) as unknown as Family[];
 }

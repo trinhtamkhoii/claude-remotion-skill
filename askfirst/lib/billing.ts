@@ -16,6 +16,7 @@ export async function applySubscription(sub: StripeSubscription, emailHint?: str
   user.status = sub.status;
   user.trialEnd = sub.trial_end ?? undefined;
   user.plan = sub.items?.data?.[0]?.price?.recurring?.interval ?? user.plan;
+  user.tier = sub.metadata?.tier ?? user.tier;
   user.syncedAt = Date.now();
   await saveUser(user);
   await linkCustomer(sub.customer, user.email);

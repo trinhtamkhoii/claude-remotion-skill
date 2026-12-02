@@ -65,6 +65,7 @@ const client = new Anthropic();
 export interface CheckInput {
   text: string;
   imageBase64?: string; // JPEG, already resized in the browser
+  mediaType?: "image/jpeg" | "image/png" | "image/gif" | "image/webp"; // default JPEG
   lang?: string; // browser language, e.g. "vi-VN"
 }
 
@@ -73,7 +74,7 @@ export async function checkForScam(input: CheckInput): Promise<Verdict> {
   if (input.imageBase64) {
     content.push({
       type: "image",
-      source: { type: "base64", media_type: "image/jpeg", data: input.imageBase64 },
+      source: { type: "base64", media_type: input.mediaType ?? "image/jpeg", data: input.imageBase64 },
     });
   }
   content.push({
