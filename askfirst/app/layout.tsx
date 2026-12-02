@@ -4,12 +4,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "AskFirst: Is it a scam? Ask first, before you pay",
   description:
-    "A free, simple scam checker for older adults and their families. Paste a message, describe a call, or add a screenshot and get a clear answer in plain words.",
+    "Protect Mum and Dad from scams. They take a screenshot, tap one big button, and hear in plain words whether it's a scam, in their own language. You get an email if it is.",
+  appleWebApp: { capable: true, title: "AskFirst", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#1f5f52",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
