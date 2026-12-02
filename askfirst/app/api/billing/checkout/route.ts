@@ -27,15 +27,22 @@ export async function POST(req: Request) {
   const user = await getUser(email);
 
   try {
+    // Use the price set up in Stripe (lookup key askfirst_monthly / askfirst_yearly); fall back to an inline price.
+    const priceId = await findPrice(yearly ? "askfirst_yearly" : "askfirst_monthly");
+    const line = priceId
+      ? { "line_items[0][price]": priceId }
+      : {
+          "line_items[0][price_data][currency]": "usd",
+          "line_items[0][price_data][unit_amount]": yearly ? config.priceYearlyCents : config.priceMonthlyCents,
+          "line_items[0][price_data][recurring][interval]": yearly ? "year" : "month",
+          "line_items[0][price_data][product_data][name]": "AskFirst Family",
+          "line_items[0][price_data][product_data][description]":
+            "Unlimited scam checks for you and your parents, plus alerts when they find a scam.",
+        };
     const session = await stripe<{ url: string }>("POST", "checkout/sessions", {
       mode: "subscription",
       "line_items[0][quantity]": 1,
-      "line_items[0][price_data][currency]": "usd",
-      "line_items[0][price_data][unit_amount]": yearly ? config.priceYearlyCents : config.priceMonthlyCents,
-      "line_items[0][price_data][recurring][interval]": yearly ? "year" : "month",
-      "line_items[0][price_data][product_data][name]": "AskFirst Family",
-      "line_items[0][price_data][product_data][description]":
-        "Unlimited scam checks for you and your parents, plus alerts when they find a scam.",
+      ...line,
       "subscription_data[trial_period_days]": config.trialDays,
       "subscription_data[metadata][email]": email,
       payment_method_collection: "always",
@@ -50,5 +57,14 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Sorry, payments aren't working right now. Please try again." }, { status: 502 });
+  }
+}
+
+async function findPrice(lookupKey: string): Promise<string | null> {
+  try {
+    const r = await stripe<{ data: { id: string }[] }>("GET", "prices", { "lookup_keys[]": lookupKey, active: true, limit: 1 });
+    return r.data[0]?.id ?? null;
+  } catch {
+    return null;
   }
 }
