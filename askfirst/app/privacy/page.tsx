@@ -25,7 +25,9 @@ export default function Privacy() {
         <li><strong>Account details:</strong> your email address, and your name if you sign in with Google.</li>
         <li><strong>Plan details:</strong> whether you are on a trial or paid plan. Stripe handles your card; we never see or store card numbers.</li>
         <li><strong>Usage counts:</strong> how many checks were made and the result (for example “scam” or “looks OK”), with the date. Not the content.</li>
-        <li><strong>Family links:</strong> the first name you give a parent, and their check results, so you can see them on your account page.</li>
+        <li><strong>Family links:</strong> the first name you give a parent, their check results, the family safe word and (if you add it) their email address, so the family features work.</li>
+        <li><strong>AskFirst Shield (browser add-on):</strong> to check a website, Shield sends us only its name (for example “example.com”). If it blocks a site and the computer is connected to a family plan, we record the website name and the time for that family’s activity list. Shield never reads page content, what you type, or your browsing history.</li>
+        <li><strong>Emails forwarded to our check address:</strong> we read the email to answer it, then delete it from our side. Our email provider keeps received emails for up to 30 days.</li>
         <li><strong>Cookies:</strong> a few small cookies that keep you signed in, remember a family link and count free checks. No advertising cookies.</li>
       </ul>
 
@@ -42,7 +44,8 @@ export default function Privacy() {
         <li>Upstash (database for accounts and counts)</li>
         <li>Stripe (payments)</li>
         <li>Google (optional “Continue with Google” sign-in)</li>
-        <li>Resend (sending emails)</li>
+        <li>Resend (sending and receiving emails)</li>
+        <li>RDAP public registry lookups (how old a website is; only the website name is sent)</li>
       </ul>
       <p>These companies may process data in the United States and other countries.</p>
 
