@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { checkForScam, type Verdict } from "@/lib/scam";
 import { config, originOf } from "@/lib/config";
 import { emailLayout, escapeHtml, sendEmail } from "@/lib/email";
-import { getFamily, recordFamilyCheck, type Family } from "@/lib/family";
+import { getFamily, recordFamilyCheck, updateFamily, type Family } from "@/lib/family";
 import { getSessionEmail } from "@/lib/session";
 import { getStore, today } from "@/lib/store";
 import { getUser, hasPlan } from "@/lib/users";
@@ -89,6 +89,7 @@ export async function POST(req: Request) {
     let familyAlerted = false;
     if (fam && familyCovered && !hasPlan(user)) {
       await recordFamilyCheck(fam.id, verdict.verdict);
+      if (lang && fam.lang !== lang) await updateFamily(fam, { lang });
       familyAlerted = await alertFamily(fam, verdict, originOf(req));
     }
 
