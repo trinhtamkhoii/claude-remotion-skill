@@ -16,7 +16,7 @@ A free AI **scam checker** for older adults and their families. Someone pastes a
 - **USP:** not "paste into a chatbot". It's: parent takes a screenshot → taps **one big button** → hears the answer out loud **in their own language** → the **adult child gets an email** if it's a scam. The child sets it up and pays; the parent never logs in (family link).
 - **Target:** adult children (buyers, 35–60, US) and their parents (users).
 - **Languages:** answer automatically in the phone's language (or the person's own words).
-- **No domain yet.** Use the free vercel.app address; owner buys a domain only if the MVP proves easy and good.
+- **Domain: askfirst.now** (bought on Namecheap 2 Dec 2026). A record @ → 216.198.79.1, CNAME www → cname.vercel-dns.com; www redirects to the bare domain.
 - **$100 ad test expectations:** ~35–100 clicks, ~1–4 card trials, 0–2 paying. ≥2 trials = promising. 10 signups needs ~$300–500 or no-card signup.
 - **$1M/day:** only possible in 3–5 years via automatic phone protection + bank/telco/insurer distribution, not via this website alone.
 
@@ -25,10 +25,12 @@ A free AI **scam checker** for older adults and their families. Someone pastes a
 - `askfirst/`: MVP v2 written (one big button, Android share target, Google + email sign-in, Stripe 7-day card trial, family links + alert emails, account page, admin funnel). **Built without a local Node.js install, so Vercel's build is the compile check.**
 - Sign-in, payments and emails are hand-written over REST (no new npm packages, so `package-lock.json` stays valid).
 - Email sign-in **without Resend** (no domain yet) signs people in without verifying the address. Acceptable for the test; turn on Resend once there's a domain.
-- Domain: **askfirst.us** is available (about $15) but **not bought**. Warning: .us domains require a US person or US company, and the owner is in Australia. Alternatives: askfirst.shop or askfirst.store, or register a US company first (for example Stripe Atlas).
-- Vercel: account created (Hobby, team "trinhtamkhoii's projects"). Project **askfirst** creation was paused at Vercel's emailed 6-digit identity check, which the owner must enter. `main` has no `askfirst/` folder, so after creation set **Settings → Git → Production Branch** to this branch and **Root Directory** to `askfirst`.
-
-- Live site: https://askfirst-lyart.vercel.app (Vercel project `askfirst`, Upstash Redis connected).
+- Vercel project `askfirst` (Hobby; commercial use needs Pro), Production Branch = this branch, Root Directory = `askfirst`, Upstash Redis connected.
+- Live site: **https://askfirst.now** (also askfirst-lyart.vercel.app). Legal pages: /privacy, /terms, /refund (14-day refund, owner to confirm), /contact. Footer in `app/SiteFooter.tsx`.
+- Code is pushed by uploading files on GitHub's web upload page (no local git push). Multi-file uploads can drop files: check the file list before committing, then compare blob SHAs.
+- Billing: Checkout finds prices by lookup key and falls back to inline prices, so live mode needs no created prices. The webhook needs no secret (it re-fetches the event from Stripe), and `getUser` re-syncs a subscription from Stripe if older than 6 hours, so a live webhook is optional.
+- Live Stripe account "AskFirst" (acct_1UiAUa4OyTRO8cUp): business website, statement descriptor, customer emails, portal, and public support/privacy/terms URLs set. Payouts paused until the owner finishes the past-due identity task and adds a bank account.
+- Daily check limit per user: 10.
 - Stripe (2 Dec 2026, via the Stripe MCP, **sandbox "AskFirst sandbox" only**): product `AskFirst Family`, prices with lookup keys `askfirst_monthly` ($9.99) and `askfirst_yearly` ($79), webhook to `/api/billing/webhook` (5 subscription events), customer portal config (cancel at period end, switch plan). Live mode needs the owner to activate the Stripe account, then recreate the same objects in live mode with the same lookup keys.
 - Owner still has to paste into Vercel: `ANTHROPIC_API_KEY` and `STRIPE_SECRET_KEY` (sandbox `sk_test_…` for testing, live key after activation).
 
