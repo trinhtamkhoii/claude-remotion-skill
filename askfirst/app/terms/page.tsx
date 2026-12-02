@@ -37,7 +37,7 @@ export default function Terms() {
           cancel. We’ll email you before the trial ends.
         </li>
         <li>You can cancel anytime from your account page. See <Link href="/refund">Refunds &amp; cancelling</Link>.</li>
-        <li>One plan covers you and up to 2 family members you invite with a family link. Fair use limits apply (currently {config.dailyLimit} checks per person per day) to keep the service affordable.</li>
+        <li>Each plan covers you plus the number of parents shown above, each invited with a family link. Fair use limits apply (currently {config.dailyLimit} checks per person per day) to keep the service affordable.</li>
         <li>Prices are in US dollars. Your bank may add fees for paying in a foreign currency.</li>
       </ul>
 
