@@ -33,6 +33,16 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     s.get("signups:who:parent"),
     s.get("signups:who:myself"),
   ]);
+  const [accounts, checkoutOpened, trials, paid, ended, familyLinks, familyOpened, familyChecks] = await Promise.all([
+    s.get("users:total"),
+    s.get("checkout:opened"),
+    s.scard("subs:trials"),
+    s.scard("subs:paid"),
+    s.scard("subs:ended"),
+    s.get("families:total"),
+    s.scard("families:opened"),
+    s.get("checks:family"),
+  ]);
   const visitors = await s.smembers("visitors:all");
   const checkers = await s.smembers("visitors:checked");
 
@@ -74,6 +84,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <div className="kpi"><b>{forParent}</b>signed up for a parent</div>
         <div className="kpi"><b>{forSelf}</b>signed up for themselves</div>
         <div className="kpi"><b>{withImage}</b>checks with a photo</div>
+      </div>
+
+      <h2>Money funnel</h2>
+      <div className="kpis">
+        <div className="kpi"><b>{accounts}</b>accounts</div>
+        <div className="kpi"><b>{checkoutOpened}</b>opened checkout</div>
+        <div className="kpi"><b>{trials}</b>started free trial</div>
+        <div className="kpi"><b>{paid}</b>paying</div>
+        <div className="kpi"><b>{ended}</b>cancelled</div>
+        <div className="kpi"><b>{familyLinks}</b>parent links made</div>
+        <div className="kpi"><b>{familyOpened}</b>parent links opened</div>
+        <div className="kpi"><b>{familyChecks}</b>checks by parents</div>
       </div>
 
       <h2>Verdicts</h2>
