@@ -5,7 +5,7 @@ export const config = {
   emailLinks: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
   billing: Boolean(process.env.STRIPE_SECRET_KEY),
   freeChecks: Number(process.env.FREE_CHECKS_BEFORE_SIGNUP ?? 3),
-  dailyLimit: Number(process.env.DAILY_CHECKS_PER_USER ?? 20),
+  dailyLimit: Number(process.env.DAILY_CHECKS_PER_USER ?? 10),
   trialDays: Number(process.env.TRIAL_DAYS ?? 7),
   priceMonthlyCents: Number(process.env.PRICE_MONTHLY_CENTS ?? 999),
   priceYearlyCents: Number(process.env.PRICE_YEARLY_CENTS ?? 7900),
