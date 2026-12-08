@@ -34,15 +34,6 @@ export async function stripe<T = Record<string, unknown>>(
   return data;
 }
 
-export interface StripeSubscription {
-  id: string;
-  customer: string;
-  status: string;
-  trial_end: number | null;
-  items?: { data?: { price?: { recurring?: { interval?: string } } }[] };
-  metadata?: Record<string, string>;
-}
-
 /** Verify a Stripe webhook signature (Stripe-Signature header: t=...,v1=...). */
 export function verifyWebhook(rawBody: string, header: string | null, secret: string): boolean {
   if (!header) return false;

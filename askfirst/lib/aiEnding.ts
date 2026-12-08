@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 
 export const AI_COST = Number(process.env.AI_ENDING_COST ?? 5);
 export const aiOn = () => Boolean(process.env.ANTHROPIC_API_KEY);
@@ -41,15 +41,15 @@ redis.call('DECRBY', KEYS[1], ARGV[1]) return {1, b - tonumber(ARGV[1])}`;
 
 /** Take AI_COST credits (free while an Unlimited pass is active). Returns [code, balance]: 0 = not enough, 1 = paid, 2 = pass. */
 export async function debit(w: string): Promise<[number, number]> {
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return [0, 0];
   return (await r.eval(DEBIT, [`wal:${w}:bal`, `wal:${w}:pass`], [String(AI_COST), String(Date.now())])) as [number, number];
 }
 export async function refund(w: string) {
-  await shieldRedis()?.incrby(`wal:${w}:bal`, AI_COST);
+  await getRedis()?.incrby(`wal:${w}:bal`, AI_COST);
 }
 export async function dailyOk(w: string): Promise<boolean> {
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return false;
   const k = `ai:${w}:${new Date().toISOString().slice(0, 10)}`;
   const n = await r.incr(k);

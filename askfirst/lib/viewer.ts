@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { makeToken, readToken } from "@/lib/session";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 
 /**
  * Viewer accounts for the drama feed: email + password (no email needed to verify), or Google.
@@ -26,7 +26,7 @@ const hash = (pw: string, salt: string) => scryptSync(pw, salt, 32).toString("he
 export const accountWallet = (email: string) => "u:" + createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 24);
 
 export async function register(email: string, pw: string): Promise<"ok" | "exists" | "down"> {
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return "down";
   const salt = randomBytes(16).toString("hex");
   const ok = await r.set(`vacct:${email}`, { salt, hash: hash(pw, salt), created: Date.now() }, { nx: true });
@@ -35,7 +35,7 @@ export async function register(email: string, pw: string): Promise<"ok" | "exist
 }
 
 export async function login(email: string, pw: string): Promise<"ok" | "bad" | "slow" | "down"> {
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return "down";
   const tries = await r.incr(`vtries:${email}`);
   if (tries === 1) await r.expire(`vtries:${email}`, 900);
@@ -50,14 +50,14 @@ export async function login(email: string, pw: string): Promise<"ok" | "bad" | "
 
 /** Which wallet does this device spend from? */
 export async function walletFor(device: string): Promise<string> {
-  const r = shieldRedis();
+  const r = getRedis();
   const w = r ? await r.get<string>(`dev:${device}:wal`) : null;
   return typeof w === "string" && /^u:[0-9a-f]{24}$/.test(w) ? w : "d:" + device;
 }
 
 /** Point this device at the account wallet and move any guest credits/unlocks/pass into it (once). */
 export async function linkDevice(device: string, email: string): Promise<string> {
-  const r = shieldRedis();
+  const r = getRedis();
   const W = accountWallet(email);
   if (!r) return W;
   const g = `wal:d:${device}`, u = `wal:${W}`;
@@ -74,6 +74,6 @@ export async function linkDevice(device: string, email: string): Promise<string>
 }
 
 export async function unlinkDevice(device: string) {
-  const r = shieldRedis();
+  const r = getRedis();
   if (r) await r.del(`dev:${device}:wal`);
 }

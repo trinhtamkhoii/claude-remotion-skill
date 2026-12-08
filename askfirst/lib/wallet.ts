@@ -1,4 +1,4 @@
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 
 /**
  * AskFirst credits.
@@ -23,7 +23,7 @@ export const packById = (id: unknown) => PACKS.find((p) => p.id === id);
 
 /** Has this wallet bought anything yet? (The Starter pack is for first purchases only.) */
 export async function hasBought(w: string): Promise<boolean> {
-  const r = shieldRedis();
+  const r = getRedis();
   return r ? Boolean(await r.get(k(w).bought)) : false;
 }
 
@@ -35,7 +35,7 @@ const k = (w: string) => ({ bal: `wal:${w}:bal`, unl: `wal:${w}:unl`, pass: `wal
 export type WalletState = { credits: number; unlocked: string[]; passUntil: number; free: number; cost: number; firstBuy: boolean };
 
 export async function walletState(w: string): Promise<WalletState> {
-  const r = shieldRedis();
+  const r = getRedis();
   const base = { free: FREE_EPISODES, cost: EPISODE_COST };
   if (!r) return { credits: 0, unlocked: [], passUntil: 0, firstBuy: true, ...base };
   const K = k(w);
@@ -50,7 +50,7 @@ export function isFree(key: string): boolean {
 
 export async function canWatch(w: string, key: string): Promise<boolean> {
   if (isFree(key)) return true;
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return false;
   const K = k(w);
   const [pass, has] = await Promise.all([r.get<number>(K.pass), r.sismember(K.unl, key)]);
@@ -73,7 +73,7 @@ export type UnlockResult = { ok: boolean; how?: "free" | "owned" | "pass" | "pai
 
 export async function unlock(w: string, key: string): Promise<UnlockResult> {
   if (isFree(key)) return { ok: true, how: "free", credits: (await walletState(w)).credits };
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return { ok: false, credits: 0 };
   const K = k(w);
   const [code, bal] = (await r.eval(UNLOCK_LUA, [K.bal, K.unl, K.pass], [key, String(EPISODE_COST), String(Date.now())])) as [number, number];
@@ -83,7 +83,7 @@ export async function unlock(w: string, key: string): Promise<UnlockResult> {
 
 /** Credit a paid Checkout session exactly once. */
 export async function grant(w: string, pack: Pack, sessionId: string): Promise<boolean> {
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return false;
   const first = await r.set(`paid:${sessionId}`, w, { nx: true });
   if (!first) return false;
@@ -98,4 +98,9 @@ export async function grant(w: string, pack: Pack, sessionId: string): Promise<b
   await r.set(K.bought, 1);
   await r.incrby(`stat:revenue_cents`, pack.cents);
   return true;
+}
+
+/** Free credits (sign-up bonus, invited friends, daily check-in). */
+export async function addCredits(w: string, n: number): Promise<void> {
+  if (n > 0) await getRedis()?.incrby(k(w).bal, n);
 }

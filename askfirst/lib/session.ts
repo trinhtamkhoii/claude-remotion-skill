@@ -1,8 +1,6 @@
-import { cookies } from "next/headers";
 import { createHash, createHmac, timingSafeEqual } from "crypto";
 
-const COOKIE = "af_session";
-const MAX_AGE = 60 * 60 * 24 * 180; // stay signed in for 6 months: older users shouldn't have to log in again
+const MAX_AGE = 60 * 60 * 24 * 180; // stay signed in for 6 months
 
 function secret(): Buffer {
   // Any server-only secret works; Vercel's Upstash token is always present, so no extra setup is needed.
@@ -40,26 +38,4 @@ export function readToken(token: string | undefined): string | null {
   } catch {
     return null;
   }
-}
-
-/** Email of the signed-in person, or null. */
-export async function getSessionEmail(): Promise<string | null> {
-  const jar = await cookies();
-  return readToken(jar.get(COOKIE)?.value);
-}
-
-export async function setSession(email: string): Promise<void> {
-  const jar = await cookies();
-  jar.set(COOKIE, makeToken(email), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: MAX_AGE,
-    path: "/",
-  });
-}
-
-export async function clearSession(): Promise<void> {
-  const jar = await cookies();
-  jar.delete(COOKIE);
 }
