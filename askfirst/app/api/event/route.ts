@@ -1,0 +1,42 @@
+import { NextResponse } from "next/server";
+import { shieldRedis } from "@/lib/shield";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Feed analytics without a third-party key: daily counters in Redis.
+ * POST /api/event { e, s?, ep?, ttff? }   (sent with navigator.sendBeacon, so the body may be text/plain)
+ * Keys: hash ev:{YYYY-MM-DD} with fields "{event}" and "{event}:{series}:{ep}", plus "ttff:fast|ok|slow".
+ * Counts only: no device id, IP or user agent is stored.
+ */
+const EVENTS = new Set(["start", "complete", "swipe", "vote", "share", "install", "ref"]);
+const SERIES_RE = /^[a-z0-9-]{1,40}$/;
+const EP_RE = /^[a-z0-9]{1,8}$/;
+const KEEP_SECONDS = 400 * 86400;
+
+export async function POST(req: Request) {
+  let body: { e?: unknown; s?: unknown; ep?: unknown; ttff?: unknown } = {};
+  try {
+    body = JSON.parse(await req.text());
+  } catch {
+    return new NextResponse(null, { status: 400 });
+  }
+  const e = String(body.e || "");
+  if (!EVENTS.has(e)) return new NextResponse(null, { status: 400 });
+  const r = shieldRedis();
+  if (!r) return new NextResponse(null, { status: 204 });
+
+  const key = `ev:${new Date().toISOString().slice(0, 10)}`;
+  const s = String(body.s ?? "");
+  const ep = String(body.ep ?? "");
+  const jobs: Promise<unknown>[] = [r.hincrby(key, e, 1)];
+  if (SERIES_RE.test(s) && EP_RE.test(ep)) jobs.push(r.hincrby(key, `${e}:${s}:${ep}`, 1));
+  const ttff = Number(body.ttff);
+  if (e === "start" && Number.isFinite(ttff) && ttff > 0) {
+    jobs.push(r.hincrby(key, ttff < 300 ? "ttff:fast" : ttff < 1000 ? "ttff:ok" : "ttff:slow", 1));
+  }
+  jobs.push(r.expire(key, KEEP_SECONDS));
+  await Promise.all(jobs);
+  return new NextResponse(null, { status: 204 });
+}
