@@ -68,7 +68,13 @@ button{font-family:inherit}
 .pack b{font-size:17px}.pack small{display:block;opacity:.7;font-size:12px;margin-top:2px}
 .pack .pr{background:#ffe14d;color:#15131f;border-radius:20px;padding:8px 14px;font-weight:900;white-space:nowrap}
 .pack .tag{display:inline-block;background:#ff3b6b;color:#fff;border-radius:8px;font-size:11px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .fine{font-size:12px;opacity:.6;margin-top:12px;line-height:1.4}
+.fld{width:100%;box-sizing:border-box;background:#221f33;border:2px solid #2f2b45;border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:13px;margin-top:10px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:0;border-radius:30px;padding:13px;font-weight:800;font-size:16px;margin-top:12px;cursor:pointer}
+.or{text-align:center;opacity:.5;font-size:13px;margin:14px 0 2px}
+.lnk{background:none;border:0;color:#ffe14d;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.bonus{background:#2a2240;border:1px dashed #ffe14d;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
 /* vote card */
 .card{display:flex;flex-direction:column;justify-content:center;padding:70px 22px 28px}
 .vote{background:radial-gradient(circle at 50% 30%,#2b1a4f,#0d0b18 70%)}
@@ -129,6 +135,7 @@ button{font-family:inherit}
     <button class="chip" id="streakChip" hidden></button>
     <button class="chip" id="ptsChip">⭐ 0</button>
     <button class="chip" id="coinChip" aria-label="Credits">🪙 0</button>
+    <button class="chip" id="meChip" aria-label="Account">👤</button>
     <button class="chip" id="gear" aria-label="Settings">⚙️</button>
   </div>
   <div id="feed"></div>
@@ -138,6 +145,12 @@ button{font-family:inherit}
 <div id="shade"></div>
 <div class="sheet" id="shop"><h4>🪙 Keep watching</h4><p id="shopSub" style="margin:4px 0 0;opacity:.8"></p><div class="packs" id="packs"></div>
   <p class="fine">Episodes 1 to 3 of every show are free. After that, each episode costs <b>10 credits</b>, once. Credits never expire. Unlimited passes are a single payment and never renew. Secure checkout by Stripe. Purchases are for adults 18+. Credits are saved on this device.</p></div>
+<div class="sheet" id="acct"><h4 id="acctTitle">Save your progress</h4><div id="acctBody"></div></div>
+<div class="sheet" id="ai"><h4>✍️ Write your own ending</h4><p id="aiQ" style="margin:4px 0 0;opacity:.8"></p>
+  <textarea class="fld" id="aiIdea" rows="3" maxlength="300" placeholder="e.g. She plays the secret recording at the party..."></textarea>
+  <button class="btn" id="aiGo" style="width:100%"></button><p class="fine">Our AI writers turn your idea into a scene in seconds, read aloud. AI-generated. Keep it 13+.</p></div>
+<div id="aiPlay" style="display:none;position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 20%,#2b1a4f,#0d0b18 70%);overflow:auto;padding:70px 18px 40px">
+  <button id="aiClose" class="chip" style="position:fixed;top:14px;right:14px">✕</button><div id="aiTitle" style="font-weight:900;font-size:22px;text-align:center;margin-bottom:14px"></div><div id="aiLines" style="max-width:520px;margin:0 auto"></div></div>
 <div class="sheet" id="eps"><h4 id="epsTitle">Episodes</h4><div class="grid" id="epsGrid"></div></div>
 <div class="sheet" id="settings"><h4>Settings</h4>
   <label class="row"><span>Autoplay next episode<small>Plays the next item when an episode ends.</small></span><input type="checkbox" class="sw" id="setAuto"></label>
@@ -217,11 +230,14 @@ $("#cdChip").onclick=()=>{const s=$("#cdChip")._s;if(!s)return;const t=items.fin
 let W={credits:0,unlocked:[],passUntil:0,free:3,cost:10,packs:[],payments:false};
 const epKey=(s,ep)=>s.id+":"+ep.n;
 const owns=(s,ep)=>typeof ep.n!=="number"||ep.n<=W.free||W.passUntil>Date.now()||W.unlocked.includes(epKey(s,ep));
-const playSrc=(s,ep)=>ep.src||("/api/play?key="+encodeURIComponent(epKey(s,ep))+"&device="+encodeURIComponent(store.device));
+const brOf=(s,ep)=>ep.br&&ep.br.b&&store.votes[s.id+"-"+(ep.n-1)]==="b"?"b":"a";
+const playSrc=(s,ep)=>{const b=brOf(s,ep),v=ep.br&&ep.br[b];if(v&&v.src)return v.src;if(ep.src&&!ep.br)return ep.src;
+  return "/api/play?key="+encodeURIComponent(epKey(s,ep))+"&b="+b+"&device="+encodeURIComponent(store.device)};
+const srcFor=it=>it.paid||it.ep.br?playSrc(it.s,it.ep):it.ep.src;
 function coins(){const c=$("#coinChip");c.textContent=W.passUntil>Date.now()?"🪙 ∞":"🪙 "+W.credits}
 async function loadWallet(){try{const r=await fetch("/api/wallet?device="+encodeURIComponent(store.device),{cache:"no-store"});if(r.ok){W=await r.json();coins();refreshPaid()}}catch(e){}}
 function refreshPaid(){items.forEach(it=>{if(it.type==="video"&&it.paid){const was=it.locked;it.locked=!owns(it.s,it.ep);
-  if(was&&!it.locked){it.ep.src=playSrc(it.s,it.ep);lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}}})}
+  if(was&&!it.locked){lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}}})}
 async function buyEp(it){if(W.credits<W.cost&&!(W.passUntil>Date.now())){openShop(it);return}
   track("unlock_try",it);
   try{const r=await fetch("/api/unlock",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,key:epKey(it.s,it.ep)})});
@@ -236,6 +252,7 @@ function openShop(it){$("#shopSub").textContent=it?`Get credits to unlock “${i
     const ne=Math.floor((p.credits+p.bonus)/W.cost),eps=p.days?"every episode":ne+" episodes · "+money(Math.round(p.cents/ne))+" each";
     b.innerHTML=`<span><b>${esc(p.label)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</b><small>${p.bonus?"+"+p.bonus+" bonus · ":""}${eps}${p.days?", one payment, never renews":""}</small></span><span class="pr">${money(p.cents)}</span>`;
     b.onclick=()=>checkout(p,it);g.appendChild(b)});
+  if(!W.email&&W.bonusLeft){const x=document.createElement("button");x.className="pack";x.innerHTML=`<span><b>🎁 20 free credits</b><small>Create a free account · 2 episodes on us</small></span><span class="pr">FREE</span>`;x.onclick=()=>{closeSheet();openAcct()};g.prepend(x)}
   track("shop_open",it);openSheet("#shop")}
 async function checkout(p,it){track("checkout",it,{pack:p.id});
   try{const r=await fetch("/api/credits/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,pack:p.id,back:it?it.s.id+"-"+it.ep.n:undefined})});
@@ -243,19 +260,85 @@ async function checkout(p,it){track("checkout",it,{pack:p.id});
 async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get("paid");if(!cs)return;
   u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);
   for(let i=0;i<4;i++){try{const r=await fetch("/api/credits/claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({session:cs})});
-    if(r.ok){const j=await r.json();W=Object.assign(W,j);coins();refreshPaid();toast(j.passUntil>Date.now()?"♾️ Unlimited is on. Enjoy!":"🪙 Credits added. Enjoy!",2800);track("paid",null,{pack:j.pack});return}}catch(e){}
+    if(r.ok){const j=await r.json();W=Object.assign(W,j);coins();refreshPaid();toast(j.passUntil>Date.now()?"♾️ Unlimited is on. Enjoy!":"🪙 Credits added. Enjoy!",2800);track("paid",null,{pack:j.pack});if(!W.email)setTimeout(()=>openAcct("Keep your credits safe on every device. It takes 10 seconds."),3000);return}}catch(e){}
     await new Promise(r=>setTimeout(r,1500))}
   toast("Payment received? It can take a minute to show. Pull to refresh.",3500)}
 $("#coinChip").onclick=()=>openShop(null);
+// ---- Accounts: Google in one tap, or email + password. Credits follow the account. ----
+let acctMode="new";
+function openAcct(why){const b=$("#acctBody");
+  if(W.email){$("#acctTitle").textContent="Your account";b.innerHTML=`<p>Signed in as <b>${esc(W.email)}</b>.<br>Your credits and episodes are saved.</p><p>🪙 ${W.passUntil>Date.now()?"Unlimited":W.credits+" credits"}</p><button class="btn ghost" id="outBtn">Log out</button>`;
+    $("#outBtn").onclick=async()=>{await fetch("/api/viewer/logout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device})}).catch(()=>{});W.email=null;closeSheet();loadWallet();toast("Logged out")};openSheet("#acct");return}
+  $("#acctTitle").textContent=acctMode==="new"?"Create your free account":"Log in";
+  b.innerHTML=`${why?`<p style="margin:4px 0 0">${esc(why)}</p>`:""}${acctMode==="new"&&W.bonusLeft?`<div class="bonus">🎁 New accounts get <b>20 free credits</b> = 2 more episodes.</div>`:""}
+   ${W.google?`<button class="gbtn" id="gBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><div class="or">or with email</div>`:""}
+   <input class="fld" id="aEmail" type="email" autocomplete="email" placeholder="Email" inputmode="email">
+   <input class="fld" id="aPw" type="password" autocomplete="${acctMode==="new"?"new-password":"current-password"}" placeholder="${acctMode==="new"?"Make a password (6+ characters)":"Password"}">
+   <button class="btn" id="aGo" style="width:100%">${acctMode==="new"?"Create account":"Log in"}</button>
+   <p class="fine" style="text-align:center">${acctMode==="new"?`Have an account? <button class="lnk" id="aSw">Log in</button>`:`New here? <button class="lnk" id="aSw">Create a free account</button>`}<br>By continuing you agree to the <a href="/feed/legal/terms.html" style="color:inherit">Terms</a> and <a href="/feed/legal/privacy.html" style="color:inherit">Privacy</a>.</p>`;
+  const g=$("#gBtn");if(g)g.onclick=()=>{track("google_start");store._linkAfter=1;save();location.href="/api/auth/google?next="+encodeURIComponent("/"+location.hash)};
+  $("#aSw").onclick=()=>{acctMode=acctMode==="new"?"login":"new";openAcct(why)};
+  $("#aGo").onclick=async()=>{const email=$("#aEmail").value.trim(),password=$("#aPw").value;const btn=$("#aGo");btn.disabled=true;
+    try{const r=await fetch("/api/viewer/"+(acctMode==="new"?"register":"login"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password,device:store.device})});
+      const j=await r.json();if(!r.ok){if(j.exists){acctMode="login";openAcct(why)}toast(j.error||"Please try again.",2600);btn.disabled=false;return}
+      W=Object.assign(W,j);coins();refreshPaid();closeSheet();track(acctMode==="new"?"signup":"login");if(j.bonus)W.bonusLeft=false;toast(acctMode==="new"?(j.bonus?"🎉 Account created. +"+j.bonus+" credits!":"🎉 Account created."):"Welcome back!",2600)}
+    catch(e){toast("No connection. Try again.");btn.disabled=false}};
+  openSheet("#acct")}
+$("#meChip").onclick=()=>openAcct();
+// ---- Claude-written custom endings ----
+let aiCtx=null;
+function openAI(s,ep){aiCtx={s,ep};$("#aiQ").textContent=ep.poll?ep.poll.q:"What happens next?";$("#aiGo").textContent=`Write it · 🪙 ${W.aiCost}`;$("#aiGo").disabled=false;openSheet("#ai");track("ai_open",{s,ep})}
+$("#aiGo").onclick=async()=>{const idea=$("#aiIdea").value.trim();if(idea.length<3){toast("Type your idea first ✍️");return}
+  if(!(W.passUntil>Date.now())&&W.credits<W.aiCost){closeSheet();openShop(null);return}
+  const b=$("#aiGo");b.disabled=true;b.textContent="Writing your scene…";
+  try{const {s,ep}=aiCtx;const r=await fetch("/api/ai/ending",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,series:s.title,blurb:s.blurb,cast:s.cast||[],question:ep.poll&&ep.poll.q,idea})});
+    const j=await r.json();if(r.status===402){closeSheet();openShop(null);return}if(!r.ok){toast(j.error||"Try again.",2600);b.disabled=false;b.textContent=`Write it · 🪙 ${W.aiCost}`;return}
+    if(typeof j.credits==="number"){W.credits=j.credits;coins()}closeSheet();playAI(j.ending);track("ai_ok",{s,ep})}
+  catch(e){toast("No connection. Try again.");b.disabled=false}};
+const COLORS=["#FF4D6D","#3FA7F5","#8E44FF","#2ECC71","#FFC857","#FF8A3D"];
+function playAI(e){$("#aiTitle").textContent=e.title;const box=$("#aiLines");box.innerHTML="";$("#aiPlay").style.display="block";
+  const names=[...new Set(e.lines.map(l=>l.who))],vs=(window.speechSynthesis&&speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)))||[];let i=0,stop=false;
+  $("#aiClose").onclick=()=>{stop=true;try{speechSynthesis.cancel()}catch(x){}$("#aiPlay").style.display="none"};
+  const next=()=>{if(stop||i>=e.lines.length)return;const l=e.lines[i++],k=names.indexOf(l.who),c=l.who==="NARRATOR"?"#ffe14d":COLORS[k%COLORS.length];
+    const el=document.createElement("div");el.style.cssText=`background:#1d1930;border-left:4px solid ${c};border-radius:12px;padding:10px 12px;margin:10px 0;animation:rise .3s`;
+    el.innerHTML=`<b style="color:${c};font-size:12px;letter-spacing:1px">${esc(l.who)}</b><div style="font-size:18px;margin-top:3px">${esc(l.text).replace(/\*([^*]+)\*/g,'<b style="color:#ffe14d">$1</b>')}</div>`;box.appendChild(el);el.scrollIntoView({behavior:"smooth",block:"end"});
+    if(window.speechSynthesis&&!muted){const u=new SpeechSynthesisUtterance(l.text.replace(/\*/g,""));if(vs.length)u.voice=vs[k%vs.length];u.pitch=l.who==="NARRATOR"?0.8:1+(k%3-1)*0.15;u.rate=1.05;u.onend=()=>setTimeout(next,250);speechSynthesis.speak(u)}else setTimeout(next,Math.max(1400,l.text.length*55))};
+  next()}
+async function checkin(){if(store.ck===new Date().toDateString())return;
+  try{const r=await fetch("/api/checkin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,tz:-new Date().getTimezoneOffset()/60})});const j=await r.json();
+    store.ck=new Date().toDateString();save();
+    if(j.ok){W.credits=j.credits;coins();toast(isAdult()?`🎁 Daily reward +${j.add} credits · day ${j.day} of 7${j.nextBig?` · day 7 = +20`:""}`:`🎁 Daily reward +${j.add} credits`,3200)}}catch(e){}}
+async function afterGoogle(){if(!store._linkAfter)return;delete store._linkAfter;save();
+  try{const r=await fetch("/api/viewer/link",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device})});const j=await r.json();
+    if(j.ok){W=Object.assign(W,j);coins();refreshPaid();toast("✅ Signed in. Your credits are saved.",2600);track("google_ok")}}catch(e){}}
 
+// ---- For You: one hook per series, ranked; engaging (vote / finish) chains the next episode right after ----
+let insertAt=null,RANK={};
+function place(d,it){if(insertAt===null||insertAt>=items.length){feed.appendChild(d);items.push(it)}else{feed.insertBefore(d,items[insertAt].el);items.splice(insertAt,0,it);insertAt++}}
+store.taste=store.taste||{};store.prog=store.prog||{};
+function affinity(s){let a=0;(s.tags||[]).forEach(t=>a+=store.taste[t]||0);return 1+0.8*Math.tanh(a/5)}
+function rankSeries(){const list=CAT.series.slice();
+  list.sort((x,y)=>{const px=store.prog[x.id]?1:0,py=store.prog[y.id]?1:0;if(px!==py)return py-px; // continue-watching first
+    return (RANK[y.id]||0.5)*affinity(y)-(RANK[x.id]||0.5)*affinity(x)});
+  return list}
+function startEp(s){const k=store.prog[s.id]||0,eps=s.episodes||[];return eps.find(e=>e.n===k+1)||eps.find(e=>e.n===k)||eps[0]}
+function addEp(s,ep){addVideo(s,ep);if(ep.poll)addVote(s,ep)}
 function build(){
-  CAT.series.forEach(s=>{
-    (s.episodes||[]).forEach(ep=>{addVideo(s,ep);if(ep.poll)addVote(s,ep)});
-    if(s.bonus&&s.bonus.src)addVideo(s,{n:"bonus",title:s.bonus.title,src:s.bonus.src,poster:s.bonus.poster||s.poster,bonus:true});
-    if(s.next)addNext(s);
-  });
-  addAbout();items.forEach((it,i)=>it.el.dataset.i=i);
+  rankSeries().forEach(s=>{const ep=startEp(s);if(ep)addEp(s,ep)});
+  addAbout();renumber();
 }
+function renumber(){items.forEach((it,i)=>it.el.dataset.i=i)}
+function hasEp(s,n){return items.some(x=>x.type==="video"&&x.s===s&&x.ep.n===n)}
+function chain(s,n){if(hasEp(s,n))return;const ep=(s.episodes||[]).find(e=>e.n===n);if(!ep)return;
+  let last=-1;items.forEach((x,i)=>{if(x.s===s&&x.ep&&typeof x.ep.n==="number"&&x.ep.n<n)last=i});
+  if(last<0)return;const at=last+1;
+  pool.forEach(v=>{if(v._i>=at){v.pause();v._i=-1}});
+  insertAt=at;addEp(s,ep);const added=insertAt-at;insertAt=null;renumber();
+  for(let i=at;i<at+added;i++)io.observe(items[i].el);
+  if(curIdx>=at)curIdx+=added;
+  if(curIdx>=0)assignPool(curIdx)}
+function engaged(s,ep){if(typeof ep.n!=="number")return;store.prog[s.id]=Math.max(store.prog[s.id]||0,ep.n);
+  (s.tags||[]).forEach(t=>store.taste[t]=(store.taste[t]||0)+1);save();chain(s,ep.n+1)}
 function addVideo(s,ep){
   const d=document.createElement("section");d.className="item vid";d.dataset.key=s.id+"-"+ep.n;
   d.innerHTML=`<div class="poster" style="background-image:url('${esc(ep.poster||s.poster)}')"></div><div class="spin"></div>
@@ -268,8 +351,7 @@ function addVideo(s,ep){
     <div class="bar"></div>`;
   const paid=!ep.bonus&&typeof ep.n==="number"&&ep.n>W.free;
   const it={el:d,type:"video",s,ep,paid,locked:ep.bonus?!store.bonus:paid&&!owns(s,ep)};
-  if(paid&&!it.locked)ep.src=playSrc(s,ep);
-  feed.appendChild(d);items.push(it);
+  place(d,it);
   if(ep.bonus||it.locked)lockUI(it);
   let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock"))return;const now=Date.now();
     if(now-last<300){like(d,true,e)}else{setTimeout(()=>{if(Date.now()-last>=300)togglePlay(it)},310)}last=now});
@@ -289,7 +371,7 @@ function lockUI(it){let l=it.el.querySelector(".lock");
   l.innerHTML=`<div style="font-size:54px">🎁</div><b>${esc(it.ep.title)}</b><p>Invite a friend. When they open your link, you both unlock this bonus scene.</p><button class="btn">Invite a friend</button>`;
   l.querySelector(".btn").onclick=()=>invite(it.s)}
 function refreshLocks(){items.forEach(it=>{if(it.ep&&it.ep.bonus&&it.locked&&store.bonus){it.locked=false;lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}})}
-function like(d,on,e){const k=d.dataset.key;store.likes[k]=on;save();d.querySelector(".like").classList.toggle("on",on);
+function like(d,on,e){const k=d.dataset.key;store.likes[k]=on;save();if(on){const it=items.find(x=>x.el===d);if(it)track("like",it)}d.querySelector(".like").classList.toggle("on",on);
   if(on&&e){const h=document.createElement("div");h.className="heart";h.textContent="❤️";const r=d.getBoundingClientRect();h.style.left=(e.clientX-r.left)+"px";h.style.top=(e.clientY-r.top)+"px";d.appendChild(h);setTimeout(()=>h.remove(),800)}}
 
 function addVote(s,ep){
@@ -297,10 +379,12 @@ function addVote(s,ep){
   d.innerHTML=`<div class="tag">YOU DECIDE</div><div class="q">${esc(p.q)}</div>
    <button class="opt a" data-c="a"><div class="fill"></div><div class="l">A</div><span>${esc(p.a)}</span><div class="pc"></div></button>
    <button class="opt b" data-c="b"><div class="fill"></div><div class="l">B</div><span>${esc(p.b)}</span><div class="pc"></div></button>
-   <div class="vnote">Tap to vote. The winning ending drops next.</div>
+   <div class="vnote">${nextEp(s,ep)?"Tap to choose. Your pick plays next.":"Tap to vote. The winning ending drops next."}</div>
+   ${nextEp(s,ep)?`<button class="btn watch">▶ Watch what happens</button>`:""}
    ${s.next&&s.next.drop?`<div class="count">Voting closes in<b data-cd="${esc(s.next.drop)}">--:--:--</b></div>`:""}
+   ${W.ai?`<button class="btn ghost aiw">✍️ Write your own ending · 🪙 ${W.aiCost}</button>`:""}
    <button class="btn sh">📣 Get friends to vote your way</button>`;
-  const it={el:d,type:"vote",s,ep};feed.appendChild(d);items.push(it);
+  const it={el:d,type:"vote",s,ep};place(d,it);
   const show=(r)=>{const tot=(r.a||0)+(r.b||0)||1;d.classList.add("voted");
     ["a","b"].forEach(c=>{const o=d.querySelector(".opt."+c),pc=Math.round((r[c]||0)/tot*100);o.querySelector(".pc").textContent=pc+"%";o.querySelector(".fill").style.width=pc+"%";o.classList.toggle("mine",store.votes[p.id]===c)});
     d.querySelector(".vnote").textContent=`${tot} vote${tot==1?"":"s"} so far · you picked ${store.votes[p.id].toUpperCase()}`};
@@ -309,12 +393,20 @@ function addVote(s,ep){
     if(first){store.pts+=10;toast("+10 story points ⭐");track("vote",it);bumpStreak()}
     const firstEver=first&&!store.votedOnce;store.votedOnce=true;save();pts();
     if(firstEver)setTimeout(()=>openA2hs(true),1600);
+    chain(s,ep.n+1);rebranch(s,ep.n+1);d.classList.add("picked");
     try{const r=await fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({poll:p.id,choice:o.dataset.c,device:store.device})});
       if(!r.ok)throw 0;show(await r.json())}
     catch(e){const r={a:0,b:0};r[o.dataset.c]=1;show(r)}});
   if(store.votes[p.id]) fetch("/api/vote?poll="+encodeURIComponent(p.id)).then(r=>r.ok?r.json():Promise.reject()).then(show).catch(()=>show({[store.votes[p.id]]:1}));
   d.querySelector(".sh").onclick=()=>share(s,ep,true);
+  const aw=d.querySelector(".aiw");if(aw)aw.onclick=()=>openAI(s,ep);
+  const w=d.querySelector(".watch");if(w)w.onclick=()=>{if(!store.votes[p.id]){toast("Pick A or B first 👆");return}chain(s,ep.n+1);const t=items.find(x=>x.type==="video"&&x.s===s&&x.ep.n===ep.n+1);if(t)t.el.scrollIntoView({behavior:"smooth"})};
 }
+function nextEp(s,ep){return (s.episodes||[]).some(e=>e.n===ep.n+1)}
+function rebranch(s,n){const i=items.findIndex(x=>x.type==="video"&&x.s===s&&x.ep.n===n);if(i<0)return;const it=items[i],ep=it.ep,b=brOf(s,ep);
+  const pv=ep.br&&ep.br[b]&&ep.br[b].poster;if(pv){const pe=it.el.querySelector(".poster");if(pe)pe.style.backgroundImage=`url('${pv}')`}
+  const tag=it.el.querySelector(".info h3");if(tag&&ep.br&&ep.br.b)tag.textContent=`${s.title} · EP ${ep.n} · YOUR PICK ${b.toUpperCase()}`;
+  const v=vidFor(i);if(v&&!it.locked){const want=new URL(srcFor(it),location.href).href;if(v.src!==want){v.src=want;v.load()}}}
 function addNext(s){
   const d=document.createElement("section");d.className="item card about";d.dataset.key="next-"+s.id;
   d.innerHTML=`<h2>Episode ${esc(s.next.n)} of <b>${esc(s.title)}</b> drops in</h2>
@@ -351,7 +443,7 @@ function openSheet(id){document.querySelectorAll(".sheet.open").forEach(x=>x.cla
 function closeSheet(){document.querySelectorAll(".sheet.open").forEach(x=>x.classList.remove("open"));$("#shade").style.display="none"}
 $("#shade").onclick=closeSheet;
 function openEps(s){$("#epsTitle").textContent=s.title;const g=$("#epsGrid");g.innerHTML="";
-  s.episodes.forEach(ep=>{const b=document.createElement("button");b.style.backgroundImage=`url('${ep.poster}')`;b.textContent=(owns(s,ep)?"":"🔒 ")+ep.n;b.onclick=()=>{closeSheet();document.querySelector(`[data-key="${s.id}-${ep.n}"]`).scrollIntoView()};g.appendChild(b)});
+  s.episodes.forEach(ep=>{const b=document.createElement("button");b.style.backgroundImage=`url('${ep.poster}')`;b.textContent=(owns(s,ep)?"":"🔒 ")+ep.n;b.onclick=()=>{closeSheet();for(let k=2;k<=ep.n;k++)chain(s,k);const el=document.querySelector(`[data-key="${s.id}-${ep.n}"]`);if(el)el.scrollIntoView()};g.appendChild(b)});
   if(s.next){const b=document.createElement("button");b.className="soon";b.textContent="EP "+s.next.n+" soon";g.appendChild(b)}
   openSheet("#eps")}
 $("#gear").onclick=()=>{$("#setAuto").checked=autoplayOn();renderStreak();openSheet("#settings")};
@@ -390,8 +482,8 @@ const pool=[0,1,2].map(()=>{const v=document.createElement("video");
   v.addEventListener("waiting",()=>{const i=it();if(i&&v._i===curIdx)i.el.classList.add("waiting")});
   v.addEventListener("timeupdate",()=>{const i=it();if(!i)return;const f=v.currentTime/v.duration||0;i.el.querySelector(".bar").style.width=(f*100)+"%";
     if(f>.5&&!i.half){i.half=true;bumpStreak()}
-    if(f>=.95&&!i.done){i.done=true;track("complete",i)}});
-  v.addEventListener("ended",()=>{const i=it();if(!i||v._i!==curIdx)return;if(!i.done){i.done=true;track("complete",i)}onEnded(i)});
+    if(f>=.95&&!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}});
+  v.addEventListener("ended",()=>{const i=it();if(!i||v._i!==curIdx)return;if(!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}onEnded(i)});
   return v});
 const isVid=i=>items[i]&&items[i].type==="video"&&!items[i].locked;
 function nearVid(from,dir){for(let i=from+dir;i>=0&&i<items.length;i+=dir){if(isVid(i))return i;if(Math.abs(i-from)>3)break}return -1}
@@ -399,7 +491,7 @@ function assignPool(c){
   const want=[isVid(c)?c:-1,nearVid(c,1),nearVid(c,-1)].filter((x,k,a)=>x>=0&&a.indexOf(x)===k);
   const free=pool.filter(v=>!want.includes(v._i));
   want.forEach((idx,rank)=>{let v=pool.find(p=>p._i===idx);const it=items[idx];
-    if(!v){v=free.shift();if(!v)return;v.pause();v.classList.remove("ready");v._i=idx;v.src=it.ep.src;it.el.insertBefore(v,it.el.querySelector(".spin"));v.preload=rank<2?"auto":"metadata";v.load()}
+    if(!v){v=free.shift();if(!v)return;v.pause();v.classList.remove("ready");v._i=idx;v.src=srcFor(it);it.el.insertBefore(v,it.el.querySelector(".spin"));v.preload=rank<2?"auto":"metadata";v.load()}
     else if(rank<2&&v.preload!=="auto"){v.preload="auto";if(v.readyState<2)v.load()}
     if(idx!==c&&!v.paused)v.pause()});
   // warm the next two posters so the swipe after this one is instant too
@@ -419,7 +511,8 @@ function togglePlay(it){const v=vidFor(items.indexOf(it));if(!v)return;
   else{v.pause();it.el.classList.add("paused")}}
 function setCurrent(i){if(i===curIdx)return;const prev=items[curIdx];
   if(prev){cancelUpNext(prev);const pv=vidFor(curIdx);
-    if(prev.type==="video"&&prev.started&&!prev.done)track("swipe",prev,{pct:pv&&pv.duration?Math.round(pv.currentTime/pv.duration*100):undefined});
+    if(prev.type==="video"&&prev.started&&!prev.done){const pc=pv&&pv.duration?Math.round(pv.currentTime/pv.duration*100):undefined;track("swipe",prev,{pct:pc});
+      if(pc!==undefined&&pc<15){track("fastskip",prev);(prev.s.tags||[]).forEach(t=>store.taste[t]=(store.taste[t]||0)-0.5);save()}}
     if(pv){pv.pause()}prev.el.classList.remove("paused","blocked","waiting")}
   curIdx=i;const it=items[i];history.replaceState(null,"",location.pathname+location.search+"#"+it.el.dataset.key);
   assignPool(i);$("#sound").hidden=!(muted&&isVid(i));
@@ -443,9 +536,10 @@ const catalogP=fetch("/feed/catalog.json",{cache:"no-cache"}).then(r=>{if(!r.ok)
 async function start(){if(started)return;started=true;
   try{CAT=await catalogP}catch(e){$("#err").style.display="flex";return}
   await Promise.race([loadWallet(),new Promise(r=>setTimeout(r,1500))]);
-  build();renderInvites();pts();coins();claimPaid();renderStreak();tick();setInterval(tick,1000);
+  try{const r=await Promise.race([fetch("/api/feed").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,1200))]);(r.ranked||[]).forEach(x=>RANK[x.id]=x.score)}catch(e){}
+  build();renderInvites();pts();coins();claimPaid();afterGoogle();setTimeout(checkin,2500);renderStreak();tick();setInterval(tick,1000);
   items.forEach(i=>io.observe(i.el));
-  const h=decodeURIComponent(location.hash.slice(1));const t=h&&items.findIndex(i=>i.el.dataset.key===h);
+  const h=decodeURIComponent(location.hash.slice(1));{const m=h.match(/^(.+)-(\d+)$/),hs=m&&CAT.series.find(x=>x.id===m[1]);if(hs){if(!hasEp(hs,+m[2])&&!items.some(x=>x.s===hs)){}for(let k=2;k<=+m[2];k++)chain(hs,k)}}const t=h&&items.findIndex(i=>i.el.dataset.key===h);
   if(t>0){items[t].el.scrollIntoView()}
   setCurrent(t>0?t:0); // start at once instead of waiting for the observer's first callback
   if(store._newRef){delete store._newRef;save();setTimeout(()=>toast("🎁 Your friend's link unlocked a bonus scene for you both!",3200),800);track("ref")}
