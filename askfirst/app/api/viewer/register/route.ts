@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { accountWallet, register, setViewer } from "@/lib/viewer";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 
 const SIGNUP_BONUS = Number(process.env.SIGNUP_BONUS ?? 20);
 import { body, creds, linked } from "@/lib/viewerRoute";
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (r === "down") return NextResponse.json({ error: "Please try again in a minute." }, { status: 503 });
   await setViewer(email);
   // Welcome bonus: once per device, so new accounts can't farm credits.
-  const rd = shieldRedis();
+  const rd = getRedis();
   let bonus = 0;
   if (rd && device && SIGNUP_BONUS > 0 && (await rd.set(`dev:${device}:bonus`, 1, { nx: true }))) {
     await rd.incrby(`wal:${accountWallet(email)}:bal`, SIGNUP_BONUS);
