@@ -3,7 +3,7 @@ import { config } from "@/lib/config";
 import { DEV_RE, PACKS, walletState } from "@/lib/wallet";
 
 import { walletFor, getViewer } from "@/lib/viewer";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 import { AI_COST, aiOn } from "@/lib/aiEnding";
 
 export const runtime = "nodejs";
@@ -16,5 +16,5 @@ export async function GET(req: Request) {
   const w = await walletState(await walletFor(device));
   return NextResponse.json({ ...w, packs: PACKS, payments: config.billing, google: config.googleLogin, email: await getViewer(),
     ai: aiOn(), aiCost: AI_COST,
-    bonusLeft: !(await shieldRedis()?.get(`dev:${device}:bonus`)) });
+    bonusLeft: !(await getRedis()?.get(`dev:${device}:bonus`)) });
 }
