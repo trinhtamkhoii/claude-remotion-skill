@@ -10,7 +10,10 @@ export const dynamic = "force-dynamic";
  * Keys: hash ev:{YYYY-MM-DD} with fields "{event}" and "{event}:{series}:{ep}", plus "ttff:fast|ok|slow".
  * Counts only: no device id, IP or user agent is stored.
  */
-const EVENTS = new Set(["start", "complete", "swipe", "vote", "share", "install", "ref"]);
+const EVENTS = new Set(["start", "complete", "swipe", "vote", "share", "install", "ref", "fastskip", "unlock", "unlock_try", "shop_open",
+  "checkout", "paid", "signup", "login", "ai_open", "ai_ok", "google_start", "google_ok", "like"]);
+// All-time per-series counters feed the ranking in /api/feed.
+const RANK_EVENTS: Record<string, string> = { start: "impr", complete: "complete", vote: "vote", share: "share", unlock: "unlock", fastskip: "fastskip", like: "like" };
 const SERIES_RE = /^[a-z0-9-]{1,40}$/;
 const EP_RE = /^[a-z0-9]{1,8}$/;
 const KEEP_SECONDS = 400 * 86400;
@@ -31,7 +34,12 @@ export async function POST(req: Request) {
   const s = String(body.s ?? "");
   const ep = String(body.ep ?? "");
   const jobs: Promise<unknown>[] = [r.hincrby(key, e, 1)];
-  if (SERIES_RE.test(s) && EP_RE.test(ep)) jobs.push(r.hincrby(key, `${e}:${s}:${ep}`, 1));
+  if (SERIES_RE.test(s) && EP_RE.test(ep)) {
+    jobs.push(r.hincrby(key, `${e}:${s}:${ep}`, 1));
+    const f = RANK_EVENTS[e];
+    // Episode 1 events judge the series' hook; later-episode "start" means the viewer continued.
+    if (f) jobs.push(r.hincrby(`fs:${s}`, ep === "1" ? f : f === "impr" ? "cont" : f + "_later", 1));
+  }
   const ttff = Number(body.ttff);
   if (e === "start" && Number.isFinite(ttff) && ttff > 0) {
     jobs.push(r.hincrby(key, ttff < 300 ? "ttff:fast" : ttff < 1000 ? "ttff:ok" : "ttff:slow", 1));
