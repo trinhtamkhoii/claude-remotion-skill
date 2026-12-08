@@ -1,0 +1,308 @@
+{
+ "series": "FIRED BY HIS MISTRESS",
+ "ep": 8,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "GRACE": {
+   "voice": "af_sarah",
+   "speed": 1.0,
+   "color": "#18C29C",
+   "look": {
+    "skin": "#E8B590",
+    "outfit": "#18C29C",
+    "hair": "long",
+    "hair_color": "#1E140F",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "DANIEL": {
+   "voice": "am_adam",
+   "speed": 1.05,
+   "color": "#2F6BFF",
+   "look": {
+    "skin": "#F3C9A3",
+    "outfit": "#2F6BFF",
+    "hair": "slick",
+    "hair_color": "#3A2616",
+    "body": "suit",
+    "tie": "#0E1A40",
+    "seed": 12
+   }
+  },
+  "TIFFANY": {
+   "voice": "af_bella",
+   "speed": 1.08,
+   "color": "#FF3EA5",
+   "look": {
+    "skin": "#F7D3B5",
+    "outfit": "#FF3EA5",
+    "hair": "long",
+    "hair_color": "#F2CF63",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "MARGARET": {
+   "voice": "bf_isabella",
+   "speed": 0.96,
+   "color": "#D4A017",
+   "look": {
+    "skin": "#F1C7A5",
+    "outfit": "#D4A017",
+    "hair": "gray",
+    "hair_color": "#C9C4CF",
+    "body": "dress",
+    "pearls": true,
+    "glasses": true,
+    "seed": 14,
+    "scale": 0.96
+   }
+  },
+  "VICTOR": {
+   "voice": "bm_lewis",
+   "speed": 0.98,
+   "color": "#C0392B",
+   "look": {
+    "skin": "#B97E58",
+    "outfit": "#1C1C22",
+    "hair": "short",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#C0392B",
+    "beard": true,
+    "seed": 15,
+    "scale": 1.04
+   }
+  }
+ },
+ "hook": {
+  "who": "GRACE_VO",
+  "text": "She fired me in front of the whole office. So I came back as CEO and returned the favor.",
+  "headline": [
+   "SHE FIRED ME",
+   "*IN PUBLIC*",
+   "NOW I'M",
+   "*HER BOSS*"
+  ],
+  "scene": "office",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "TIFFANY",
+    "x": 330,
+    "face": "cry",
+    "arms": "beg",
+    "facing": 1,
+    "pose": "kneel"
+   },
+   {
+    "c": "GRACE",
+    "x": 720,
+    "face": "cold",
+    "arms": "point",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "MARGARET",
+   "text": "The vote is in. Her shares were *forged*, so they're *void*. Our new CEO... *Grace*.",
+   "scene": "boardroom",
+   "scene_change": true,
+   "fx": [
+    "riser"
+   ],
+   "stage": [
+    {
+     "c": "MARGARET",
+     "x": 230,
+     "face": "smug",
+     "arms": "give",
+     "facing": 1
+    },
+    {
+     "c": "GRACE",
+     "x": 540,
+     "face": "smile",
+     "arms": "cross",
+     "facing": 1,
+     "prop": "folder"
+    },
+    {
+     "c": "TIFFANY",
+     "x": 850,
+     "face": "shock",
+     "arms": "up",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "GRACE",
+   "text": "Remember my anniversary, Tiffany? Same office. *Same words*.",
+   "scene": "office",
+   "scene_change": true,
+   "focus": "GRACE",
+   "stage": [
+    {
+     "c": "GRACE",
+     "x": 280,
+     "face": "cold",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "TIFFANY",
+     "x": 650,
+     "face": "scared",
+     "arms": "down",
+     "facing": -1
+    },
+    {
+     "c": "DANIEL",
+     "x": 920,
+     "face": "sad",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "GRACE",
+   "text": "As CEO... *you're fired*.",
+   "fx": [
+    "boom"
+   ],
+   "set": {
+    "GRACE": {
+     "face": "smug",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "TIFFANY",
+   "text": "You can't! I'll *sue*! I'll *ruin* you!",
+   "fx": [
+    "scratch"
+   ],
+   "focus": "TIFFANY",
+   "set": {
+    "TIFFANY": {
+     "face": "angry",
+     "arms": "fist"
+    }
+   }
+  },
+  {
+   "who": "TIFFANY",
+   "text": "Daniel! *Say something*! Tell her I'm *special*!",
+   "set": {
+    "TIFFANY": {
+     "face": "cry",
+     "arms": "beg",
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "DANIEL",
+   "text": "You were special. A special kind of *liar*.",
+   "focus": "DANIEL",
+   "set": {
+    "DANIEL": {
+     "face": "cold",
+     "arms": "cross"
+    }
+   }
+  },
+  {
+   "who": "GRACE",
+   "text": "Security will walk you out. And leave the *company* phone. It's *mine*.",
+   "set": {
+    "GRACE": {
+     "face": "cold",
+     "arms": "cross"
+    },
+    "TIFFANY": {
+     "face": "cry",
+     "arms": "face",
+     "exit": "right"
+    }
+   }
+  },
+  {
+   "who": "DANIEL",
+   "text": "Grace... can we *start over*?",
+   "focus": "DANIEL",
+   "set": {
+    "DANIEL": {
+     "face": "sad",
+     "arms": "beg",
+     "facing": -1
+    }
+   }
+  },
+  {
+   "who": "GRACE",
+   "text": "Divorce papers, Daniel. *Happy anniversary*.",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "GRACE": {
+     "face": "cold",
+     "arms": "give",
+     "prop": "paper",
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Unknown Number",
+    "color": "#B388FF",
+    "msgs": [
+     {
+      "t": "You took down my best player."
+     },
+     {
+      "t": "Tiffany worked for ME."
+     },
+     {
+      "t": "See you soon, CEO Grace."
+     }
+    ]
+   }
+  },
+  {
+   "who": "GRACE_VO",
+   "text": "Tiffany was *never* the boss. Season *two* starts now.",
+   "focus": "GRACE",
+   "fx": [
+    "boom"
+   ]
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. What should Grace face in Season 2?",
+  "q": "What should Grace face in Season 2?",
+  "a": "Hunt down Tiffany's secret boss",
+  "b": "Merge with Victor and go global"
+ }
+}

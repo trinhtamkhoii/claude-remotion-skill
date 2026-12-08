@@ -1,0 +1,260 @@
+{
+ "series": "FIRED BY HIS MISTRESS",
+ "ep": 4,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "GRACE": {
+   "voice": "af_sarah",
+   "speed": 1.0,
+   "color": "#18C29C",
+   "look": {
+    "skin": "#E8B590",
+    "outfit": "#18C29C",
+    "hair": "long",
+    "hair_color": "#1E140F",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "DANIEL": {
+   "voice": "am_adam",
+   "speed": 1.05,
+   "color": "#2F6BFF",
+   "look": {
+    "skin": "#F3C9A3",
+    "outfit": "#2F6BFF",
+    "hair": "slick",
+    "hair_color": "#3A2616",
+    "body": "suit",
+    "tie": "#0E1A40",
+    "seed": 12
+   }
+  },
+  "TIFFANY": {
+   "voice": "af_bella",
+   "speed": 1.08,
+   "color": "#FF3EA5",
+   "look": {
+    "skin": "#F7D3B5",
+    "outfit": "#FF3EA5",
+    "hair": "long",
+    "hair_color": "#F2CF63",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "MARGARET": {
+   "voice": "bf_isabella",
+   "speed": 0.96,
+   "color": "#D4A017",
+   "look": {
+    "skin": "#F1C7A5",
+    "outfit": "#D4A017",
+    "hair": "gray",
+    "hair_color": "#C9C4CF",
+    "body": "dress",
+    "pearls": true,
+    "glasses": true,
+    "seed": 14,
+    "scale": 0.96
+   }
+  },
+  "VICTOR": {
+   "voice": "bm_lewis",
+   "speed": 0.98,
+   "color": "#C0392B",
+   "look": {
+    "skin": "#B97E58",
+    "outfit": "#1C1C22",
+    "hair": "short",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#C0392B",
+    "beard": true,
+    "seed": 15,
+    "scale": 1.04
+   }
+  }
+ },
+ "hook": {
+  "who": "GRACE_VO",
+  "text": "I showed my husband proof his mistress is a con artist. He picked her anyway.",
+  "headline": [
+   "HE SAW",
+   "*THE PROOF*",
+   "AND STILL",
+   "*CHOSE HER*"
+  ],
+  "scene": "office",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "DANIEL",
+    "x": 300,
+    "face": "angry",
+    "arms": "point",
+    "facing": 1
+   },
+   {
+    "c": "GRACE",
+    "x": 720,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1,
+    "prop": "paper"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "GRACE",
+   "text": "Daniel, read this. Her real name is *Tiffany Rose*. She *robbed* her last boss.",
+   "scene": "office",
+   "scene_change": true,
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "GRACE",
+     "x": 230,
+     "face": "cold",
+     "arms": "give",
+     "facing": 1,
+     "prop": "paper"
+    },
+    {
+     "c": "DANIEL",
+     "x": 540,
+     "face": "shock",
+     "arms": "down",
+     "facing": -1
+    },
+    {
+     "c": "TIFFANY",
+     "x": 850,
+     "face": "scared",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "TIFFANY",
+   "text": "Daniel... she's *jealous*. She'll say *anything* to hurt us.",
+   "focus": "TIFFANY",
+   "set": {
+    "TIFFANY": {
+     "face": "cry",
+     "arms": "face"
+    }
+   }
+  },
+  {
+   "who": "DANIEL",
+   "text": "You *dug* through her past? That's *pathetic*, Grace.",
+   "focus": "DANIEL",
+   "set": {
+    "DANIEL": {
+     "face": "angry",
+     "arms": "point",
+     "facing": -1
+    }
+   }
+  },
+  {
+   "who": "GRACE",
+   "text": "Three *million* dollars, Daniel. And you gave her the *keys*.",
+   "set": {
+    "GRACE": {
+     "face": "angry",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "DANIEL",
+   "text": "I'd trust Tiffany over you *any day*. Get *out*.",
+   "fx": [
+    "scratch"
+   ],
+   "set": {
+    "DANIEL": {
+     "face": "cold",
+     "arms": "cross",
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "TIFFANY",
+   "text": "He'll believe *anything* I say. *Bye bye*, Grace.",
+   "focus": "TIFFANY",
+   "set": {
+    "TIFFANY": {
+     "face": "evil",
+     "arms": "hips"
+    },
+    "DANIEL": {
+     "face": "smug"
+    }
+   }
+  },
+  {
+   "who": "GRACE_VO",
+   "text": "Fine. If he won't *listen*... someone else will.",
+   "focus": "GRACE",
+   "set": {
+    "GRACE": {
+     "face": "cold",
+     "arms": "down",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Margaret - Daniel's Mother",
+    "color": "#D4A017",
+    "msgs": [
+     {
+      "t": "I know about Tiffany Rose."
+     },
+     {
+      "t": "My son is a fool. You are not."
+     },
+     {
+      "t": "Come to my house tonight. Alone."
+     }
+    ]
+   }
+  },
+  {
+   "who": "GRACE_VO",
+   "text": "Daniel's mother *hated* me for eight years. So why is she helping me *now*?",
+   "focus": "GRACE",
+   "fx": [
+    "riser"
+   ]
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Should Grace trust Daniel's mother?",
+  "q": "Should Grace trust Daniel's mother?",
+  "a": "Yes, team up with Margaret tonight",
+  "b": "No, test her loyalty first"
+ }
+}

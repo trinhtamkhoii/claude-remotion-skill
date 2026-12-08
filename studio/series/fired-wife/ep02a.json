@@ -1,0 +1,283 @@
+{
+ "series": "FIRED BY HIS MISTRESS",
+ "ep": 2,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "GRACE": {
+   "voice": "af_sarah",
+   "speed": 1.0,
+   "color": "#18C29C",
+   "look": {
+    "skin": "#E8B590",
+    "outfit": "#18C29C",
+    "hair": "long",
+    "hair_color": "#1E140F",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "DANIEL": {
+   "voice": "am_adam",
+   "speed": 1.05,
+   "color": "#2F6BFF",
+   "look": {
+    "skin": "#F3C9A3",
+    "outfit": "#2F6BFF",
+    "hair": "slick",
+    "hair_color": "#3A2616",
+    "body": "suit",
+    "tie": "#0E1A40",
+    "seed": 12
+   }
+  },
+  "TIFFANY": {
+   "voice": "af_bella",
+   "speed": 1.08,
+   "color": "#FF3EA5",
+   "look": {
+    "skin": "#F7D3B5",
+    "outfit": "#FF3EA5",
+    "hair": "long",
+    "hair_color": "#F2CF63",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "MARGARET": {
+   "voice": "bf_isabella",
+   "speed": 0.96,
+   "color": "#D4A017",
+   "look": {
+    "skin": "#F1C7A5",
+    "outfit": "#D4A017",
+    "hair": "gray",
+    "hair_color": "#C9C4CF",
+    "body": "dress",
+    "pearls": true,
+    "glasses": true,
+    "seed": 14,
+    "scale": 0.96
+   }
+  },
+  "VICTOR": {
+   "voice": "bm_lewis",
+   "speed": 0.98,
+   "color": "#C0392B",
+   "look": {
+    "skin": "#B97E58",
+    "outfit": "#1C1C22",
+    "hair": "short",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#C0392B",
+    "beard": true,
+    "seed": 15,
+    "scale": 1.04
+   }
+  }
+ },
+ "hook": {
+  "who": "GRACE_VO",
+  "text": "I sent one email, and my husband's app went dark in front of ten million people.",
+  "headline": [
+   "ONE EMAIL",
+   "*SHUT DOWN*",
+   "HIS WHOLE",
+   "*EMPIRE*"
+  ],
+  "scene": "office",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "DANIEL",
+    "x": 300,
+    "face": "shock",
+    "arms": "face",
+    "facing": 1
+   },
+   {
+    "c": "GRACE",
+    "x": 720,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1,
+    "prop": "phone"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "TIFFANY",
+   "text": "Launch day, baby! *Ten million* users are logging in *right now*!",
+   "scene": "office",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "TIFFANY",
+     "x": 300,
+     "face": "smile",
+     "arms": "up",
+     "facing": 1
+    },
+    {
+     "c": "DANIEL",
+     "x": 700,
+     "face": "smug",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Grace Lin - Legal Notice",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Patent license REVOKED."
+     },
+     {
+      "t": "Effective immediately. Shut down all servers."
+     }
+    ]
+   }
+  },
+  {
+   "who": "DANIEL",
+   "text": "The app just *crashed*. Every screen is *black*!",
+   "fx": [
+    "shake"
+   ],
+   "focus": "DANIEL",
+   "set": {
+    "DANIEL": {
+     "face": "shock",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "TIFFANY",
+   "text": "Fix it! I told the press I'm a *genius*!",
+   "set": {
+    "TIFFANY": {
+     "face": "angry",
+     "arms": "point",
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "GRACE",
+   "text": "It's not broken, Tiffany. It's *mine*. You're using it *illegally*.",
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "TIFFANY",
+     "x": 230,
+     "face": "shock",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "DANIEL",
+     "x": 520,
+     "face": "shock",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "GRACE",
+     "x": 860,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1,
+     "enter": "right",
+     "prop": "folder"
+    }
+   ]
+  },
+  {
+   "who": "DANIEL",
+   "text": "Grace, *please*. The investors will *destroy* me.",
+   "focus": "DANIEL",
+   "set": {
+    "DANIEL": {
+     "face": "scared",
+     "arms": "beg"
+    }
+   }
+  },
+  {
+   "who": "GRACE",
+   "text": "You fired me on our *anniversary*. Now *you* know how it feels.",
+   "focus": "GRACE",
+   "set": {
+    "GRACE": {
+     "face": "cold",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "TIFFANY",
+   "text": "She *stole* that code! And I have a *witness* who'll swear it.",
+   "focus": "TIFFANY",
+   "set": {
+    "TIFFANY": {
+     "face": "evil",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Stone - Lead Investor",
+    "color": "#7CFFB2",
+    "msgs": [
+     {
+      "t": "Emergency board meeting. 9 AM tomorrow."
+     },
+     {
+      "t": "Daniel says you stole the patents."
+     },
+     {
+      "t": "Bring proof. The loser walks away with nothing."
+     }
+    ]
+   }
+  },
+  {
+   "who": "GRACE_VO",
+   "text": "Tomorrow, in front of the investors, somebody loses *everything*.",
+   "focus": "GRACE",
+   "fx": [
+    "riser"
+   ]
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. How should Grace walk into the showdown?",
+  "q": "How should Grace walk into the showdown?",
+  "a": "Alone, with only her folder",
+  "b": "With a surprise guest"
+ }
+}
