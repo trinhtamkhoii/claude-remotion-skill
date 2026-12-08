@@ -1,0 +1,270 @@
+{
+ "series": "THE SILENT WIFE",
+ "ep": 2,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "MAYA": {
+   "voice": "af_heart",
+   "speed": 1.02,
+   "color": "#FF4D6D",
+   "look": {
+    "skin": "#D9A07A",
+    "outfit": "#FF4D6D",
+    "hair": "long",
+    "hair_color": "#2A1A14",
+    "body": "dress",
+    "seed": 2
+   }
+  },
+  "RYAN": {
+   "voice": "am_michael",
+   "speed": 1.05,
+   "color": "#3FA7F5",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3FA7F5",
+    "hair": "short",
+    "hair_color": "#4A3020",
+    "body": "suit",
+    "tie": "#1E2A5A",
+    "seed": 3
+   }
+  },
+  "LINDA": {
+   "voice": "bf_emma",
+   "speed": 0.98,
+   "color": "#8E44FF",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#8E44FF",
+    "hair": "bun",
+    "hair_color": "#B8B0C8",
+    "body": "dress",
+    "pearls": true,
+    "seed": 4,
+    "scale": 0.97
+   }
+  }
+ },
+ "hook": {
+  "who": "MAYA_VO",
+  "text": "I watched my mother-in-law beg a bank teller. Then my husband made a call he thought I couldn't hear.",
+  "headline": [
+   "THEY LOST",
+   "*EVERYTHING*",
+   "SO I SAT BACK",
+   "*AND WATCHED*"
+  ],
+  "scene": "bank",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "LINDA",
+    "x": 330,
+    "face": "cry",
+    "pose": "kneel",
+    "arms": "beg",
+    "facing": 1
+   },
+   {
+    "c": "MAYA",
+    "x": 740,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "LINDA",
+   "scene": "bank",
+   "scene_change": true,
+   "text": "Run it *again*! Do you know who *I am*?!",
+   "fx": [
+    "punch"
+   ],
+   "sfx_word": "DECLINED",
+   "stage": [
+    {
+     "c": "LINDA",
+     "x": 560,
+     "face": "angry",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "RYAN",
+     "x": 250,
+     "face": "scared",
+     "arms": "face",
+     "facing": 1
+    },
+    {
+     "c": "MAYA",
+     "x": 880,
+     "face": "calm",
+     "arms": "cross",
+     "facing": -1,
+     "z": -1
+    }
+   ]
+  },
+  {
+   "who": "RYAN",
+   "text": "Mom, *every* account is frozen. Even the *house*.",
+   "focus": "RYAN",
+   "set": {
+    "RYAN": {
+     "face": "cry",
+     "arms": "shrug"
+    }
+   }
+  },
+  {
+   "who": "LINDA",
+   "text": "Maya! You have *savings*. Hand them over. *Now.*",
+   "focus": "LINDA",
+   "set": {
+    "LINDA": {
+     "face": "evil",
+     "arms": "point",
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "Savings? I'm just a *broke orphan*, remember?",
+   "focus": "MAYA",
+   "set": {
+    "MAYA": {
+     "face": "smug",
+     "arms": "shrug"
+    },
+    "LINDA": {
+     "face": "shock",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "Let them feel *every* closed door. Then I'll open *mine*.",
+   "focus": "MAYA",
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "cross"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "That night, back at the mansion...",
+   "scene": "mansion",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "MAYA",
+     "x": 230,
+     "face": "calm",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "RYAN",
+     "x": 760,
+     "face": "smug",
+     "arms": "phone",
+     "prop": "phone",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "RYAN",
+   "text": "Relax, *Vanessa*. I moved *two million* out before the freeze.",
+   "focus": "RYAN",
+   "set": {
+    "RYAN": {
+     "face": "smug",
+     "facing": 1
+    },
+    "MAYA": {
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "My wife? She'll *never* find out.",
+   "focus": "RYAN",
+   "fx": [
+    "boom"
+   ],
+   "set": {
+    "RYAN": {
+     "face": "evil"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Hale - Lawyer",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Mr. Hale. Who is Vanessa?",
+      "me": true
+     },
+     {
+      "t": "Ma'am... she's Ryan's fiancee."
+     },
+     {
+      "t": "Their engagement party is Saturday. Paid with YOUR money."
+     }
+    ]
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "His *fiancee*. Paid with *my* money. Oh, I'll be *there*.",
+   "focus": "MAYA",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "phone",
+     "prop": "phone"
+    },
+    "RYAN": {
+     "arms": "down",
+     "prop": null,
+     "facing": -1,
+     "face": "smile"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. What should Maya do to Ryan?",
+  "q": "What should Maya do to Ryan?",
+  "a": "Expose him to the whole board right now",
+  "b": "Act clueless and set a trap"
+ }
+}

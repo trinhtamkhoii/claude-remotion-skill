@@ -1,0 +1,262 @@
+{
+ "series": "THE SILENT WIFE",
+ "ep": 5,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "MAYA": {
+   "voice": "af_heart",
+   "speed": 1.02,
+   "color": "#FF4D6D",
+   "look": {
+    "skin": "#D9A07A",
+    "outfit": "#FF4D6D",
+    "hair": "long",
+    "hair_color": "#2A1A14",
+    "body": "dress",
+    "seed": 2
+   }
+  },
+  "RYAN": {
+   "voice": "am_michael",
+   "speed": 1.05,
+   "color": "#3FA7F5",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3FA7F5",
+    "hair": "short",
+    "hair_color": "#4A3020",
+    "body": "suit",
+    "tie": "#1E2A5A",
+    "seed": 3
+   }
+  },
+  "LINDA": {
+   "voice": "bf_emma",
+   "speed": 0.98,
+   "color": "#8E44FF",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#8E44FF",
+    "hair": "bun",
+    "hair_color": "#B8B0C8",
+    "body": "dress",
+    "pearls": true,
+    "seed": 4,
+    "scale": 0.97
+   }
+  }
+ },
+ "hook": {
+  "who": "MAYA_VO",
+  "text": "I let my mother-in-law take my company. I even fetched her coffee. She had no idea why I was smiling.",
+  "headline": [
+   "I LET HER",
+   "*TAKE IT ALL*",
+   "THEN I",
+   "*SMILED*"
+  ],
+  "scene": "boardroom",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "LINDA",
+    "x": 330,
+    "face": "smug",
+    "arms": "hips",
+    "facing": 1
+   },
+   {
+    "c": "MAYA",
+    "x": 720,
+    "face": "calm",
+    "arms": "give",
+    "facing": -1,
+    "prop": "glass"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "LINDA",
+   "text": "First order as *chairwoman*: Maya, fetch my *coffee*.",
+   "scene": "boardroom",
+   "scene_change": true,
+   "focus": "LINDA",
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "LINDA",
+     "x": 260,
+     "face": "evil",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "MAYA",
+     "x": 600,
+     "face": "calm",
+     "arms": "down",
+     "facing": -1,
+     "prop": "glass"
+    },
+    {
+     "c": "RYAN",
+     "x": 890,
+     "face": "smug",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "RYAN",
+   "text": "Look at you, Maya. Fetching coffee. Back where you *belong*, orphan.",
+   "focus": "RYAN",
+   "set": {
+    "RYAN": {
+     "face": "smug",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "Yes, Linda. Anything you *say*. Extra *sugar*?",
+   "set": {
+    "MAYA": {
+     "face": "smile",
+     "arms": "give"
+    }
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "Let her sit on the *throne*. The higher she climbs, the *harder* she falls.",
+   "focus": "MAYA"
+  },
+  {
+   "who": "LINDA",
+   "text": "And you're *fired*. Interim today. Permanent on *Friday*.",
+   "focus": "LINDA",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "LINDA": {
+     "face": "evil",
+     "arms": "hips"
+    },
+    "RYAN": {
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "Every order she signs on a *forged* will? That's *fraud*. And I'm *counting*.",
+   "focus": "MAYA",
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "down",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Hale - Lawyer",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Ma'am, Friday's vote is TIED."
+     },
+     {
+      "t": "Someone bought 10% of the shares last week."
+     },
+     {
+      "t": "The swing vote is... Vanessa Reed."
+     }
+    ]
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "Vanessa? Buying shares with *whose* money?",
+   "focus": "MAYA",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "shock",
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Vanessa Reed",
+    "color": "#3FA7F5",
+    "msgs": [
+     {
+      "t": "Hello, ladies. I own the deciding vote now."
+     },
+     {
+      "t": "I'll pick my winner at the Carter Gala."
+     }
+    ]
+   }
+  },
+  {
+   "who": "LINDA",
+   "text": "That little *snake*!",
+   "fx": [
+    "scratch"
+   ],
+   "set": {
+    "LINDA": {
+     "face": "angry",
+     "arms": "fist"
+    }
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "My stolen *two million*... just bought her the crown. And now we're *both* at her *mercy*.",
+   "focus": "MAYA",
+   "fx": [
+    "boom"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "cold"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. How should Maya win Vanessa's vote?",
+  "q": "How should Maya win Vanessa's vote?",
+  "a": "Offer Vanessa a deal she can't refuse",
+  "b": "Expose Vanessa and Linda live at the gala"
+ }
+}

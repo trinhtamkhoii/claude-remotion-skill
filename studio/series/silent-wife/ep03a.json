@@ -1,0 +1,281 @@
+{
+ "series": "THE SILENT WIFE",
+ "ep": 3,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "MAYA": {
+   "voice": "af_heart",
+   "speed": 1.02,
+   "color": "#FF4D6D",
+   "look": {
+    "skin": "#D9A07A",
+    "outfit": "#FF4D6D",
+    "hair": "long",
+    "hair_color": "#2A1A14",
+    "body": "dress",
+    "seed": 2
+   }
+  },
+  "RYAN": {
+   "voice": "am_michael",
+   "speed": 1.05,
+   "color": "#3FA7F5",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3FA7F5",
+    "hair": "short",
+    "hair_color": "#4A3020",
+    "body": "suit",
+    "tie": "#1E2A5A",
+    "seed": 3
+   }
+  },
+  "LINDA": {
+   "voice": "bf_emma",
+   "speed": 0.98,
+   "color": "#8E44FF",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#8E44FF",
+    "hair": "bun",
+    "hair_color": "#B8B0C8",
+    "body": "dress",
+    "pearls": true,
+    "seed": 4,
+    "scale": 0.97
+   }
+  }
+ },
+ "hook": {
+  "who": "MAYA_VO",
+  "text": "I put my husband's dirty secret on the big screen. In front of the entire board.",
+  "headline": [
+   "I EXPOSED",
+   "*MY HUSBAND*",
+   "IN FRONT OF",
+   "*THE BOARD*"
+  ],
+  "scene": "boardroom",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "RYAN",
+    "x": 300,
+    "face": "cry",
+    "arms": "beg",
+    "facing": 1,
+    "pose": "kneel"
+   },
+   {
+    "c": "MAYA",
+    "x": 720,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "RYAN",
+   "text": "As *acting CEO*, I say we vote my wife *out*. She knows *nothing*.",
+   "focus": "RYAN",
+   "scene": "boardroom",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "RYAN",
+     "x": 240,
+     "face": "smug",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "MAYA",
+     "x": 560,
+     "face": "calm",
+     "arms": "down",
+     "facing": -1,
+     "prop": "folder"
+    },
+    {
+     "c": "LINDA",
+     "x": 870,
+     "face": "smug",
+     "arms": "hips",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "LINDA",
+   "text": "Hear, hear. Send the little *orphan* back to the *kitchen*.",
+   "focus": "LINDA",
+   "set": {
+    "LINDA": {
+     "face": "evil",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "Before we vote... let's watch a *little video*.",
+   "fx": [
+    "whoosh"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "smug",
+     "arms": "give",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Board Screen - LIVE",
+    "color": "#FF4D6D",
+    "msgs": [
+     {
+      "t": "Transfer: $2,000,000"
+     },
+     {
+      "t": "Signed: Maya Carter (FORGED)"
+     },
+     {
+      "t": "Sent to: Vanessa Reed"
+     }
+    ]
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "That's *my* name, Ryan. In *your* handwriting.",
+   "focus": "MAYA",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "point",
+     "facing": -1
+    },
+    "RYAN": {
+     "face": "shock",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "It was *Mom's* idea! She *made* me do it!",
+   "focus": "RYAN",
+   "fx": [
+    "scratch"
+   ],
+   "set": {
+    "RYAN": {
+     "face": "scared",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "LINDA",
+   "text": "How *dare* you, you spineless boy!",
+   "fx": [
+    "slap"
+   ],
+   "set": {
+    "LINDA": {
+     "face": "angry",
+     "arms": "slap"
+    },
+    "RYAN": {
+     "face": "cry",
+     "arms": "face"
+    }
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "Security. Walk Mr. Carter *out*. He's *fired*.",
+   "focus": "MAYA",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "cross"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Vanessa Reed",
+    "color": "#3FA7F5",
+    "msgs": [
+     {
+      "t": "Mrs. Carter. You got Ryan. Cute."
+     },
+     {
+      "t": "But he was only phase one."
+     },
+     {
+      "t": "Ask Linda who hired me."
+     }
+    ]
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "Linda *hired* her? Then this war just *started*.",
+   "focus": "MAYA",
+   "fx": [
+    "boom"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "shock",
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "LINDA",
+   "text": "Something wrong, *dear*? You look like you've seen a *ghost*.",
+   "focus": "LINDA",
+   "set": {
+    "LINDA": {
+     "face": "evil",
+     "arms": "cross"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. How should Maya take down Linda?",
+  "q": "How should Maya take down Linda?",
+  "a": "Confront Linda face to face now",
+  "b": "Secretly turn Vanessa against her"
+ }
+}

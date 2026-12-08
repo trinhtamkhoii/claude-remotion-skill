@@ -1,0 +1,256 @@
+{
+ "series": "THE SILENT WIFE",
+ "ep": 7,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "MAYA": {
+   "voice": "af_heart",
+   "speed": 1.02,
+   "color": "#FF4D6D",
+   "look": {
+    "skin": "#D9A07A",
+    "outfit": "#FF4D6D",
+    "hair": "long",
+    "hair_color": "#2A1A14",
+    "body": "dress",
+    "seed": 2
+   }
+  },
+  "RYAN": {
+   "voice": "am_michael",
+   "speed": 1.05,
+   "color": "#3FA7F5",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3FA7F5",
+    "hair": "short",
+    "hair_color": "#4A3020",
+    "body": "suit",
+    "tie": "#1E2A5A",
+    "seed": 3
+   }
+  },
+  "LINDA": {
+   "voice": "bf_emma",
+   "speed": 0.98,
+   "color": "#8E44FF",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#8E44FF",
+    "hair": "bun",
+    "hair_color": "#B8B0C8",
+    "body": "dress",
+    "pearls": true,
+    "seed": 4,
+    "scale": 0.97
+   }
+  }
+ },
+ "hook": {
+  "who": "MAYA_VO",
+  "text": "I found my father's old diary. One page had my mother-in-law's name in red.",
+  "headline": [
+   "MY FATHER'S",
+   "*DIARY*",
+   "HAD HER NAME",
+   "*IN RED*"
+  ],
+  "scene": "office",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "RYAN",
+    "x": 300,
+    "face": "cry",
+    "arms": "beg",
+    "facing": 1,
+    "pose": "kneel"
+   },
+   {
+    "c": "MAYA",
+    "x": 720,
+    "face": "shock",
+    "arms": "down",
+    "facing": -1,
+    "prop": "paper"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "NARRATOR",
+   "text": "Mr. Hale's office. Maya opens her father's old boxes.",
+   "scene": "office",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "MAYA",
+     "x": 600,
+     "face": "calm",
+     "arms": "down",
+     "facing": -1,
+     "prop": "paper"
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Dad's Diary",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Linda is stealing from us."
+     },
+     {
+      "t": "I'm putting the proof in a letter."
+     },
+     {
+      "t": "If anything happens to me... find it."
+     }
+    ]
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "A *letter*. Twenty years, and nobody *found* it.",
+   "focus": "MAYA",
+   "set": {
+    "MAYA": {
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "Maya! *Please*, just hear me out!",
+   "focus": "RYAN",
+   "fx": [
+    "whoosh"
+   ],
+   "stage": [
+    {
+     "c": "RYAN",
+     "x": 280,
+     "face": "cry",
+     "arms": "beg",
+     "facing": 1,
+     "enter": "left"
+    },
+    {
+     "c": "MAYA",
+     "x": 720,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "MAYA",
+   "text": "*You?* Begging won't *work* on me anymore, Ryan.",
+   "focus": "MAYA",
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "cross"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "Then let me be *useful*. I know where the letter is.",
+   "set": {
+    "RYAN": {
+     "face": "sad",
+     "arms": "beg",
+     "pose": "kneel"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "Mom's *safe*. She reads it every *night*. I'm *done* protecting her.",
+   "focus": "RYAN",
+   "fx": [
+    "boom"
+   ]
+  },
+  {
+   "who": "MAYA",
+   "text": "Why should I trust *you*?",
+   "set": {
+    "MAYA": {
+     "face": "angry",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "Because she threw me to the *police*. I have *nothing* left.",
+   "focus": "RYAN",
+   "set": {
+    "RYAN": {
+     "face": "cry",
+     "arms": "face"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Hale - Lawyer",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Ma'am, Linda just emptied the foundation."
+     },
+     {
+      "t": "She took papers from her safe."
+     },
+     {
+      "t": "Private jet. Tonight. 9 PM."
+     }
+    ]
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "She's *running*. With my father's *last words*.",
+   "focus": "MAYA",
+   "fx": [
+    "boom"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "phone",
+     "prop": "phone"
+    },
+    "RYAN": {
+     "face": "scared"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. How should Maya stop Linda tonight?",
+  "q": "How should Maya stop Linda tonight?",
+  "a": "Ambush her at the airport with police",
+  "b": "Send Ryan in wearing a wire"
+ }
+}

@@ -1,0 +1,284 @@
+{
+ "series": "THE SILENT WIFE",
+ "ep": 2,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "MAYA": {
+   "voice": "af_heart",
+   "speed": 1.02,
+   "color": "#FF4D6D",
+   "look": {
+    "skin": "#D9A07A",
+    "outfit": "#FF4D6D",
+    "hair": "long",
+    "hair_color": "#2A1A14",
+    "body": "dress",
+    "seed": 2
+   }
+  },
+  "RYAN": {
+   "voice": "am_michael",
+   "speed": 1.05,
+   "color": "#3FA7F5",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3FA7F5",
+    "hair": "short",
+    "hair_color": "#4A3020",
+    "body": "suit",
+    "tie": "#1E2A5A",
+    "seed": 3
+   }
+  },
+  "LINDA": {
+   "voice": "bf_emma",
+   "speed": 0.98,
+   "color": "#8E44FF",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#8E44FF",
+    "hair": "bun",
+    "hair_color": "#B8B0C8",
+    "body": "dress",
+    "pearls": true,
+    "seed": 4,
+    "scale": 0.97
+   }
+  }
+ },
+ "hook": {
+  "who": "MAYA_VO",
+  "text": "They called an emergency meeting to meet the new owner. They didn't know it was me.",
+  "headline": [
+   "THE NEW OWNER",
+   "*WALKED IN*",
+   "AND IT WAS",
+   "*THE WIFE*"
+  ],
+  "scene": "boardroom",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "RYAN",
+    "x": 250,
+    "face": "shock",
+    "arms": "up",
+    "facing": 1
+   },
+   {
+    "c": "MAYA",
+    "x": 620,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1
+   },
+   {
+    "c": "LINDA",
+    "x": 900,
+    "face": "scared",
+    "arms": "face",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "RYAN",
+   "scene": "boardroom",
+   "scene_change": true,
+   "text": "Mom, the bank froze *everything*. The new owner is coming *tonight*.",
+   "stage": [
+    {
+     "c": "RYAN",
+     "x": 330,
+     "face": "scared",
+     "arms": "face",
+     "facing": 1
+    },
+    {
+     "c": "LINDA",
+     "x": 740,
+     "face": "angry",
+     "arms": "hips",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "LINDA",
+   "text": "Then we *charm* them. Nobody says no to the *Carters*.",
+   "focus": "LINDA",
+   "set": {
+    "LINDA": {
+     "face": "smug",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "Sorry I'm late. I *am* the new owner.",
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "RYAN",
+     "x": 230,
+     "face": "shock",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "MAYA",
+     "x": 540,
+     "face": "cold",
+     "arms": "down",
+     "facing": 1,
+     "enter": "left",
+     "prop": "folder"
+    },
+    {
+     "c": "LINDA",
+     "x": 850,
+     "face": "shock",
+     "arms": "up",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "LINDA",
+   "text": "*You?* You're a broke little *nobody*!",
+   "focus": "LINDA",
+   "fx": [
+    "scratch"
+   ],
+   "set": {
+    "LINDA": {
+     "face": "angry",
+     "arms": "point"
+    },
+    "MAYA": {
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "My father built this company. You just *borrowed* it.",
+   "focus": "MAYA",
+   "set": {
+    "MAYA": {
+     "face": "smug",
+     "arms": "give",
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "MAYA",
+   "text": "Linda, you're *off the board*. Ryan... *sit down*.",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "cold",
+     "arms": "point",
+     "facing": -1,
+     "prop": null
+    },
+    "LINDA": {
+     "face": "cry",
+     "arms": "face"
+    },
+    "RYAN": {
+     "face": "scared",
+     "arms": "down"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "Maya, baby... I *always* believed in you.",
+   "focus": "RYAN",
+   "set": {
+    "RYAN": {
+     "face": "smile",
+     "arms": "beg"
+    },
+    "MAYA": {
+     "arms": "cross",
+     "face": "cold"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Hale - Lawyer",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Ma'am, the audit just came back."
+     },
+     {
+      "t": "Ryan forged your signature. $2 million is gone."
+     },
+     {
+      "t": "He wired it to a woman named Vanessa."
+     }
+    ]
+   }
+  },
+  {
+   "who": "MAYA_VO",
+   "text": "Two *million*. And a woman named *Vanessa*.",
+   "focus": "MAYA",
+   "fx": [
+    "boom"
+   ],
+   "set": {
+    "MAYA": {
+     "face": "angry",
+     "arms": "phone",
+     "prop": "phone",
+     "facing": -1
+    },
+    "RYAN": {
+     "face": "smile",
+     "arms": "down"
+    }
+   }
+  },
+  {
+   "who": "RYAN",
+   "text": "Babe? Why are you looking at me *like that*?",
+   "focus": "RYAN",
+   "set": {
+    "RYAN": {
+     "face": "scared",
+     "arms": "shrug"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. What should Maya do to Ryan?",
+  "q": "What should Maya do to Ryan?",
+  "a": "Expose him to the whole board right now",
+  "b": "Act clueless and set a trap"
+ }
+}
