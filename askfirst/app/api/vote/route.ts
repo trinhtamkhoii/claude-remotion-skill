@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ const POLL_RE = /^[a-z0-9-]{1,60}$/;
 const DEV_RE = /^[a-zA-Z0-9-]{8,64}$/;
 
 async function counts(poll: string) {
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return { a: 0, b: 0 };
   const [a, b] = await Promise.all([r.scard(`vote:${poll}:a`), r.scard(`vote:${poll}:b`)]);
   return { a: Number(a) || 0, b: Number(b) || 0 };
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   if (!POLL_RE.test(poll) || !choice || !DEV_RE.test(device)) {
     return NextResponse.json({ error: "bad vote" }, { status: 400 });
   }
-  const r = shieldRedis();
+  const r = getRedis();
   if (r) {
     const other = choice === "a" ? "b" : "a";
     await r.srem(`vote:${poll}:${other}`, device);
