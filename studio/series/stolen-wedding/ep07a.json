@@ -1,0 +1,292 @@
+{
+ "series": "MY SISTER STOLE MY WEDDING",
+ "ep": 7,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.02,
+   "color": "#FFE9C7",
+   "look": {
+    "skin": "#F1C6A0",
+    "outfit": "#FFF1DC",
+    "hair": "long",
+    "hair_color": "#8B3A1E",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "MARK": {
+   "voice": "am_eric",
+   "speed": 1.05,
+   "color": "#3D6BE0",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3D6BE0",
+    "hair": "short",
+    "hair_color": "#C9A05A",
+    "body": "suit",
+    "tie": "#C9C9C9",
+    "seed": 12
+   }
+  },
+  "VANESSA": {
+   "voice": "af_jessica",
+   "speed": 1.05,
+   "color": "#FF2E88",
+   "look": {
+    "skin": "#F6D2B8",
+    "outfit": "#FF2E88",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "DIANE": {
+   "voice": "bf_emma",
+   "speed": 0.97,
+   "color": "#E0263F",
+   "look": {
+    "skin": "#EFC9A8",
+    "outfit": "#C0152F",
+    "hair": "bun",
+    "hair_color": "#5A4A42",
+    "body": "dress",
+    "pearls": true,
+    "seed": 14
+   }
+  },
+  "ADRIAN": {
+   "voice": "am_fenrir",
+   "speed": 0.98,
+   "color": "#D4AF37",
+   "look": {
+    "skin": "#C98E64",
+    "outfit": "#16181F",
+    "hair": "slick",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#D4AF37",
+    "seed": 15,
+    "scale": 1.05
+   }
+  }
+ },
+ "hook": {
+  "who": "CHLOE_VO",
+  "text": "My stepsister handed me the proof. Then my stepmother crashed my wedding anyway.",
+  "headline": [
+   "MY STEPMOTHER",
+   "*CRASHED*",
+   "MY SECOND",
+   "*WEDDING*"
+  ],
+  "scene": "wedding",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "DIANE",
+    "x": 300,
+    "face": "evil",
+    "arms": "point",
+    "facing": 1,
+    "prop": "paper"
+   },
+   {
+    "c": "CHLOE",
+    "x": 700,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "VANESSA",
+   "text": "I want out. Mom *used* me too. Listen to her *voicemail*.",
+   "scene": "street",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 300,
+     "face": "cold",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "VANESSA",
+     "x": 720,
+     "face": "sad",
+     "arms": "give",
+     "facing": -1,
+     "prop": "phone"
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Diane - Voicemail",
+    "color": "#E0263F",
+    "msgs": [
+     {
+      "t": "Vanessa, keep wearing the fake bump."
+     },
+     {
+      "t": "The forger is ready. Friday he signs Chloe's name on the shares."
+     },
+     {
+      "t": "Then Halcyon is OURS."
+     }
+    ]
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Why help me *now*, Vanessa?",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "calm",
+     "arms": "down"
+    }
+   }
+  },
+  {
+   "who": "VANESSA",
+   "text": "Mark dumped me when the money ran out. I'm *sorry*, Chloe.",
+   "focus": "VANESSA",
+   "set": {
+    "VANESSA": {
+     "face": "cry",
+     "arms": "face",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "A fake *bump* and a *forger*. Diane, you're *finished*.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "cold",
+     "arms": "fist"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "Friday. Eleven p.m. One hour before the *deadline*.",
+   "scene": "wedding",
+   "scene_change": true,
+   "fx": [
+    "riser"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 380,
+     "face": "smile",
+     "arms": "give",
+     "facing": 1,
+     "prop": "roses"
+    },
+    {
+     "c": "ADRIAN",
+     "x": 700,
+     "face": "smile",
+     "arms": "give",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ADRIAN",
+   "text": "Ready? This time, nobody *walks out*. Not *ever*.",
+   "focus": "ADRIAN"
+  },
+  {
+   "who": "DIANE",
+   "text": "*Stop* this wedding! Chloe signed her shares to *me*!",
+   "fx": [
+    "boom"
+   ],
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 200,
+     "face": "evil",
+     "arms": "point",
+     "facing": 1,
+     "enter": "left",
+     "prop": "paper"
+    },
+    {
+     "c": "CHLOE",
+     "x": 560,
+     "face": "shock",
+     "arms": "up",
+     "facing": -1,
+     "prop": "roses"
+    },
+    {
+     "c": "ADRIAN",
+     "x": 860,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "DIANE",
+   "text": "No shares, no trust. Every *cent* your father left is *mine*!",
+   "focus": "DIANE",
+   "set": {
+    "DIANE": {
+     "arms": "give"
+    }
+   }
+  },
+  {
+   "who": "CHLOE_VO",
+   "text": "She's stealing my wedding *twice*. And the clock is *ticking*.",
+   "fx": [
+    "buzz"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "cold",
+     "arms": "fist",
+     "prop": null
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Diane crashed the wedding. How should Chloe strike back?",
+  "q": "Diane crashed the wedding. How should Chloe strike back?",
+  "a": "Expose Diane in front of every guest",
+  "b": "Let Adrian take everything Diane owns"
+ }
+}

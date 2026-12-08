@@ -1,0 +1,329 @@
+{
+ "series": "MY SISTER STOLE MY WEDDING",
+ "ep": 3,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.02,
+   "color": "#FFE9C7",
+   "look": {
+    "skin": "#F1C6A0",
+    "outfit": "#FFF1DC",
+    "hair": "long",
+    "hair_color": "#8B3A1E",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "MARK": {
+   "voice": "am_eric",
+   "speed": 1.05,
+   "color": "#3D6BE0",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3D6BE0",
+    "hair": "short",
+    "hair_color": "#C9A05A",
+    "body": "suit",
+    "tie": "#C9C9C9",
+    "seed": 12
+   }
+  },
+  "VANESSA": {
+   "voice": "af_jessica",
+   "speed": 1.05,
+   "color": "#FF2E88",
+   "look": {
+    "skin": "#F6D2B8",
+    "outfit": "#FF2E88",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "DIANE": {
+   "voice": "bf_emma",
+   "speed": 0.97,
+   "color": "#E0263F",
+   "look": {
+    "skin": "#EFC9A8",
+    "outfit": "#C0152F",
+    "hair": "bun",
+    "hair_color": "#5A4A42",
+    "body": "dress",
+    "pearls": true,
+    "seed": 14
+   }
+  },
+  "ADRIAN": {
+   "voice": "am_fenrir",
+   "speed": 0.98,
+   "color": "#D4AF37",
+   "look": {
+    "skin": "#C98E64",
+    "outfit": "#16181F",
+    "hair": "slick",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#D4AF37",
+    "seed": 15,
+    "scale": 1.05
+   }
+  }
+ },
+ "hook": {
+  "who": "CHLOE_VO",
+  "text": "My stepsister screamed she lost the baby. One test proved there was never a baby.",
+  "headline": [
+   "SHE SCREAMED",
+   "*MY BABY!*",
+   "ONE TEST PROVED",
+   "*THERE WAS NONE*"
+  ],
+  "scene": "hospital",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "VANESSA",
+    "x": 300,
+    "face": "scared",
+    "arms": "face",
+    "facing": 1
+   },
+   {
+    "c": "CHLOE",
+    "x": 700,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1,
+    "prop": "paper"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "DIANE",
+   "text": "My poor girl. Chloe will go to *prison* for this.",
+   "scene": "hospital",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 220,
+     "face": "angry",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "VANESSA",
+     "x": 500,
+     "face": "cry",
+     "arms": "face",
+     "facing": 1
+    },
+    {
+     "c": "CHLOE",
+     "x": 850,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "CHLOE",
+   "text": "Then prove it. A *pregnancy test*. Right *now*.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "VANESSA",
+   "text": "No! I mean... I'm too *traumatized*.",
+   "focus": "VANESSA",
+   "set": {
+    "VANESSA": {
+     "face": "scared",
+     "arms": "beg"
+    }
+   }
+  },
+  {
+   "who": "ADRIAN",
+   "text": "This wing has my mother's *name* on it. The test is *done*.",
+   "fx": [
+    "whoosh"
+   ],
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 200,
+     "face": "shock",
+     "arms": "up",
+     "facing": 1
+    },
+    {
+     "c": "CHLOE",
+     "x": 540,
+     "face": "cold",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "ADRIAN",
+     "x": 860,
+     "face": "cold",
+     "arms": "give",
+     "facing": -1,
+     "enter": "right",
+     "prop": "paper"
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "City Hospital Lab",
+    "color": "#36C9A3",
+    "msgs": [
+     {
+      "t": "Patient: Vanessa Reed."
+     },
+     {
+      "t": "Pregnancy test: NEGATIVE."
+     },
+     {
+      "t": "No signs of any pregnancy. Ever."
+     }
+    ]
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Negative, Diane. Your daughter faked the *whole thing*.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "smug",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "DIANE",
+   "text": "That machine is *broken*! You *bought* that result! I'll *sue*!",
+   "focus": "DIANE",
+   "fx": [
+    "scratch"
+   ],
+   "set": {
+    "DIANE": {
+     "face": "angry",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Price - Dad's Lawyer",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Chloe, I found your father's real trust."
+     },
+     {
+      "t": "$50 million is yours if you marry before your 25th birthday."
+     },
+     {
+      "t": "If not, it all goes to Diane. Deadline: Friday."
+     }
+    ]
+   }
+  },
+  {
+   "who": "CHLOE_VO",
+   "text": "Friday. *That's* why Diane stole my *wedding*. She wanted Dad's *money*.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "CHLOE",
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 200,
+     "face": "smug",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "CHLOE",
+     "x": 540,
+     "face": "shock",
+     "arms": "phone",
+     "facing": -1,
+     "prop": "phone"
+    },
+    {
+     "c": "ADRIAN",
+     "x": 860,
+     "face": "calm",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ADRIAN",
+   "text": "Then marry *me*, Chloe. On paper. A *contract*. We beat her by Friday.",
+   "fx": [
+    "riser"
+   ],
+   "focus": "ADRIAN",
+   "set": {
+    "ADRIAN": {
+     "face": "calm",
+     "arms": "give"
+    },
+    "CHLOE": {
+     "face": "shock",
+     "arms": "down",
+     "prop": null,
+     "facing": 1
+    },
+    "DIANE": {
+     "face": "shock",
+     "arms": "up"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Chloe must marry by Friday. What should she do?",
+  "q": "Chloe must marry by Friday. What should she do?",
+  "a": "Accept Adrian's contract marriage",
+  "b": "Refuse and dig up proof against Diane"
+ }
+}

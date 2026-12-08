@@ -1,0 +1,319 @@
+{
+ "series": "MY SISTER STOLE MY WEDDING",
+ "ep": 8,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.02,
+   "color": "#FFE9C7",
+   "look": {
+    "skin": "#F1C6A0",
+    "outfit": "#FFF1DC",
+    "hair": "long",
+    "hair_color": "#8B3A1E",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "MARK": {
+   "voice": "am_eric",
+   "speed": 1.05,
+   "color": "#3D6BE0",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3D6BE0",
+    "hair": "short",
+    "hair_color": "#C9A05A",
+    "body": "suit",
+    "tie": "#C9C9C9",
+    "seed": 12
+   }
+  },
+  "VANESSA": {
+   "voice": "af_jessica",
+   "speed": 1.05,
+   "color": "#FF2E88",
+   "look": {
+    "skin": "#F6D2B8",
+    "outfit": "#FF2E88",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "DIANE": {
+   "voice": "bf_emma",
+   "speed": 0.97,
+   "color": "#E0263F",
+   "look": {
+    "skin": "#EFC9A8",
+    "outfit": "#C0152F",
+    "hair": "bun",
+    "hair_color": "#5A4A42",
+    "body": "dress",
+    "pearls": true,
+    "seed": 14
+   }
+  },
+  "ADRIAN": {
+   "voice": "am_fenrir",
+   "speed": 0.98,
+   "color": "#D4AF37",
+   "look": {
+    "skin": "#C98E64",
+    "outfit": "#16181F",
+    "hair": "slick",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#D4AF37",
+    "seed": 15,
+    "scale": 1.05
+   }
+  }
+ },
+ "hook": {
+  "who": "CHLOE_VO",
+  "text": "My stepmother tried to steal my company. My fiance bought her whole life in sixty seconds.",
+  "headline": [
+   "SHE TRIED TO",
+   "*STEAL MY COMPANY*",
+   "HE BOUGHT",
+   "*HER WHOLE LIFE*"
+  ],
+  "scene": "mansion",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "DIANE",
+    "x": 300,
+    "face": "cry",
+    "arms": "face",
+    "facing": 1
+   },
+   {
+    "c": "ADRIAN",
+    "x": 700,
+    "face": "smug",
+    "arms": "cross",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "ADRIAN",
+   "text": "Diane, your mansion has a *mortgage*. I bought it at *noon*.",
+   "scene": "wedding",
+   "scene_change": true,
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 200,
+     "face": "shock",
+     "arms": "up",
+     "facing": 1,
+     "prop": "paper"
+    },
+    {
+     "c": "CHLOE",
+     "x": 540,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    },
+    {
+     "c": "ADRIAN",
+     "x": 860,
+     "face": "smug",
+     "arms": "phone",
+     "facing": -1,
+     "prop": "phone"
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Halcyon Legal",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Reed mansion: new owner, Adrian Cole."
+     },
+     {
+      "t": "Diane's accounts: FROZEN."
+     },
+     {
+      "t": "Police: her forger has confessed."
+     }
+    ]
+   }
+  },
+  {
+   "who": "DIANE",
+   "text": "You can't! That house is *mine*!",
+   "focus": "DIANE",
+   "fx": [
+    "scratch"
+   ],
+   "set": {
+    "DIANE": {
+     "face": "angry",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "No. It was my *father's*. And now it's *mine*.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "smug",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "MARK",
+   "text": "Don't look at me. I gave police my *confession* an hour ago.",
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 200,
+     "face": "cry",
+     "arms": "face",
+     "facing": 1,
+     "prop": "paper"
+    },
+    {
+     "c": "MARK",
+     "x": 540,
+     "face": "sad",
+     "arms": "shrug",
+     "facing": -1,
+     "enter": "right"
+    },
+    {
+     "c": "CHLOE",
+     "x": 860,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "Police lead Diane out of the wedding, *empty-handed*.",
+   "fx": [
+    "buzz"
+   ],
+   "set": {
+    "DIANE": {
+     "exit": "left"
+    }
+   }
+  },
+  {
+   "who": "VANESSA",
+   "text": "I'm sorry, Chloe. I was jealous of you my *whole life*.",
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 300,
+     "face": "calm",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "VANESSA",
+     "x": 720,
+     "face": "cry",
+     "arms": "beg",
+     "facing": -1,
+     "enter": "right"
+    }
+   ]
+  },
+  {
+   "who": "CHLOE",
+   "text": "Then start over, Vanessa. *Honestly* this time.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "smile",
+     "arms": "give"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "Two minutes to midnight. Under the wedding arch, two hands *finally* hold on.",
+   "fx": [
+    "riser"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 400,
+     "face": "smile",
+     "arms": "give",
+     "facing": 1,
+     "prop": "roses"
+    },
+    {
+     "c": "ADRIAN",
+     "x": 680,
+     "face": "smile",
+     "arms": "give",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ADRIAN",
+   "text": "Chloe Reed. Will you marry me? For *real*?",
+   "focus": "ADRIAN"
+  },
+  {
+   "who": "CHLOE",
+   "text": "*Yes*. A thousand times *yes*.",
+   "fx": [
+    "flash"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "cry"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Season two is coming. What happens next?",
+  "q": "Season two is coming. What happens next?",
+  "a": "Diane escapes prison for revenge",
+  "b": "Mark teams up with Adrian's rival"
+ }
+}

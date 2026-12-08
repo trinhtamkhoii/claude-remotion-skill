@@ -1,0 +1,300 @@
+{
+ "series": "MY SISTER STOLE MY WEDDING",
+ "ep": 6,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.02,
+   "color": "#FFE9C7",
+   "look": {
+    "skin": "#F1C6A0",
+    "outfit": "#FFF1DC",
+    "hair": "long",
+    "hair_color": "#8B3A1E",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "MARK": {
+   "voice": "am_eric",
+   "speed": 1.05,
+   "color": "#3D6BE0",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3D6BE0",
+    "hair": "short",
+    "hair_color": "#C9A05A",
+    "body": "suit",
+    "tie": "#C9C9C9",
+    "seed": 12
+   }
+  },
+  "VANESSA": {
+   "voice": "af_jessica",
+   "speed": 1.05,
+   "color": "#FF2E88",
+   "look": {
+    "skin": "#F6D2B8",
+    "outfit": "#FF2E88",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "DIANE": {
+   "voice": "bf_emma",
+   "speed": 0.97,
+   "color": "#E0263F",
+   "look": {
+    "skin": "#EFC9A8",
+    "outfit": "#C0152F",
+    "hair": "bun",
+    "hair_color": "#5A4A42",
+    "body": "dress",
+    "pearls": true,
+    "seed": 14
+   }
+  },
+  "ADRIAN": {
+   "voice": "am_fenrir",
+   "speed": 0.98,
+   "color": "#D4AF37",
+   "look": {
+    "skin": "#C98E64",
+    "outfit": "#16181F",
+    "hair": "slick",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#D4AF37",
+    "seed": 15,
+    "scale": 1.05
+   }
+  }
+ },
+ "hook": {
+  "who": "CHLOE_VO",
+  "text": "I followed him into the night and caught him meeting my stepmother in secret.",
+  "headline": [
+   "I FOLLOWED HIM",
+   "*AT MIDNIGHT*",
+   "HE WAS MEETING",
+   "*MY STEPMOTHER*"
+  ],
+  "scene": "street",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "ADRIAN",
+    "x": 300,
+    "face": "cold",
+    "arms": "cross",
+    "facing": 1
+   },
+   {
+    "c": "DIANE",
+    "x": 700,
+    "face": "smug",
+    "arms": "hips",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "NARRATOR",
+   "text": "Midnight. Chloe follows Adrian to an *empty* street.",
+   "scene": "street",
+   "scene_change": true,
+   "fx": [
+    "riser"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 120,
+     "face": "scared",
+     "arms": "face",
+     "facing": 1
+    },
+    {
+     "c": "ADRIAN",
+     "x": 520,
+     "face": "cold",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "DIANE",
+     "x": 860,
+     "face": "smug",
+     "arms": "hips",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "DIANE",
+   "text": "Last offer, Mr. Cole. Help me get Chloe's *shares*. Name your *price*.",
+   "focus": "DIANE",
+   "set": {
+    "DIANE": {
+     "arms": "give"
+    }
+   }
+  },
+  {
+   "who": "ADRIAN",
+   "text": "Her father built Halcyon with *my* father. I'd never *sell her out*.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "ADRIAN",
+   "set": {
+    "ADRIAN": {
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "DIANE",
+   "text": "Then on Friday, you *both* lose *everything*.",
+   "focus": "DIANE",
+   "set": {
+    "DIANE": {
+     "face": "evil",
+     "arms": "point",
+     "exit": "right"
+    }
+   }
+  },
+  {
+   "who": "CHLOE_VO",
+   "text": "Shares? He wasn't working for her. He was *protecting* me.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "sad",
+     "arms": "down"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Adrian... I *heard* everything.",
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 300,
+     "face": "sad",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "ADRIAN",
+     "x": 720,
+     "face": "shock",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ADRIAN",
+   "text": "You own *thirty percent* of Halcyon. That's what Diane *really* wants.",
+   "focus": "ADRIAN",
+   "set": {
+    "ADRIAN": {
+     "face": "calm",
+     "arms": "give"
+    }
+   }
+  },
+  {
+   "who": "ADRIAN",
+   "text": "I went to that church to *warn* you. Then I saw you in the rain... and I *stayed*.",
+   "fx": [
+    "riser"
+   ],
+   "set": {
+    "ADRIAN": {
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Then no more secrets. *Ever*.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "smile",
+     "arms": "give"
+    }
+   }
+  },
+  {
+   "who": "VANESSA",
+   "text": "Chloe, *wait*! Mom is going to *destroy* you both on Friday.",
+   "fx": [
+    "whoosh"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 230,
+     "face": "shock",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "ADRIAN",
+     "x": 480,
+     "face": "cold",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "VANESSA",
+     "x": 840,
+     "face": "cry",
+     "arms": "beg",
+     "facing": -1,
+     "enter": "right"
+    }
+   ]
+  },
+  {
+   "who": "VANESSA",
+   "text": "I have *proof*. But I want something *first*.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "VANESSA",
+   "set": {
+    "VANESSA": {
+     "face": "cold",
+     "arms": "cross",
+     "prop": "phone"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Vanessa wants to switch sides. Should Chloe trust her?",
+  "q": "Vanessa wants to switch sides. Should Chloe trust her?",
+  "a": "Trust her and take the proof",
+  "b": "Refuse her, it's another trap"
+ }
+}

@@ -1,0 +1,315 @@
+{
+ "series": "MY SISTER STOLE MY WEDDING",
+ "ep": 1,
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.02,
+   "color": "#FFE9C7",
+   "look": {
+    "skin": "#F1C6A0",
+    "outfit": "#FFF1DC",
+    "hair": "long",
+    "hair_color": "#8B3A1E",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "MARK": {
+   "voice": "am_eric",
+   "speed": 1.05,
+   "color": "#3D6BE0",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3D6BE0",
+    "hair": "short",
+    "hair_color": "#C9A05A",
+    "body": "suit",
+    "tie": "#C9C9C9",
+    "seed": 12
+   }
+  },
+  "VANESSA": {
+   "voice": "af_jessica",
+   "speed": 1.05,
+   "color": "#FF2E88",
+   "look": {
+    "skin": "#F6D2B8",
+    "outfit": "#FF2E88",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "DIANE": {
+   "voice": "bf_emma",
+   "speed": 0.97,
+   "color": "#E0263F",
+   "look": {
+    "skin": "#EFC9A8",
+    "outfit": "#C0152F",
+    "hair": "bun",
+    "hair_color": "#5A4A42",
+    "body": "dress",
+    "pearls": true,
+    "seed": 14
+   }
+  },
+  "ADRIAN": {
+   "voice": "am_fenrir",
+   "speed": 0.98,
+   "color": "#D4AF37",
+   "look": {
+    "skin": "#C98E64",
+    "outfit": "#16181F",
+    "hair": "slick",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#D4AF37",
+    "seed": 15,
+    "scale": 1.05
+   }
+  }
+ },
+ "hook": {
+  "who": "CHLOE_VO",
+  "text": "On my wedding day, my sister stole my groom. By midnight, I was holding hands with his boss.",
+  "headline": [
+   "MY SISTER STOLE",
+   "*MY WEDDING*",
+   "SO I MET",
+   "*HIS BOSS*"
+  ],
+  "scene": "wedding",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "CHLOE",
+    "x": 700,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1
+   },
+   {
+    "c": "VANESSA",
+    "x": 330,
+    "face": "shock",
+    "arms": "face",
+    "facing": 1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "VANESSA",
+   "text": "Oops. Your ring looks *better* on *me*, Chloe.",
+   "scene": "wedding",
+   "scene_change": true,
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "VANESSA",
+     "x": 230,
+     "face": "smug",
+     "arms": "give",
+     "facing": 1
+    },
+    {
+     "c": "MARK",
+     "x": 480,
+     "face": "smug",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "CHLOE",
+     "x": 850,
+     "face": "shock",
+     "arms": "up",
+     "facing": -1,
+     "prop": "roses"
+    }
+   ]
+  },
+  {
+   "who": "CHLOE",
+   "text": "Mark? Tell me this is a *joke*.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "cry",
+     "arms": "down"
+    }
+   }
+  },
+  {
+   "who": "MARK",
+   "text": "Vanessa's *pregnant*. With *my* baby. Sorry, babe.",
+   "focus": "MARK",
+   "set": {
+    "MARK": {
+     "face": "smug",
+     "arms": "shrug"
+    }
+   }
+  },
+  {
+   "who": "DIANE",
+   "text": "Don't make a scene, Chloe. The wedding goes on. With *Vanessa*.",
+   "fx": [
+    "scratch"
+   ],
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 180,
+     "face": "evil",
+     "arms": "point",
+     "facing": 1,
+     "enter": "left"
+    },
+    {
+     "c": "VANESSA",
+     "x": 460,
+     "face": "smile",
+     "arms": "hips",
+     "facing": 1
+    },
+    {
+     "c": "CHLOE",
+     "x": 850,
+     "face": "cry",
+     "arms": "face",
+     "facing": -1,
+     "prop": "roses"
+    }
+   ]
+  },
+  {
+   "who": "VANESSA",
+   "text": "Take off the *dress*, sis. It's *mine* now.",
+   "focus": "VANESSA",
+   "set": {
+    "VANESSA": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "CHLOE_VO",
+   "text": "My own family. *Every* one of them chose *her*.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "sad",
+     "prop": null,
+     "facing": 1,
+     "exit": "right"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "Midnight. Rain. A stranger holds out his *umbrella*.",
+   "scene": "street",
+   "scene_change": true,
+   "fx": [
+    "whoosh"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 300,
+     "face": "cry",
+     "arms": "face",
+     "facing": 1
+    },
+    {
+     "c": "ADRIAN",
+     "x": 760,
+     "face": "calm",
+     "arms": "give",
+     "facing": -1,
+     "enter": "right"
+    }
+   ]
+  },
+  {
+   "who": "ADRIAN",
+   "text": "Nobody should cry *alone* on their wedding day.",
+   "focus": "ADRIAN",
+   "set": {
+    "ADRIAN": {
+     "face": "smile"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mark",
+    "color": "#3D6BE0",
+    "msgs": [
+     {
+      "t": "Don't bother coming back, Chloe."
+     },
+     {
+      "t": "Monday you're FIRED from Halcyon. I'll make sure of it."
+     }
+    ]
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "He'll get me *fired*. He's a VP at *Halcyon*.",
+   "set": {
+    "CHLOE": {
+     "face": "sad",
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "ADRIAN",
+   "text": "Halcyon? Interesting. I *own* Halcyon.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "ADRIAN",
+   "set": {
+    "ADRIAN": {
+     "face": "cold",
+     "arms": "cross"
+    },
+    "CHLOE": {
+     "face": "shock",
+     "arms": "down",
+     "prop": null
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. What should Chloe do next?",
+  "q": "What should Chloe do next?",
+  "a": "Walk back into the wedding on his arm",
+  "b": "Wait and ambush Mark at work on Monday"
+ }
+}

@@ -1,0 +1,312 @@
+{
+ "series": "MY SISTER STOLE MY WEDDING",
+ "ep": 5,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.02,
+   "color": "#FFE9C7",
+   "look": {
+    "skin": "#F1C6A0",
+    "outfit": "#FFF1DC",
+    "hair": "long",
+    "hair_color": "#8B3A1E",
+    "body": "dress",
+    "seed": 11
+   }
+  },
+  "MARK": {
+   "voice": "am_eric",
+   "speed": 1.05,
+   "color": "#3D6BE0",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#3D6BE0",
+    "hair": "short",
+    "hair_color": "#C9A05A",
+    "body": "suit",
+    "tie": "#C9C9C9",
+    "seed": 12
+   }
+  },
+  "VANESSA": {
+   "voice": "af_jessica",
+   "speed": 1.05,
+   "color": "#FF2E88",
+   "look": {
+    "skin": "#F6D2B8",
+    "outfit": "#FF2E88",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "DIANE": {
+   "voice": "bf_emma",
+   "speed": 0.97,
+   "color": "#E0263F",
+   "look": {
+    "skin": "#EFC9A8",
+    "outfit": "#C0152F",
+    "hair": "bun",
+    "hair_color": "#5A4A42",
+    "body": "dress",
+    "pearls": true,
+    "seed": 14
+   }
+  },
+  "ADRIAN": {
+   "voice": "am_fenrir",
+   "speed": 0.98,
+   "color": "#D4AF37",
+   "look": {
+    "skin": "#C98E64",
+    "outfit": "#16181F",
+    "hair": "slick",
+    "hair_color": "#111111",
+    "body": "suit",
+    "tie": "#D4AF37",
+    "seed": 15,
+    "scale": 1.05
+   }
+  }
+ },
+ "hook": {
+  "who": "CHLOE_VO",
+  "text": "I said yes to my cheating ex. Then I let him brag while my phone was recording.",
+  "headline": [
+   "I SAID *YES*",
+   "TO MY EX",
+   "WHILE MY PHONE",
+   "*WAS RECORDING*"
+  ],
+  "scene": "dining",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "MARK",
+    "x": 300,
+    "face": "smug",
+    "arms": "give",
+    "facing": 1,
+    "prop": "glass"
+   },
+   {
+    "c": "CHLOE",
+    "x": 700,
+    "face": "cold",
+    "arms": "phone",
+    "facing": -1,
+    "prop": "phone"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "CHLOE",
+   "text": "Yes, Mark. I'll *marry* you Friday.",
+   "scene": "mansion",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 300,
+     "face": "smile",
+     "arms": "give",
+     "facing": 1,
+     "prop": "roses"
+    },
+    {
+     "c": "MARK",
+     "x": 720,
+     "face": "smile",
+     "arms": "beg",
+     "facing": -1,
+     "pose": "kneel"
+    }
+   ]
+  },
+  {
+   "who": "MARK",
+   "text": "Champagne! I *knew* you'd come crawling back.",
+   "scene": "dining",
+   "scene_change": true,
+   "fx": [
+    "whoosh"
+   ],
+   "stage": [
+    {
+     "c": "MARK",
+     "x": 300,
+     "face": "smug",
+     "arms": "give",
+     "facing": 1,
+     "prop": "glass"
+    },
+    {
+     "c": "CHLOE",
+     "x": 720,
+     "face": "smile",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "CHLOE",
+   "text": "Just tell me *why*, Mark. Why *Vanessa*?",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "calm"
+    }
+   }
+  },
+  {
+   "who": "MARK",
+   "text": "Diane *paid* me. Two million to dump you at the *altar*.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "MARK",
+   "set": {
+    "MARK": {
+     "face": "smug",
+     "arms": "shrug"
+    }
+   }
+  },
+  {
+   "who": "MARK",
+   "text": "Friday I marry you, and your trust goes *straight* to Diane.",
+   "focus": "MARK",
+   "set": {
+    "MARK": {
+     "face": "evil"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Thanks, Mark. My phone *recorded* every word.",
+   "fx": [
+    "ping"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "cold",
+     "arms": "phone",
+     "prop": "phone"
+    },
+    "MARK": {
+     "face": "shock",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "MARK",
+   "text": "No... *delete* that! *Please*!",
+   "focus": "MARK",
+   "set": {
+    "MARK": {
+     "face": "cry",
+     "arms": "beg",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "DIANE",
+   "text": "Cute trick. Now ask your *hero* why he was outside that *church*.",
+   "fx": [
+    "scratch"
+   ],
+   "stage": [
+    {
+     "c": "DIANE",
+     "x": 200,
+     "face": "evil",
+     "arms": "point",
+     "facing": 1,
+     "enter": "left"
+    },
+    {
+     "c": "CHLOE",
+     "x": 540,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    },
+    {
+     "c": "MARK",
+     "x": 860,
+     "face": "scared",
+     "arms": "face",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Unknown Number",
+    "color": "#E0263F",
+    "msgs": [
+     {
+      "t": "Photo: Adrian Cole and Diane Reed, having lunch."
+     },
+     {
+      "t": "Taken one month BEFORE your wedding."
+     }
+    ]
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Adrian *knew* you? Before that *night*?",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "shock",
+     "arms": "down"
+    }
+   }
+  },
+  {
+   "who": "DIANE",
+   "text": "Darling, I *sent* him. That night was no *accident*. It was *business*.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "DIANE",
+   "set": {
+    "DIANE": {
+     "face": "evil",
+     "arms": "hips"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Did Adrian lie to Chloe? What should she do?",
+  "q": "Did Adrian lie to Chloe? What should she do?",
+  "a": "Confront Adrian right now",
+  "b": "Secretly follow him tonight"
+ }
+}
