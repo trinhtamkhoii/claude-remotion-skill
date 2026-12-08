@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 import { walletFor } from "@/lib/viewer";
 import { DEV_RE } from "@/lib/wallet";
 
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   }
   const device = String(b.device || "");
   if (!DEV_RE.test(device)) return NextResponse.json({ error: "bad device" }, { status: 400 });
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return NextResponse.json({ ok: false });
   const w = await walletFor(device);
   const tz = Math.max(-14, Math.min(14, Number(b.tz) || 0)); // viewer's UTC offset in hours, so "today" is their today
