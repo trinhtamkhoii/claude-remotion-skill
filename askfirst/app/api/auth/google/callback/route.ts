@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 import { originOf, safeNext } from "@/lib/config";
-import { getStore } from "@/lib/store";
-import { setSession } from "@/lib/session";
+import { getRedis } from "@/lib/redis";
 import { setViewer } from "@/lib/viewer";
-import { signIn } from "@/lib/users";
-import { getVisitorId } from "@/lib/visitor";
 
 export const runtime = "nodejs";
 
+/** Google sends the viewer back here. Google verified the email, so we sign them in to their credits account. */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const origin = originOf(req);
@@ -16,8 +14,8 @@ export async function GET(req: Request) {
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   if (!state || !code) return fail();
-  const saved = await getStore().take(`oauth:${state}`);
-  if (!saved) return fail();
+  const next = await getRedis()?.getdel<string>(`oauth:${state}`);
+  if (!next) return fail();
 
   try {
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
@@ -39,14 +37,11 @@ export async function GET(req: Request) {
       headers: { Authorization: `Bearer ${access_token}` },
     });
     if (!infoRes.ok) return fail();
-    const info = (await infoRes.json()) as { email?: string; email_verified?: boolean; name?: string };
+    const info = (await infoRes.json()) as { email?: string; email_verified?: boolean };
     if (!info.email || !info.email_verified) return fail();
 
-    const email = info.email.toLowerCase();
-    await signIn(email, "google", info.name, await getVisitorId());
-    await setSession(email);
-    await setViewer(email); // Google verified the address: safe to attach drama-feed wallets
-    return NextResponse.redirect(`${origin}${safeNext(saved.next)}`);
+    await setViewer(info.email.toLowerCase());
+    return NextResponse.redirect(`${origin}${safeNext(next)}`);
   } catch (err) {
     console.error("Google sign-in failed", err);
     return fail();
