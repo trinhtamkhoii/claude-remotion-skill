@@ -10,6 +10,7 @@ export async function claimSession(id: string): Promise<{ ok: boolean; wallet?: 
   const pack = packById(m.pack);
   if (s.mode !== "payment" || m.kind !== "credits" || s.payment_status !== "paid" || !pack || !m.device) return { ok: false };
   if (s.amount_total !== pack.cents) return { ok: false };
-  await grant("d:" + m.device, pack, s.id);
-  return { ok: true, wallet: "d:" + m.device, pack: pack.id };
+  const w = m.wallet && /^(u:[0-9a-f]{24}|d:[a-zA-Z0-9-]{8,64})$/.test(m.wallet) ? m.wallet : "d:" + m.device;
+  await grant(w, pack, s.id);
+  return { ok: true, wallet: w, pack: pack.id };
 }
