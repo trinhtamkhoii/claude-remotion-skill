@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { originOf, safeNext } from "@/lib/config";
 import { getStore } from "@/lib/store";
 import { setSession } from "@/lib/session";
+import { setViewer } from "@/lib/viewer";
 import { signIn } from "@/lib/users";
 import { getVisitorId } from "@/lib/visitor";
 
@@ -44,6 +45,7 @@ export async function GET(req: Request) {
     const email = info.email.toLowerCase();
     await signIn(email, "google", info.name, await getVisitorId());
     await setSession(email);
+    await setViewer(email); // Google verified the address: safe to attach drama-feed wallets
     return NextResponse.redirect(`${origin}${safeNext(saved.next)}`);
   } catch (err) {
     console.error("Google sign-in failed", err);
