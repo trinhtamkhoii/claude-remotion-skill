@@ -1,0 +1,302 @@
+{
+ "series": "THE JANITOR HEIR",
+ "ep": 6,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ETHAN": {
+   "voice": "am_liam",
+   "speed": 0.94,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#E8B98F",
+    "outfit": "#2EC4B6",
+    "hair": "short",
+    "hair_color": "#1A1A1A",
+    "body": "apron",
+    "seed": 11,
+    "scale": 1.03
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.04,
+   "color": "#FF4FA3",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#FF4FA3",
+    "hair": "long",
+    "hair_color": "#E8C27A",
+    "body": "dress",
+    "seed": 12,
+    "scale": 0.96
+   }
+  },
+  "VICTORIA": {
+   "voice": "bf_isabella",
+   "speed": 0.98,
+   "color": "#E0B228",
+   "look": {
+    "skin": "#F2C6A0",
+    "outfit": "#E0B228",
+    "hair": "bun",
+    "hair_color": "#5A3A2A",
+    "body": "dress",
+    "pearls": true,
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "BRAD": {
+   "voice": "am_eric",
+   "speed": 1.08,
+   "color": "#E63946",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#E63946",
+    "hair": "slick",
+    "hair_color": "#3A2416",
+    "body": "suit",
+    "tie": "#111111",
+    "seed": 14
+   }
+  },
+  "GRAHAM": {
+   "voice": "bm_lewis",
+   "speed": 0.96,
+   "color": "#7B4FD0",
+   "look": {
+    "skin": "#E9B894",
+    "outfit": "#7B4FD0",
+    "hair": "gray",
+    "hair_color": "#9A9A9A",
+    "body": "suit",
+    "tie": "#C0C0C0",
+    "beard": true,
+    "glasses": true,
+    "seed": 15,
+    "scale": 1.02
+   }
+  }
+ },
+ "hook": {
+  "who": "ETHAN_VO",
+  "text": "I froze every account. His card got declined in front of the whole bank.",
+  "headline": [
+   "HIS CARD GOT",
+   "*DECLINED*",
+   "IN FRONT OF",
+   "*EVERYONE*"
+  ],
+  "scene": "bank",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "GRAHAM",
+    "x": 300,
+    "face": "shock",
+    "arms": "up",
+    "facing": 1
+   },
+   {
+    "c": "ETHAN",
+    "x": 700,
+    "face": "smug",
+    "arms": "cross",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "GRAHAM",
+   "scene": "bank",
+   "scene_change": true,
+   "text": "Wire fifty million to my *private* account. *Now*. Before anyone notices.",
+   "stage": [
+    {
+     "c": "GRAHAM",
+     "x": 250,
+     "face": "angry",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "VICTORIA",
+     "x": 560,
+     "face": "smug",
+     "arms": "hips",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "First Crown Bank",
+    "color": "#7FD1FF",
+    "msgs": [
+     {
+      "t": "Transfer DECLINED."
+     },
+     {
+      "t": "All Aurelian accounts frozen by order of the owner."
+     }
+    ]
+   }
+  },
+  {
+   "who": "GRAHAM",
+   "text": "Frozen? That's *impossible*! By *who*?!",
+   "fx": [
+    "scratch"
+   ],
+   "focus": "GRAHAM",
+   "set": {
+    "GRAHAM": {
+     "face": "shock",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "ETHAN",
+   "text": "By the *owner*. Hello again, Graham.",
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "GRAHAM",
+     "x": 220,
+     "face": "shock",
+     "arms": "up",
+     "facing": 1
+    },
+    {
+     "c": "VICTORIA",
+     "x": 520,
+     "face": "shock",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "ETHAN",
+     "x": 840,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1,
+     "enter": "right"
+    }
+   ]
+  },
+  {
+   "who": "VICTORIA",
+   "text": "Graham, you *promised* me half of that money!",
+   "focus": "VICTORIA",
+   "set": {
+    "VICTORIA": {
+     "face": "angry",
+     "arms": "point",
+     "facing": -1
+    }
+   }
+  },
+  {
+   "who": "ETHAN",
+   "text": "Half? Victoria... you and Graham are *partners*?",
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "shock",
+     "arms": "down"
+    }
+   }
+  },
+  {
+   "who": "VICTORIA",
+   "text": "Of course. I knew you were the *heir* from day one.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "VICTORIA",
+   "set": {
+    "VICTORIA": {
+     "face": "evil",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "VICTORIA",
+   "text": "I made Chloe *dump* you so Graham could *steal* it all.",
+   "focus": "VICTORIA",
+   "set": {
+    "VICTORIA": {
+     "face": "smug",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Mom... you *knew*? You *used* me?",
+   "fx": [
+    "flash"
+   ],
+   "stage": [
+    {
+     "c": "VICTORIA",
+     "x": 220,
+     "face": "shock",
+     "arms": "up",
+     "facing": 1
+    },
+    {
+     "c": "CHLOE",
+     "x": 520,
+     "face": "cry",
+     "arms": "face",
+     "facing": -1,
+     "enter": "right"
+    },
+    {
+     "c": "ETHAN",
+     "x": 840,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "CHLOE",
+   "text": "Ethan, *please*. I was wrong about everything. Let me make this *right*.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "cry",
+     "arms": "beg",
+     "pose": "kneel",
+     "facing": 1
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Chloe begs to come back. What should Ethan do?",
+  "q": "Chloe begs to come back. What should Ethan do?",
+  "a": "Let her help take them all down",
+  "b": "Reject her in front of everyone"
+ }
+}

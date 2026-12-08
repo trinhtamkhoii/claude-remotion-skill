@@ -1,0 +1,295 @@
+{
+ "series": "THE JANITOR HEIR",
+ "ep": 5,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ETHAN": {
+   "voice": "am_liam",
+   "speed": 0.94,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#E8B98F",
+    "outfit": "#2EC4B6",
+    "hair": "short",
+    "hair_color": "#1A1A1A",
+    "body": "apron",
+    "seed": 11,
+    "scale": 1.03
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.04,
+   "color": "#FF4FA3",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#FF4FA3",
+    "hair": "long",
+    "hair_color": "#E8C27A",
+    "body": "dress",
+    "seed": 12,
+    "scale": 0.96
+   }
+  },
+  "VICTORIA": {
+   "voice": "bf_isabella",
+   "speed": 0.98,
+   "color": "#E0B228",
+   "look": {
+    "skin": "#F2C6A0",
+    "outfit": "#E0B228",
+    "hair": "bun",
+    "hair_color": "#5A3A2A",
+    "body": "dress",
+    "pearls": true,
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "BRAD": {
+   "voice": "am_eric",
+   "speed": 1.08,
+   "color": "#E63946",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#E63946",
+    "hair": "slick",
+    "hair_color": "#3A2416",
+    "body": "suit",
+    "tie": "#111111",
+    "seed": 14
+   }
+  },
+  "GRAHAM": {
+   "voice": "bm_lewis",
+   "speed": 0.96,
+   "color": "#7B4FD0",
+   "look": {
+    "skin": "#E9B894",
+    "outfit": "#7B4FD0",
+    "hair": "gray",
+    "hair_color": "#9A9A9A",
+    "body": "suit",
+    "tie": "#C0C0C0",
+    "beard": true,
+    "glasses": true,
+    "seed": 15,
+    "scale": 1.02
+   }
+  }
+ },
+ "hook": {
+  "who": "ETHAN_VO",
+  "text": "They thought I was alone. Then I made one phone call.",
+  "headline": [
+   "HE MADE",
+   "*ONE CALL*",
+   "AND THE ROOM",
+   "*WENT SILENT*"
+  ],
+  "scene": "office",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "GRAHAM",
+    "x": 300,
+    "face": "shock",
+    "arms": "up",
+    "facing": 1
+   },
+   {
+    "c": "ETHAN",
+    "x": 700,
+    "face": "cold",
+    "arms": "phone",
+    "facing": -1,
+    "prop": "phone"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "GRAHAM",
+   "scene": "office",
+   "scene_change": true,
+   "text": "Hear the sirens, janitor? Any last words before the police *drag* you out?",
+   "stage": [
+    {
+     "c": "GRAHAM",
+     "x": 240,
+     "face": "smug",
+     "arms": "hips",
+     "facing": 1
+    },
+    {
+     "c": "ETHAN",
+     "x": 560,
+     "face": "calm",
+     "arms": "cross",
+     "facing": -1
+    },
+    {
+     "c": "BRAD",
+     "x": 860,
+     "face": "smug",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ETHAN",
+   "text": "Just one. I'm calling my *lawyer*. He's been waiting.",
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "BRAD",
+   "text": "A lawyer? Janitors can't afford *lawyers*!",
+   "focus": "BRAD",
+   "set": {
+    "BRAD": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Sterling - Lawyer",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Already downstairs, Mr. Cole."
+     },
+     {
+      "t": "The hotel's security firm belongs to you."
+     },
+     {
+      "t": "Locker 9 footage: Brad planted the keys."
+     }
+    ]
+   }
+  },
+  {
+   "who": "ETHAN",
+   "text": "Hear that, Brad? I own the *cameras* too.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "smug",
+     "facing": 1
+    }
+   }
+  },
+  {
+   "who": "BRAD",
+   "text": "Dad! You said nobody *watched* those!",
+   "fx": [
+    "scratch"
+   ],
+   "focus": "BRAD",
+   "set": {
+    "BRAD": {
+     "face": "scared",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "GRAHAM",
+   "text": "Shut *up*, Brad! Not one more *word*!",
+   "fx": [
+    "shake"
+   ],
+   "focus": "GRAHAM",
+   "set": {
+    "GRAHAM": {
+     "face": "angry",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "ETHAN",
+   "text": "The police are still coming, Graham. Just not for *me*.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "cold",
+     "arms": "point",
+     "facing": -1
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Sterling - Lawyer",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Sir, emergency."
+     },
+     {
+      "t": "Graham is moving $50 million out of Aurelian. Tonight."
+     }
+    ]
+   }
+  },
+  {
+   "who": "ETHAN_VO",
+   "text": "Fifty *million*. He's not fighting anymore. He's trying to *run*.",
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "angry",
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "GRAHAM",
+   "text": "Go ahead, sweep it up. You'll never catch *that* money, janitor.",
+   "focus": "GRAHAM",
+   "set": {
+    "GRAHAM": {
+     "face": "evil",
+     "arms": "cross"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. What should Ethan do about the $50 million?",
+  "q": "What should Ethan do about the $50 million?",
+  "a": "Freeze every account right now",
+  "b": "Let it move and trace where it lands"
+ }
+}

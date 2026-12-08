@@ -1,0 +1,295 @@
+{
+ "series": "THE JANITOR HEIR",
+ "ep": 4,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ETHAN": {
+   "voice": "am_liam",
+   "speed": 0.94,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#E8B98F",
+    "outfit": "#2EC4B6",
+    "hair": "short",
+    "hair_color": "#1A1A1A",
+    "body": "apron",
+    "seed": 11,
+    "scale": 1.03
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.04,
+   "color": "#FF4FA3",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#FF4FA3",
+    "hair": "long",
+    "hair_color": "#E8C27A",
+    "body": "dress",
+    "seed": 12,
+    "scale": 0.96
+   }
+  },
+  "VICTORIA": {
+   "voice": "bf_isabella",
+   "speed": 0.98,
+   "color": "#E0B228",
+   "look": {
+    "skin": "#F2C6A0",
+    "outfit": "#E0B228",
+    "hair": "bun",
+    "hair_color": "#5A3A2A",
+    "body": "dress",
+    "pearls": true,
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "BRAD": {
+   "voice": "am_eric",
+   "speed": 1.08,
+   "color": "#E63946",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#E63946",
+    "hair": "slick",
+    "hair_color": "#3A2416",
+    "body": "suit",
+    "tie": "#111111",
+    "seed": 14
+   }
+  },
+  "GRAHAM": {
+   "voice": "bm_lewis",
+   "speed": 0.96,
+   "color": "#7B4FD0",
+   "look": {
+    "skin": "#E9B894",
+    "outfit": "#7B4FD0",
+    "hair": "gray",
+    "hair_color": "#9A9A9A",
+    "body": "suit",
+    "tie": "#C0C0C0",
+    "beard": true,
+    "glasses": true,
+    "seed": 15,
+    "scale": 1.02
+   }
+  }
+ },
+ "hook": {
+  "who": "ETHAN_VO",
+  "text": "I gave my ex one chance. She used it to set me up.",
+  "headline": [
+   "HE TRUSTED",
+   "*HIS EX*",
+   "SHE SET HIM",
+   "*UP*"
+  ],
+  "scene": "street",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "CHLOE",
+    "x": 300,
+    "face": "evil",
+    "arms": "point",
+    "facing": 1
+   },
+   {
+    "c": "ETHAN",
+    "x": 700,
+    "face": "shock",
+    "arms": "down",
+    "facing": -1,
+    "prop": "folder"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "CHLOE",
+   "scene": "street",
+   "scene_change": true,
+   "text": "Ethan, I'm *sorry*. Brad's family *owns* my mother's debts.",
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 300,
+     "face": "cry",
+     "arms": "beg",
+     "facing": 1
+    },
+    {
+     "c": "ETHAN",
+     "x": 660,
+     "face": "calm",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ETHAN",
+   "text": "Then testify. Tell the court the will is *fake*.",
+   "focus": "ETHAN"
+  },
+  {
+   "who": "CHLOE",
+   "text": "I will. Just hold this *folder* for me. Prove you *trust* me.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "sad",
+     "arms": "give",
+     "prop": "folder"
+    }
+   }
+  },
+  {
+   "who": "ETHAN_VO",
+   "text": "*One* chance. That's all she gets.",
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "arms": "give",
+     "prop": "folder"
+    },
+    "CHLOE": {
+     "arms": "down",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "BRAD",
+   "text": "Got him! That folder has the hotel's *master keys*!",
+   "fx": [
+    "flash"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 200,
+     "face": "smug",
+     "arms": "hips",
+     "facing": 1
+    },
+    {
+     "c": "ETHAN",
+     "x": 520,
+     "face": "shock",
+     "arms": "give",
+     "facing": 1,
+     "prop": "folder"
+    },
+    {
+     "c": "BRAD",
+     "x": 860,
+     "face": "evil",
+     "arms": "point",
+     "facing": -1,
+     "enter": "right"
+    }
+   ]
+  },
+  {
+   "who": "CHLOE",
+   "text": "Sorry, Ethan. Trust is for *poor* people.",
+   "fx": [
+    "scratch"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "ETHAN",
+   "text": "You *planned* this. Both of you.",
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "cold",
+     "facing": -1
+    }
+   }
+  },
+  {
+   "who": "GRAHAM",
+   "scene": "office",
+   "scene_change": true,
+   "text": "Stolen master keys. Stolen cash. That's *prison*, Ethan.",
+   "fx": [
+    "boom"
+   ],
+   "stage": [
+    {
+     "c": "GRAHAM",
+     "x": 250,
+     "face": "evil",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "ETHAN",
+     "x": 560,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    },
+    {
+     "c": "BRAD",
+     "x": 860,
+     "face": "smug",
+     "arms": "hips",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "BRAD",
+   "text": "The police arrive in *ten minutes*, mop boy. Enjoy your last *mop*.",
+   "fx": [
+    "buzz"
+   ],
+   "focus": "BRAD",
+   "set": {
+    "BRAD": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "ETHAN_VO",
+   "text": "Ten minutes. Just enough time to *flip* this.",
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "cold",
+     "facing": 1
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. How should Ethan beat the frame-up?",
+  "q": "How should Ethan beat the frame-up?",
+  "a": "Play the hidden camera footage",
+  "b": "Call Grandpa's secret lawyer in"
+ }
+}

@@ -1,0 +1,281 @@
+{
+ "series": "THE JANITOR HEIR",
+ "ep": 3,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "am_onyx",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ETHAN": {
+   "voice": "am_liam",
+   "speed": 0.94,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#E8B98F",
+    "outfit": "#2EC4B6",
+    "hair": "short",
+    "hair_color": "#1A1A1A",
+    "body": "apron",
+    "seed": 11,
+    "scale": 1.03
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.04,
+   "color": "#FF4FA3",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#FF4FA3",
+    "hair": "long",
+    "hair_color": "#E8C27A",
+    "body": "dress",
+    "seed": 12,
+    "scale": 0.96
+   }
+  },
+  "VICTORIA": {
+   "voice": "bf_isabella",
+   "speed": 0.98,
+   "color": "#E0B228",
+   "look": {
+    "skin": "#F2C6A0",
+    "outfit": "#E0B228",
+    "hair": "bun",
+    "hair_color": "#5A3A2A",
+    "body": "dress",
+    "pearls": true,
+    "seed": 13,
+    "scale": 0.97
+   }
+  },
+  "BRAD": {
+   "voice": "am_eric",
+   "speed": 1.08,
+   "color": "#E63946",
+   "look": {
+    "skin": "#F6CFA8",
+    "outfit": "#E63946",
+    "hair": "slick",
+    "hair_color": "#3A2416",
+    "body": "suit",
+    "tie": "#111111",
+    "seed": 14
+   }
+  },
+  "GRAHAM": {
+   "voice": "bm_lewis",
+   "speed": 0.96,
+   "color": "#7B4FD0",
+   "look": {
+    "skin": "#E9B894",
+    "outfit": "#7B4FD0",
+    "hair": "gray",
+    "hair_color": "#9A9A9A",
+    "body": "suit",
+    "tie": "#C0C0C0",
+    "beard": true,
+    "glasses": true,
+    "seed": 15,
+    "scale": 1.02
+   }
+  }
+ },
+ "hook": {
+  "who": "ETHAN_VO",
+  "text": "I walked into his office with a mop. I walked out with his secret.",
+  "headline": [
+   "HE MOCKED",
+   "*THE MOP*",
+   "THEN HE SAW",
+   "*THE DATE*"
+  ],
+  "scene": "office",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "GRAHAM",
+    "x": 300,
+    "face": "scared",
+    "arms": "face",
+    "facing": 1
+   },
+   {
+    "c": "ETHAN",
+    "x": 700,
+    "face": "cold",
+    "arms": "point",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "ETHAN",
+   "scene": "office",
+   "scene_change": true,
+   "text": "That will is *fake*, Graham. And you *know* it.",
+   "fx": [
+    "punch"
+   ],
+   "stage": [
+    {
+     "c": "GRAHAM",
+     "x": 280,
+     "face": "smug",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "ETHAN",
+     "x": 660,
+     "face": "cold",
+     "arms": "point",
+     "facing": -1,
+     "enter": "right"
+    }
+   ]
+  },
+  {
+   "who": "GRAHAM",
+   "text": "Fake? It's signed, stamped and *witnessed*.",
+   "focus": "GRAHAM",
+   "set": {
+    "GRAHAM": {
+     "arms": "give",
+     "prop": "paper"
+    }
+   }
+  },
+  {
+   "who": "ETHAN",
+   "text": "Signed March third. Grandpa was in a *coma* on March third.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "cold",
+     "arms": "cross"
+    }
+   }
+  },
+  {
+   "who": "GRAHAM",
+   "text": "Coma patients get *lucky* sometimes. Now get back to your *bucket*.",
+   "focus": "GRAHAM",
+   "set": {
+    "GRAHAM": {
+     "face": "evil",
+     "arms": "shrug",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "ETHAN",
+   "text": "Then tell me, Graham. Who's your *witness*?",
+   "focus": "ETHAN"
+  },
+  {
+   "who": "CHLOE",
+   "text": "Me. I *witnessed* it, Ethan. Every single *word*.",
+   "fx": [
+    "boom"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 220,
+     "face": "smug",
+     "arms": "hips",
+     "facing": 1,
+     "enter": "left"
+    },
+    {
+     "c": "GRAHAM",
+     "x": 520,
+     "face": "smug",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "ETHAN",
+     "x": 840,
+     "face": "shock",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ETHAN",
+   "text": "Chloe. You'd *lie* in court for *money*?",
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "sad"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "For *Brad's* money? In a *heartbeat*.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Unknown Number",
+    "color": "#FF8FC8",
+    "msgs": [
+     {
+      "t": "Ethan, it's Chloe. Delete this after."
+     },
+     {
+      "t": "They're forcing me. Meet me tonight. Alone."
+     }
+    ]
+   }
+  },
+  {
+   "who": "ETHAN_VO",
+   "text": "Ten seconds ago she *spat* on me. Now she wants to *meet*? Alone?",
+   "fx": [
+    "buzz"
+   ],
+   "focus": "ETHAN",
+   "set": {
+    "ETHAN": {
+     "face": "shock",
+     "arms": "phone",
+     "prop": "phone"
+    },
+    "CHLOE": {
+     "face": "calm"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Should Ethan trust Chloe?",
+  "q": "Should Ethan trust Chloe?",
+  "a": "Meet her and give her one chance",
+  "b": "Fake trust and use her as bait"
+ }
+}
