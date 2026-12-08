@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { config, originOf } from "@/lib/config";
+import { stripe } from "@/lib/stripe";
+import { getStore } from "@/lib/store";
+import { DEV_RE, hasBought, packById } from "@/lib/wallet";
+
+export const runtime = "nodejs";
+
+/** POST /api/credits/checkout { device, pack, back } -> { url } one-time Stripe Checkout (Apple Pay / Google Pay / card). */
+export async function POST(req: Request) {
+  if (!config.billing) return NextResponse.json({ error: "Payments aren't switched on yet." }, { status: 503 });
+  let b: { device?: unknown; pack?: unknown; back?: unknown } = {};
+  try {
+    b = await req.json();
+  } catch {
+    /* empty */
+  }
+  const device = String(b.device || "");
+  const pack = packById(b.pack);
+  if (!DEV_RE.test(device) || !pack) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  if (pack.id === "first" && (await hasBought("d:" + device))) {
+    return NextResponse.json({ error: "The Starter deal is for your first purchase only." }, { status: 409 });
+  }
+  const back = typeof b.back === "string" && /^[a-z0-9-]{1,60}-[0-9a-z]{1,6}$/.test(b.back) ? "#" + b.back : "";
+  const origin = originOf(req);
+  const desc = pack.days
+    ? `Watch every episode for ${pack.days} days. One payment, never renews.`
+    : `${pack.credits}${pack.bonus ? ` + ${pack.bonus} bonus` : ""} credits. Unlock any episode for 10 credits ($0.50 or less). Credits don't expire.`;
+  try {
+    const s = await stripe<{ url: string }>("POST", "checkout/sessions", {
+      mode: "payment",
+      "line_items[0][quantity]": 1,
+      "line_items[0][price_data][currency]": "usd",
+      "line_items[0][price_data][unit_amount]": pack.cents,
+      "line_items[0][price_data][product_data][name]": `AskFirst ${pack.label}`,
+      "line_items[0][price_data][product_data][description]": desc,
+      "metadata[kind]": "credits",
+      "metadata[device]": device,
+      "metadata[pack]": pack.id,
+      client_reference_id: "d:" + device,
+      success_url: `${origin}/?paid={CHECKOUT_SESSION_ID}${back}`,
+      cancel_url: `${origin}/${back}`,
+    });
+    await getStore().incr("credits:checkout").catch(() => {});
+    return NextResponse.json({ url: s.url });
+  } catch (err) {
+    console.error(err);
+    return NextResponse.json({ error: "Payments aren't working right now. Please try again." }, { status: 502 });
+  }
+}
