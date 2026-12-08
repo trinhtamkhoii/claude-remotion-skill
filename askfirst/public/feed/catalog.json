@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "updated": "2026-12-08",
+  "series": [
+    {
+      "id": "silent-wife",
+      "title": "The Silent Wife",
+      "blurb": "They made her eat on the floor. They didn't know she owns them.",
+      "rating": "13+",
+      "tags": ["revenge", "billionaire", "family"],
+      "poster": "/feed/p/sw01.jpg",
+      "episodes": [
+        {
+          "n": 1,
+          "title": "The Floor",
+          "src": "/feed/v/sw01.mp4",
+          "poster": "/feed/p/sw01.jpg",
+          "poll": {
+            "id": "silent-wife-1",
+            "q": "What should Maya do next?",
+            "a": "Reveal she owns the company tonight",
+            "b": "Let them crash first, then reveal"
+          }
+        }
+      ],
+      "next": { "n": 2, "drop": "2026-12-10T00:00:00Z" },
+      "bonus": { "title": "Bonus scene: Maya's first board meeting", "src": null, "poster": null }
+    }
+  ]
+}

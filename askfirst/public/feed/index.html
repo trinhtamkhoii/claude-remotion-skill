@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AskFirst: dramas where you decide what happens next</title>
+<meta name="description" content="Swipe through 1-minute dramas. At every cliffhanger you vote, and the winning ending drops tomorrow.">
+<meta name="theme-color" content="#0d0b18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AskFirst">
+<meta property="og:title" content="AskFirst: you decide what happens next">
+<meta property="og:description" content="1-minute dramas. Vote on the cliffhanger. The winning ending drops tomorrow.">
+<meta property="og:image" content="https://askfirst.now/feed/p/sw01.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/feed/manifest.json">
+<link rel="apple-touch-icon" href="/feed/icon.png">
+<link rel="preload" href="/feed/catalog.json" as="fetch" crossorigin="anonymous">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font-family:inherit}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;display:flex;justify-content:center;background:#000}
+#col{position:relative;height:100%;width:100%;max-width:min(100vw,calc(100vh*9/16 + 1px))}
+#feed{height:100%;width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#feed::-webkit-scrollbar{display:none}
+.item{height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:#0d0b18;contain:strict}
+.poster{position:absolute;inset:0;background:#0d0b18 center/contain no-repeat}
+.item video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .12s}
+.item video.ready{opacity:1}
+.playbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:84px;height:84px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:36px;display:none;cursor:pointer;padding-left:6px}
+.item.blocked .playbtn,.item.paused .playbtn{display:block}
+.spin{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border:3px solid #fff4;border-top-color:#fff;border-radius:50%;z-index:4;display:none;animation:sp .8s linear infinite}
+.item.waiting .spin{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* global top bar */
+#top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 10px 14px;display:flex;align-items:center;gap:6px;z-index:15;pointer-events:none;background:linear-gradient(#000b,#0000)}
+.logo{font-weight:900;letter-spacing:.3px;font-size:15px;margin-right:auto;white-space:nowrap}.logo b{color:#ffe14d}
+.chip{pointer-events:auto;background:#fff2;border:0;color:#fff;border-radius:20px;padding:5px 8px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[hidden]{display:none}
+#gear{font-size:15px;padding:4px 9px}
+.rail{position:absolute;right:8px;bottom:120px;display:flex;flex-direction:column;gap:18px;z-index:6;align-items:center}
+.rb{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000;cursor:pointer}
+.rb i{font-style:normal;font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px #0008)}
+.rb.on i{transform:scale(1.15)}
+.info{position:absolute;left:12px;right:70px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:6;text-shadow:0 1px 4px #000;pointer-events:none}
+.info h3{font-size:16px;font-weight:800}.info p{font-size:13px;opacity:.85;margin-top:3px}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:#ff4d6d;z-index:7;width:0}
+#sound{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:20;background:#ffe14d;color:#15131f;border:0;border-radius:40px;padding:12px 22px;font-weight:900;font-size:16px;box-shadow:0 8px 30px #0009;cursor:pointer}
+.heart{position:absolute;font-size:110px;z-index:8;pointer-events:none;animation:pop .8s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+/* up next */
+.upnext{position:absolute;left:12px;right:70px;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:9;background:#15131fee;border-radius:16px;padding:14px;display:none;align-items:center;gap:12px}
+.item.ending .upnext{display:flex}
+.upnext p{flex:1;font-size:14px;font-weight:700}
+.upnext button{border:0;border-radius:20px;padding:9px 14px;font-weight:800;cursor:pointer}
+.upnext .go{background:#ffe14d;color:#15131f}.upnext .stay{background:#fff2;color:#fff}
+/* locked bonus */
+.lock{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;background:#0d0b18cc;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lock b{font-size:22px}
+/* vote card */
+.card{display:flex;flex-direction:column;justify-content:center;padding:70px 22px 28px}
+.vote{background:radial-gradient(circle at 50% 30%,#2b1a4f,#0d0b18 70%)}
+.vote .tag{color:#ffe14d;font-weight:900;font-size:44px;text-align:center;letter-spacing:1px;text-shadow:0 4px 0 #15131f}
+.vote .q{text-align:center;font-size:20px;font-weight:800;margin:10px 0 26px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;border:4px solid #15131f;border-radius:22px;padding:18px 16px;margin-bottom:16px;font-size:18px;font-weight:800;color:#fff;text-align:left;cursor:pointer;overflow:hidden;transition:transform .12s}
+.opt:active{transform:scale(.97)}
+.opt .l{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#15131f;display:grid;place-items:center;font-size:24px;font-weight:900;border:3px solid #15131f;z-index:1}
+.opt span{z-index:1}.opt .pc{margin-left:auto;font-size:22px;font-weight:900;z-index:1;display:none}
+.opt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff3;transition:width .8s cubic-bezier(.2,.9,.2,1)}
+.opt.a{background:#ff4d6d}.opt.b{background:#3fa7f5}
+.voted .opt .pc{display:block}.opt.mine{outline:4px solid #ffe14d}
+.vnote{text-align:center;font-size:14px;opacity:.85;margin-top:6px;min-height:20px}
+.count{text-align:center;margin-top:20px;font-size:13px;opacity:.8}
+.count b{display:block;font-size:30px;color:#ffe14d;font-variant-numeric:tabular-nums;margin-top:4px}
+.btn{margin:14px auto 0;display:block;background:#ffe14d;color:#15131f;border:0;border-radius:30px;padding:14px 22px;font-weight:900;font-size:16px;cursor:pointer;max-width:100%}
+.btn.ghost{background:#fff2;color:#fff}
+/* next / about cards */
+.about{background:linear-gradient(#15131f,#2b1a4f)}
+.about h2{font-size:28px;font-weight:900;line-height:1.15}.about h2 b{color:#ffe14d}
+.about li{list-style:none;margin:14px 0;font-size:16px;line-height:1.35}
+.about small{opacity:.6;font-size:12px;margin-top:22px}
+.big{font-size:44px;font-weight:900;color:#ffe14d;font-variant-numeric:tabular-nums;margin:10px 0 6px}
+.invite{margin-top:18px;background:#0005;border-radius:18px;padding:14px}
+.invite p{font-size:14px;opacity:.9;line-height:1.35}
+.invite .btn{margin:12px 0 0}
+/* sheets */
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#15131f;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);z-index:30;transform:translateY(105%);transition:transform .25s;max-height:85vh;overflow:auto}
+.sheet.open{transform:none}.sheet h4{font-size:18px;margin-bottom:12px}
+.sheet p{font-size:15px;line-height:1.45;opacity:.9;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid button{aspect-ratio:9/16;border:0;border-radius:10px;background:#2b1a4f center/cover;color:#fff;font-weight:900;font-size:16px;text-shadow:0 1px 3px #000;cursor:pointer}
+.grid button.soon{background:#222;opacity:.6;font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #fff1;font-size:15px}
+.row small{display:block;opacity:.6;font-size:12px;margin-top:2px}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#fff3;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw:checked{background:#3fd17a}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.sw:checked::after{transform:translateX(20px)}
+.steps{counter-reset:s;margin:6px 0 12px}
+.steps li{list-style:none;counter-increment:s;display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#ffe14d;color:#15131f;font-weight:900;display:grid;place-items:center;font-size:14px}
+.ios-share{display:inline-block;border:2px solid #fff;border-radius:4px;width:16px;height:18px;position:relative;vertical-align:-3px;margin:0 2px}
+.ios-share::before{content:"↑";position:absolute;top:-9px;left:1px;font-size:13px;font-weight:900}
+#shade{position:fixed;inset:0;background:#0008;z-index:25;display:none}
+/* gate */
+#gate{position:fixed;inset:0;z-index:50;background:#0d0b18;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+#gate h1{font-size:34px;font-weight:900}#gate h1 b{color:#ffe14d}
+#gate p{opacity:.8;margin:12px 0 26px;line-height:1.4}
+#gate button{display:block;width:260px;margin:8px auto;border:0;border-radius:30px;padding:15px;font-weight:900;font-size:16px;cursor:pointer;background:#fff2;color:#fff}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#ffe14d;color:#15131f;font-weight:800;padding:10px 18px;border-radius:20px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<div id="app"><div id="col">
+  <div id="top">
+    <div class="logo">CLIFF<b>HANGER</b></div>
+    <button class="chip" id="cdChip" hidden></button>
+    <button class="chip" id="streakChip" hidden></button>
+    <button class="chip" id="ptsChip">⭐ 0</button>
+    <button class="chip" id="gear" aria-label="Settings">⚙️</button>
+  </div>
+  <div id="feed"></div>
+  <div id="err"><p>Couldn't load the shows. Check your connection and <a href="/" style="color:#ffe14d">try again</a>.</p></div>
+</div></div>
+<button id="sound" hidden>🔊 Tap for sound</button>
+<div id="shade"></div>
+<div class="sheet" id="eps"><h4 id="epsTitle">Episodes</h4><div class="grid" id="epsGrid"></div></div>
+<div class="sheet" id="settings"><h4>Settings</h4>
+  <label class="row"><span>Autoplay next episode<small>Plays the next item when an episode ends.</small></span><input type="checkbox" class="sw" id="setAuto"></label>
+  <div class="row" id="streakRow" hidden><span>Watch streak<small id="streakInfo"></small></span><input type="checkbox" class="sw" id="setStreak"></div>
+  <div class="row"><span>Add to Home Screen<small>Open AskFirst like an app.</small></span><button class="btn" style="margin:0;padding:9px 14px;font-size:14px" id="setA2hs">How</button></div>
+  <p style="margin-top:14px;font-size:13px;opacity:.7"><a href="/feed/legal/help.html" style="color:#fff">Help</a> · <a href="/feed/legal/privacy.html" style="color:#fff">Privacy</a> · <a href="/feed/legal/terms.html" style="color:#fff">Terms</a> · <a href="/feed/legal/content-policy.html" style="color:#fff">Content policy</a></p>
+</div>
+<div class="sheet" id="a2hs"><h4 id="a2hsTitle">📲 Never miss the next episode</h4><div id="a2hsBody"></div>
+  <button class="btn ghost" id="a2hsClose" style="width:100%">Not now</button></div>
+<div id="gate"><h1>CLIFF<b>HANGER</b></h1><p>1-minute dramas where <b>you</b> decide what happens next.<br>Some stories include betrayal and family conflict.<br><br>How old are you?</p>
+  <button data-age="u13">Under 13</button><button data-age="13-17">13 to 17</button><button data-age="18+">18 or older</button></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), feed=$("#feed");
+const store=(()=>{try{return JSON.parse(localStorage.getItem("cliff")||"{}")}catch(e){return{}}})();
+const save=()=>{try{localStorage.setItem("cliff",JSON.stringify(store))}catch(e){}};
+if(!store.device){store.device=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));}
+store.votes=store.votes||{};store.likes=store.likes||{};store.pts=store.pts||0;
+if(store.age==="13+")delete store.age; // old one-button gate: ask the age band once more
+const myRef=store.device.replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,10);
+save();
+let muted=true, CAT=null, items=[], curIdx=-1, started=false, deferredInstall=null;
+const isAdult=()=>store.age==="18+";
+const autoplayOn=()=>store.autoplay===undefined?isAdult():!!store.autoplay; // off by default for 13-17
+function toast(t,ms){const e=$("#toast");e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,ms||1800)}
+function pts(){$("#ptsChip").textContent="⭐ "+store.pts}
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---- tiny analytics: counts only, no third party ----
+function track(e,it,extra){try{const b=JSON.stringify(Object.assign({e,s:it&&it.s?it.s.id:undefined,ep:it&&it.ep?it.ep.n:undefined},extra||{}));
+  if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/event",b)))fetch("/api/event",{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(err){}}
+
+// ---- referral (?ref=) ----
+(function(){const u=new URL(location.href),r=(u.searchParams.get("ref")||"").toLowerCase();
+  if(r){u.searchParams.delete("ref");history.replaceState(null,"",u.pathname+u.search+u.hash);
+    if(/^[a-z0-9]{6,12}$/.test(r)&&r!==myRef&&!store.refBy){store.refBy=r;store.bonus=true;save();store._newRef=true;
+      fetch("/api/ref",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref:r,device:store.device})}).catch(()=>{})}}})();
+function checkFriends(){fetch("/api/ref?code="+myRef).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.friends>0){store.friends=j.friends;if(!store.bonus){store.bonus=true;toast("🎁 A friend joined. Bonus scene unlocked!",3000)}save();renderInvites();refreshLocks()}}).catch(()=>{})}
+
+// ---- age gate (neutral: same style for every answer) ----
+document.querySelectorAll("#gate button").forEach(b=>b.onclick=()=>{const a=b.dataset.age;
+  if(a==="u13"){$("#gate").innerHTML="<h1>Sorry!</h1><p>AskFirst is for ages 13 and up.</p>";return}
+  store.age=a;save();$("#gate").style.display="none";start()});
+
+// ---- daily watch streak: adults only, gentle, one free freeze per 7 days ----
+const dayKey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayDiff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+function streakOn(){return isAdult()&&store.streakOff!==true}
+function bumpStreak(){if(!streakOn())return;const st=store.streak||(store.streak={n:0,last:null,freezes:1,refill:dayKey()});const t=dayKey();
+  if(st.refill&&dayDiff(st.refill,t)>=7){st.freezes=1;st.refill=t}
+  if(st.last===t)return;
+  const gap=st.last?dayDiff(st.last,t):0;
+  if(!st.last||gap>2||(gap===2&&st.freezes<1)){st.n=1}
+  else if(gap===2){st.freezes=0;st.refill=t;st.n+=1;toast("❄️ Your free streak freeze covered yesterday",2600)}
+  else st.n+=1;
+  st.last=t;save();renderStreak();if(st.n>1)setTimeout(()=>toast("🔥 Day "+st.n+". See you tomorrow!"),400)}
+function renderStreak(){const c=$("#streakChip"),st=store.streak;$("#streakRow").hidden=!isAdult();$("#setStreak").checked=streakOn();
+  if(!streakOn()||!st||!st.n){c.hidden=true;return}
+  const t=dayKey(),gap=st.last?dayDiff(st.last,t):99;const alive=gap<=1||(gap===2&&st.freezes>0);
+  if(!alive){c.hidden=true;return}c.hidden=false;c.textContent="🔥 "+st.n;
+  $("#streakInfo").textContent=st.n+"-day streak · "+(st.freezes>0?"1 free freeze ready":"freeze refills weekly")}
+$("#streakChip").onclick=()=>{const st=store.streak;toast("🔥 "+st.n+"-day watch streak. "+(st.freezes>0?"Miss a day? Your free freeze has you covered.":"Your freeze refills weekly."),3200)};
+$("#setStreak").onchange=e=>{store.streakOff=!e.target.checked;save();renderStreak()};
+
+// ---- countdown to the next real drop (times come from catalog.json) ----
+function left(iso){let ms=new Date(iso)-Date.now();if(!(ms>0))return null;const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+  return(d?d+"d ":"")+[h,m,s].map(x=>String(x).padStart(2,"0")).join(":")}
+function short(iso){const ms=new Date(iso)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;return d?d+"d "+h+"h":h?h+"h "+m+"m":m+"m"}
+function tick(){document.querySelectorAll("[data-cd]").forEach(e=>{e.textContent=left(e.dataset.cd)||"Dropping today"});
+  const nx=CAT&&CAT.series.filter(s=>s.next&&s.next.drop).sort((a,b)=>new Date(a.next.drop)-new Date(b.next.drop))[0];
+  const c=$("#cdChip");if(!nx){c.hidden=true;return}const l=left(nx.next.drop);c.hidden=false;c.textContent="⏱ EP"+nx.next.n+" "+(l?short(nx.next.drop):"today");c._s=nx}
+$("#cdChip").onclick=()=>{const s=$("#cdChip")._s;if(!s)return;const t=items.findIndex(i=>i.type==="next"&&i.s===s);if(t>=0)items[t].el.scrollIntoView({behavior:"smooth"})};
+
+// ---- build the feed from catalog.json ----
+function build(){
+  CAT.series.forEach(s=>{
+    (s.episodes||[]).forEach(ep=>{addVideo(s,ep);if(ep.poll)addVote(s,ep)});
+    if(s.bonus&&s.bonus.src)addVideo(s,{n:"bonus",title:s.bonus.title,src:s.bonus.src,poster:s.bonus.poster||s.poster,bonus:true});
+    if(s.next)addNext(s);
+  });
+  addAbout();items.forEach((it,i)=>it.el.dataset.i=i);
+}
+function addVideo(s,ep){
+  const d=document.createElement("section");d.className="item vid";d.dataset.key=s.id+"-"+ep.n;
+  d.innerHTML=`<div class="poster" style="background-image:url('${esc(ep.poster||s.poster)}')"></div><div class="spin"></div>
+    <button class="playbtn" aria-label="Play">▶</button>
+    <div class="rail"><button class="rb like"><i>❤️</i><span>Like</span></button>
+      <button class="rb epsb"><i>📺</i><span>Episodes</span></button>
+      <button class="rb shareb"><i>↗️</i><span>Share</span></button></div>
+    <div class="info"><h3>${esc(s.title)} · ${ep.bonus?"BONUS":"EP "+esc(ep.n)}</h3><p>${esc(ep.bonus?ep.title:s.blurb)}</p></div>
+    <div class="upnext"><p>Next in <span class="un">3</span></p><button class="stay" aria-label="Stay here">✕</button><button class="go">Next ▶</button></div>
+    <div class="bar"></div>`;
+  const it={el:d,type:"video",s,ep,locked:!!ep.bonus&&!store.bonus};
+  feed.appendChild(d);items.push(it);
+  if(ep.bonus)lockUI(it);
+  let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock"))return;const now=Date.now();
+    if(now-last<300){like(d,true,e)}else{setTimeout(()=>{if(Date.now()-last>=300)togglePlay(it)},310)}last=now});
+  d.querySelector(".playbtn").onclick=()=>playCurrent(true);
+  const lk=d.querySelector(".like");if(store.likes[d.dataset.key])lk.classList.add("on");
+  lk.onclick=()=>like(d,!store.likes[d.dataset.key]);
+  d.querySelector(".epsb").onclick=()=>openEps(s);
+  d.querySelector(".shareb").onclick=()=>share(s,ep);
+  d.querySelector(".stay").onclick=()=>cancelUpNext(it);
+  d.querySelector(".go").onclick=()=>{cancelUpNext(it);goNext()};
+}
+function lockUI(it){let l=it.el.querySelector(".lock");
+  if(!it.locked){if(l)l.remove();return}
+  if(!l){l=document.createElement("div");l.className="lock";it.el.appendChild(l)}
+  l.innerHTML=`<div style="font-size:54px">🎁</div><b>${esc(it.ep.title)}</b><p>Invite a friend. When they open your link, you both unlock this bonus scene.</p><button class="btn">Invite a friend</button>`;
+  l.querySelector(".btn").onclick=()=>invite(it.s)}
+function refreshLocks(){items.forEach(it=>{if(it.ep&&it.ep.bonus&&it.locked&&store.bonus){it.locked=false;lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}})}
+function like(d,on,e){const k=d.dataset.key;store.likes[k]=on;save();d.querySelector(".like").classList.toggle("on",on);
+  if(on&&e){const h=document.createElement("div");h.className="heart";h.textContent="❤️";const r=d.getBoundingClientRect();h.style.left=(e.clientX-r.left)+"px";h.style.top=(e.clientY-r.top)+"px";d.appendChild(h);setTimeout(()=>h.remove(),800)}}
+
+function addVote(s,ep){
+  const p=ep.poll,d=document.createElement("section");d.className="item card vote";d.dataset.key="vote-"+p.id;
+  d.innerHTML=`<div class="tag">YOU DECIDE</div><div class="q">${esc(p.q)}</div>
+   <button class="opt a" data-c="a"><div class="fill"></div><div class="l">A</div><span>${esc(p.a)}</span><div class="pc"></div></button>
+   <button class="opt b" data-c="b"><div class="fill"></div><div class="l">B</div><span>${esc(p.b)}</span><div class="pc"></div></button>
+   <div class="vnote">Tap to vote. The winning ending drops next.</div>
+   ${s.next&&s.next.drop?`<div class="count">Voting closes in<b data-cd="${esc(s.next.drop)}">--:--:--</b></div>`:""}
+   <button class="btn sh">📣 Get friends to vote your way</button>`;
+  const it={el:d,type:"vote",s,ep};feed.appendChild(d);items.push(it);
+  const show=(r)=>{const tot=(r.a||0)+(r.b||0)||1;d.classList.add("voted");
+    ["a","b"].forEach(c=>{const o=d.querySelector(".opt."+c),pc=Math.round((r[c]||0)/tot*100);o.querySelector(".pc").textContent=pc+"%";o.querySelector(".fill").style.width=pc+"%";o.classList.toggle("mine",store.votes[p.id]===c)});
+    d.querySelector(".vnote").textContent=`${tot} vote${tot==1?"":"s"} so far · you picked ${store.votes[p.id].toUpperCase()}`};
+  d.querySelectorAll(".opt").forEach(o=>o.onclick=async()=>{
+    const first=!store.votes[p.id];store.votes[p.id]=o.dataset.c;
+    if(first){store.pts+=10;toast("+10 story points ⭐");track("vote",it);bumpStreak()}
+    const firstEver=first&&!store.votedOnce;store.votedOnce=true;save();pts();
+    if(firstEver)setTimeout(()=>openA2hs(true),1600);
+    try{const r=await fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({poll:p.id,choice:o.dataset.c,device:store.device})});
+      if(!r.ok)throw 0;show(await r.json())}
+    catch(e){const r={a:0,b:0};r[o.dataset.c]=1;show(r)}});
+  if(store.votes[p.id]) fetch("/api/vote?poll="+encodeURIComponent(p.id)).then(r=>r.ok?r.json():Promise.reject()).then(show).catch(()=>show({[store.votes[p.id]]:1}));
+  d.querySelector(".sh").onclick=()=>share(s,ep,true);
+}
+function addNext(s){
+  const d=document.createElement("section");d.className="item card about";d.dataset.key="next-"+s.id;
+  d.innerHTML=`<h2>Episode ${esc(s.next.n)} of <b>${esc(s.title)}</b> drops in</h2>
+   <div class="big" data-cd="${esc(s.next.drop)}">--:--:--</div>
+   <ul><li>🗳️ It's being written from <b>your votes</b> right now.</li></ul>
+   <div class="invite" data-inv="${esc(s.id)}"></div>
+   <button class="btn ghost a2">📲 Add to Home Screen</button>`;
+  const it={el:d,type:"next",s};feed.appendChild(d);items.push(it);
+  d.querySelector(".a2").onclick=()=>openA2hs(false);
+}
+function renderInvites(){document.querySelectorAll("[data-inv]").forEach(el=>{const s=CAT.series.find(x=>x.id===el.dataset.inv);if(!s||!s.bonus){el.remove();return}
+  const ready=!!s.bonus.src;
+  el.innerHTML=store.bonus
+    ?`<p>🎁 <b>Bonus scene unlocked${store.refBy?" (thanks to your friend)":""}!</b><br>${ready?"Scroll up to watch it.":"It arrives with Episode "+esc(s.next.n)+"."}</p><button class="btn ghost">Invite more friends</button>`
+    :`<p>🎁 <b>Invite a friend: you both get a bonus scene.</b><br>${esc(s.bonus.title)}. It unlocks when your friend opens your link.</p><button class="btn">Invite a friend</button>`;
+  el.querySelector("button").onclick=()=>invite(s)})}
+function addAbout(){
+  const d=document.createElement("section");d.className="item card about";d.dataset.key="about";
+  d.innerHTML=`<h2>You're all caught up.<br><b>Take a break.</b></h2>
+  <ul><li>🎬 1-minute dramas, free to watch.</li><li>🗳️ Every episode ends on a cliffhanger. <b>You vote.</b></li><li>⚡ The winning ending is made overnight and drops the next day.</li><li>⭐ Earn story points for every vote.</li></ul>
+  <small>Characters and stories are fictional. Animation and voices are made with code and AI-assisted tools.</small>`;
+  feed.appendChild(d);items.push({el:d,type:"about"});
+}
+
+// ---- sharing (every link carries your referral code) ----
+function shareUrl(s,ep){return location.origin+"/?ref="+myRef+"#"+s.id+"-"+(ep?ep.n:1)}
+async function doShare(text,url,it){track("share",it);
+  try{if(navigator.share){await navigator.share({title:"AskFirst",text,url})}else{await navigator.clipboard.writeText(text+" "+url);toast("Link copied")}}catch(e){}}
+function share(s,ep,vote){doShare(vote?`Help me decide what happens next in "${s.title}" 👀`:`You need to see this: "${s.title}"`,shareUrl(s,ep),{s,ep})}
+function invite(s){doShare(`Watch "${s.title}" with me on AskFirst. Open this and we both unlock a bonus scene 🎁`,shareUrl(s,null),{s});checkFriends()}
+
+// ---- sheets ----
+function openSheet(id){document.querySelectorAll(".sheet.open").forEach(x=>x.classList.remove("open"));$(id).classList.add("open");$("#shade").style.display="block"}
+function closeSheet(){document.querySelectorAll(".sheet.open").forEach(x=>x.classList.remove("open"));$("#shade").style.display="none"}
+$("#shade").onclick=closeSheet;
+function openEps(s){$("#epsTitle").textContent=s.title;const g=$("#epsGrid");g.innerHTML="";
+  s.episodes.forEach(ep=>{const b=document.createElement("button");b.style.backgroundImage=`url('${ep.poster}')`;b.textContent=ep.n;b.onclick=()=>{closeSheet();document.querySelector(`[data-key="${s.id}-${ep.n}"]`).scrollIntoView()};g.appendChild(b)});
+  if(s.next){const b=document.createElement("button");b.className="soon";b.textContent="EP "+s.next.n+" soon";g.appendChild(b)}
+  openSheet("#eps")}
+$("#gear").onclick=()=>{$("#setAuto").checked=autoplayOn();renderStreak();openSheet("#settings")};
+$("#ptsChip").onclick=()=>toast("⭐ "+store.pts+" story points. Earn 10 for every vote.",2500);
+$("#setAuto").onchange=e=>{store.autoplay=e.target.checked;save()};
+$("#setA2hs").onclick=()=>openA2hs(false);
+
+// ---- Add to Home Screen (asked once, after the first vote) ----
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+addEventListener("appinstalled",()=>{track("install");closeSheet()});
+function openA2hs(auto){
+  if(standalone()){if(!auto)toast("You're already using the Home Screen app 👍");return}
+  if(auto){if(store.a2hsAsked)return;store.a2hsAsked=1;save()}
+  const b=$("#a2hsBody");
+  const lead=`<p>Episodes drop daily. Put AskFirst on your Home Screen and it opens full-screen, like an app.</p>`;
+  if(deferredInstall){b.innerHTML=lead+`<button class="btn" id="doInstall" style="width:100%">Add to Home Screen</button>`;
+    $("#doInstall").onclick=async()=>{const p=deferredInstall;deferredInstall=null;p.prompt();try{const r=await p.userChoice;if(r&&r.outcome==="accepted")track("install")}catch(e){}closeSheet()}}
+  else if(isIOS()){const safari=!/crios|fxios|edgios/i.test(navigator.userAgent);
+    b.innerHTML=lead+(safari
+      ?`<ol class="steps"><li><span>Tap the Share button <span class="ios-share"></span> in Safari's toolbar</span></li><li><span>Scroll down and tap <b>"Add to Home Screen"</b></span></li><li><span>Tap <b>Add</b>, then open AskFirst from your Home Screen</span></li></ol>`
+      :`<p>On iPhone, open <b>askfirst.now</b> in <b>Safari</b> first, then tap Share <span class="ios-share"></span> → <b>"Add to Home Screen"</b>.</p>`)}
+  else b.innerHTML=lead+`<ol class="steps"><li><span>Open your browser menu (⋮)</span></li><li><span>Tap <b>"Add to Home screen"</b> or <b>"Install app"</b></span></li></ol>`;
+  openSheet("#a2hs")}
+$("#a2hsClose").onclick=closeSheet;
+
+// ---- playback: a pool of 3 recycled <video> elements (previous, current, next) ----
+const pool=[0,1,2].map(()=>{const v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.preload="metadata";v.disableRemotePlayback=true;v._i=-1;
+  const it=()=>items[v._i];
+  v.addEventListener("loadeddata",()=>v.classList.add("ready"));
+  v.addEventListener("playing",()=>{v.classList.add("ready");const i=it();if(!i)return;i.el.classList.remove("waiting","blocked","paused");
+    if(i.t0&&!i.ttff){i.ttff=performance.now()-i.t0}
+    if(!i.started){i.started=true;i.done=false;track("start",i,{ttff:i.ttff?Math.round(i.ttff):undefined})}});
+  v.addEventListener("waiting",()=>{const i=it();if(i&&v._i===curIdx)i.el.classList.add("waiting")});
+  v.addEventListener("timeupdate",()=>{const i=it();if(!i)return;const f=v.currentTime/v.duration||0;i.el.querySelector(".bar").style.width=(f*100)+"%";
+    if(f>.5&&!i.half){i.half=true;bumpStreak()}
+    if(f>=.95&&!i.done){i.done=true;track("complete",i)}});
+  v.addEventListener("ended",()=>{const i=it();if(!i||v._i!==curIdx)return;if(!i.done){i.done=true;track("complete",i)}onEnded(i)});
+  return v});
+const isVid=i=>items[i]&&items[i].type==="video"&&!items[i].locked;
+function nearVid(from,dir){for(let i=from+dir;i>=0&&i<items.length;i+=dir){if(isVid(i))return i;if(Math.abs(i-from)>3)break}return -1}
+function assignPool(c){
+  const want=[isVid(c)?c:-1,nearVid(c,1),nearVid(c,-1)].filter((x,k,a)=>x>=0&&a.indexOf(x)===k);
+  const free=pool.filter(v=>!want.includes(v._i));
+  want.forEach((idx,rank)=>{let v=pool.find(p=>p._i===idx);const it=items[idx];
+    if(!v){v=free.shift();if(!v)return;v.pause();v.classList.remove("ready");v._i=idx;v.src=it.ep.src;it.el.insertBefore(v,it.el.querySelector(".spin"));v.preload=rank<2?"auto":"metadata";v.load()}
+    else if(rank<2&&v.preload!=="auto"){v.preload="auto";if(v.readyState<2)v.load()}
+    if(idx!==c&&!v.paused)v.pause()});
+  // warm the next two posters so the swipe after this one is instant too
+  let n=0;for(let i=c+1;i<items.length&&n<2;i++){const it=items[i];if(it.ep){new Image().src=it.ep.poster||it.s.poster;n++}}
+}
+function vidFor(i){return i<0?undefined:pool.find(v=>v._i===i)}
+function playCurrent(fromTap){const it=items[curIdx];const v=vidFor(curIdx);if(!it||!v)return;
+  v.muted=muted;if(!it.t0)it.t0=performance.now();
+  if(v.readyState<3)it.el.classList.add("waiting");
+  const p=v.play();if(!p)return;
+  p.catch(err=>{if(err&&err.name==="AbortError")return;
+    if(!v.muted){v.muted=true;muted=true;$("#sound").hidden=false;v.play().catch(()=>{it.el.classList.remove("waiting");it.el.classList.add("blocked")});return}
+    it.el.classList.remove("waiting");it.el.classList.add("blocked")}); // autoplay blocked (e.g. iOS Low Power Mode): show ▶
+}
+function togglePlay(it){const v=vidFor(items.indexOf(it));if(!v)return;
+  if(v.paused){it.el.classList.remove("paused");if(muted){muted=false;$("#sound").hidden=true}playCurrent(true)}
+  else{v.pause();it.el.classList.add("paused")}}
+function setCurrent(i){if(i===curIdx)return;const prev=items[curIdx];
+  if(prev){cancelUpNext(prev);const pv=vidFor(curIdx);
+    if(prev.type==="video"&&prev.started&&!prev.done)track("swipe",prev,{pct:pv&&pv.duration?Math.round(pv.currentTime/pv.duration*100):undefined});
+    if(pv){pv.pause()}prev.el.classList.remove("paused","blocked","waiting")}
+  curIdx=i;const it=items[i];history.replaceState(null,"",location.pathname+location.search+"#"+it.el.dataset.key);
+  assignPool(i);$("#sound").hidden=!(muted&&isVid(i));
+  if(isVid(i)){const v=vidFor(i);it.started=false;it.done=false;it.half=it.half||false;it.t0=performance.now();it.ttff=0;
+    try{if(v.readyState>0)v.currentTime=0}catch(e){}playCurrent()}
+}
+function goNext(){const it=items[curIdx+1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
+function onEnded(it){if(!autoplayOn()){it.el.classList.add("paused");return}
+  let n=3;it.el.classList.add("ending");const un=it.el.querySelector(".un");un.textContent=n;
+  it._cd=setInterval(()=>{n--;un.textContent=n;if(n<=0){cancelUpNext(it);goNext()}},1000)}
+function cancelUpNext(it){if(it&&it._cd){clearInterval(it._cd);it._cd=null}if(it)it.el.classList.remove("ending")}
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)setCurrent(+e.target.dataset.i)}),{root:feed,threshold:[.6]});
+document.addEventListener("visibilitychange",()=>{const v=vidFor(curIdx);if(!v)return;if(document.hidden)v.pause();else if(!items[curIdx].el.classList.contains("paused"))playCurrent()});
+$("#sound").onclick=()=>{muted=false;$("#sound").hidden=true;const v=vidFor(curIdx);if(v){v.muted=false;items[curIdx].el.classList.remove("blocked","paused");playCurrent(true)}};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();goNext()}if(e.key==="ArrowUp"){e.preventDefault();const it=items[curIdx-1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
+  if(e.key===" "&&items[curIdx]&&items[curIdx].type==="video"){e.preventDefault();togglePlay(items[curIdx])}});
+
+// ---- boot ----
+const catalogP=fetch("/feed/catalog.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+async function start(){if(started)return;started=true;
+  try{CAT=await catalogP}catch(e){$("#err").style.display="flex";return}
+  build();renderInvites();pts();renderStreak();tick();setInterval(tick,1000);
+  items.forEach(i=>io.observe(i.el));
+  const h=decodeURIComponent(location.hash.slice(1));const t=h&&items.findIndex(i=>i.el.dataset.key===h);
+  if(t>0){items[t].el.scrollIntoView()}
+  setCurrent(t>0?t:0); // start at once instead of waiting for the observer's first callback
+  if(store._newRef){delete store._newRef;save();setTimeout(()=>toast("🎁 Your friend's link unlocked a bonus scene for you both!",3200),800);track("ref")}
+  if(!store.refBy||store.friends===undefined)checkFriends();
+  fetch("/api/visit",{method:"POST"}).catch(()=>{})}
+if(!store.age)$("#gate").style.display="flex";else start();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
