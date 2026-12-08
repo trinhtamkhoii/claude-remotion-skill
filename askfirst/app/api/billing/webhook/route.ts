@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { applySubscription } from "@/lib/billing";
+import { claimSession } from "@/lib/credits";
 import { stripe, verifyWebhook, type StripeSubscription } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -37,7 +38,9 @@ export async function POST(req: Request) {
 
   const obj = event.data.object;
   try {
-    if (event.type === "checkout.session.completed" && typeof obj.subscription === "string") {
+    if (event.type === "checkout.session.completed" && obj.mode === "payment" && typeof obj.id === "string") {
+      await claimSession(obj.id); // credits / Unlimited pass (idempotent)
+    } else if (event.type === "checkout.session.completed" && typeof obj.subscription === "string") {
       const sub = await stripe<StripeSubscription>("GET", `subscriptions/${obj.subscription}`);
       await applySubscription(sub, typeof obj.client_reference_id === "string" ? obj.client_reference_id : undefined);
     } else if (event.type.startsWith("customer.subscription.") && typeof obj.id === "string") {
