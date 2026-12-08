@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { AI_COST, aiOn, dailyOk, debit, refund, writeEnding } from "@/lib/aiEnding";
 import { walletFor } from "@/lib/viewer";
 import { DEV_RE } from "@/lib/wallet";
-import { getStore } from "@/lib/store";
+import { count } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       series: String(b.series || "").slice(0, 80), blurb: String(b.blurb || "").slice(0, 200), cast,
       question: b.question ? String(b.question).slice(0, 200) : undefined, idea,
     });
-    await getStore().incr("ai:endings").catch(() => {});
+    await count("ai:endings");
     return NextResponse.json({ ending, credits: code === 1 ? bal : undefined });
   } catch (err) {
     console.error("ai ending", err);
