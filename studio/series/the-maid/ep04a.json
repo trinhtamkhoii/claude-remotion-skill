@@ -1,0 +1,296 @@
+{
+ "series": "THE MAID THEY MOCKED",
+ "ep": 4,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ROSA": {
+   "voice": "af_kore",
+   "speed": 1.0,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#C68E63",
+    "outfit": "#2EC4B6",
+    "hair": "bun",
+    "hair_color": "#1E1410",
+    "body": "apron",
+    "seed": 11
+   }
+  },
+  "VIVIAN": {
+   "voice": "bf_isabella",
+   "speed": 0.97,
+   "color": "#B5179E",
+   "look": {
+    "skin": "#F6D5B8",
+    "outfit": "#B5179E",
+    "hair": "bun",
+    "hair_color": "#D9C9A3",
+    "body": "dress",
+    "pearls": true,
+    "seed": 12,
+    "scale": 0.98
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.06,
+   "color": "#FF7AC6",
+   "look": {
+    "skin": "#F8D9C0",
+    "outfit": "#FF7AC6",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "TRENT": {
+   "voice": "am_adam",
+   "speed": 1.04,
+   "color": "#3A86FF",
+   "look": {
+    "skin": "#F1C8A5",
+    "outfit": "#3A86FF",
+    "hair": "slick",
+    "hair_color": "#5A3A22",
+    "body": "suit",
+    "tie": "#0B1F4D",
+    "seed": 14
+   }
+  },
+  "BIANCA": {
+   "voice": "af_nicole",
+   "speed": 1.02,
+   "color": "#E63946",
+   "look": {
+    "skin": "#E8B48F",
+    "outfit": "#E63946",
+    "hair": "long",
+    "hair_color": "#111111",
+    "body": "dress",
+    "seed": 15
+   }
+  }
+ },
+ "hook": {
+  "who": "ROSA_VO",
+  "text": "The gold-digger blackmailed me. Every word went straight onto my recorder.",
+  "headline": [
+   "SHE TRIED TO",
+   "*BLACKMAIL ME*",
+   "SO I HIT",
+   "*RECORD*"
+  ],
+  "scene": "mansion",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "BIANCA",
+    "x": 320,
+    "face": "evil",
+    "arms": "point",
+    "facing": 1
+   },
+   {
+    "c": "ROSA",
+    "x": 720,
+    "face": "smug",
+    "arms": "phone",
+    "facing": -1,
+    "prop": "phone"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "BIANCA",
+   "text": "Friday, maid. My loan... or your *secret*.",
+   "scene": "mansion",
+   "scene_change": true,
+   "focus": "BIANCA",
+   "stage": [
+    {
+     "c": "BIANCA",
+     "x": 300,
+     "face": "evil",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "ROSA",
+     "x": 720,
+     "face": "scared",
+     "arms": "beg",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "ROSA",
+   "text": "Please, Miss Bianca... I'll do *anything*. Just don't *tell* them.",
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cry",
+     "arms": "beg"
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "Every word. *Recorded*. Every threat. *Saved*.",
+   "fx": [
+    "ping"
+   ],
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "smug",
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "BIANCA",
+   "text": "Good girl. Now polish my *ring*. Then my *shoes*.",
+   "set": {
+    "BIANCA": {
+     "face": "smug",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "A notice from *Halden Crest Bank*... *seven days*?!",
+   "fx": [
+    "boom"
+   ],
+   "scene": "living",
+   "scene_change": true,
+   "focus": "VIVIAN",
+   "stage": [
+    {
+     "c": "VIVIAN",
+     "x": 230,
+     "face": "shock",
+     "arms": "phone",
+     "facing": 1,
+     "prop": "phone"
+    },
+    {
+     "c": "CHLOE",
+     "x": 520,
+     "face": "scared",
+     "arms": "face",
+     "facing": 1
+    },
+    {
+     "c": "ROSA",
+     "x": 860,
+     "face": "calm",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Halden Crest Bank",
+    "color": "#2EC4B6",
+    "msgs": [
+     {
+      "t": "FINAL NOTICE: Pay $4,000,000 in 7 days."
+     },
+     {
+      "t": "Or the Sterling mansion will be seized."
+     }
+    ]
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "Mom, we're *broke*?! My *credit cards*!",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "cry",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "This is *your* fault, Rosa. You're *bad luck*!",
+   "fx": [
+    "slap"
+   ],
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "face": "angry",
+     "arms": "point",
+     "prop": null
+    },
+    "ROSA": {
+     "face": "sad"
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "Tomorrow, we go to that bank and *charm* the owner.",
+   "set": {
+    "VIVIAN": {
+     "face": "smug",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "And if the owner says no, we *blame the maid*. Again.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "Charm the owner? *Good*. I'll be *waiting*.",
+   "focus": "ROSA",
+   "fx": [
+    "riser"
+   ],
+   "set": {
+    "ROSA": {
+     "face": "smug",
+     "arms": "cross"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. The Sterlings are coming to the bank. What should Rosa do?",
+  "q": "The Sterlings are coming to the bank. What should Rosa do?",
+  "a": "Meet them as the owner herself",
+  "b": "Send a stand-in and watch hidden"
+ }
+}

@@ -1,0 +1,296 @@
+{
+ "series": "THE MAID THEY MOCKED",
+ "ep": 7,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ROSA": {
+   "voice": "af_kore",
+   "speed": 1.0,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#C68E63",
+    "outfit": "#2EC4B6",
+    "hair": "bun",
+    "hair_color": "#1E1410",
+    "body": "suit",
+    "seed": 11
+   }
+  },
+  "VIVIAN": {
+   "voice": "bf_isabella",
+   "speed": 0.97,
+   "color": "#B5179E",
+   "look": {
+    "skin": "#F6D5B8",
+    "outfit": "#B5179E",
+    "hair": "bun",
+    "hair_color": "#D9C9A3",
+    "body": "dress",
+    "pearls": true,
+    "seed": 12,
+    "scale": 0.98
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.06,
+   "color": "#FF7AC6",
+   "look": {
+    "skin": "#F8D9C0",
+    "outfit": "#FF7AC6",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "TRENT": {
+   "voice": "am_adam",
+   "speed": 1.04,
+   "color": "#3A86FF",
+   "look": {
+    "skin": "#F1C8A5",
+    "outfit": "#3A86FF",
+    "hair": "slick",
+    "hair_color": "#5A3A22",
+    "body": "suit",
+    "tie": "#0B1F4D",
+    "seed": 14
+   }
+  },
+  "BIANCA": {
+   "voice": "af_nicole",
+   "speed": 1.02,
+   "color": "#E63946",
+   "look": {
+    "skin": "#E8B48F",
+    "outfit": "#E63946",
+    "hair": "long",
+    "hair_color": "#111111",
+    "body": "dress",
+    "seed": 15
+   }
+  }
+ },
+ "hook": {
+  "who": "ROSA_VO",
+  "text": "They called the press to destroy me. I brought one piece of paper.",
+  "headline": [
+   "THEY CALLED",
+   "*THE PRESS*",
+   "I BROUGHT",
+   "*ONE PAPER*"
+  ],
+  "scene": "street",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "VIVIAN",
+    "x": 320,
+    "face": "shock",
+    "arms": "face",
+    "facing": 1
+   },
+   {
+    "c": "ROSA",
+    "x": 720,
+    "face": "cold",
+    "arms": "give",
+    "facing": -1,
+    "prop": "folder"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "VIVIAN",
+   "text": "This *liar* spied on my family as a *maid*! *Arrest her*!",
+   "scene": "street",
+   "scene_change": true,
+   "focus": "VIVIAN",
+   "stage": [
+    {
+     "c": "VIVIAN",
+     "x": 230,
+     "face": "angry",
+     "arms": "point",
+     "facing": 1
+    },
+    {
+     "c": "BIANCA",
+     "x": 500,
+     "face": "smug",
+     "arms": "phone",
+     "facing": 1,
+     "prop": "phone"
+    },
+    {
+     "c": "ROSA",
+     "x": 860,
+     "face": "calm",
+     "arms": "down",
+     "facing": -1,
+     "prop": "folder"
+    }
+   ]
+  },
+  {
+   "who": "BIANCA",
+   "text": "Here's the video! A bank owner in an *apron*! *Disgusting*!",
+   "focus": "BIANCA",
+   "set": {
+    "BIANCA": {
+     "face": "evil",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "ROSA",
+   "text": "True. And here's *your* insurance claim, Vivian. *Read it*.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "arms": "give"
+    }
+   }
+  },
+  {
+   "who": "ROSA",
+   "text": "You claimed that necklace stolen. *Twice*. Then blamed *me*, the maid.",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "VIVIAN": {
+     "face": "shock",
+     "arms": "face"
+    },
+    "ROSA": {
+     "arms": "point",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Okafor - Bank COO",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Insurance fraud confirmed: $900,000 paid to Vivian Sterling."
+     },
+     {
+      "t": "Police notified. 24 hours left on the mortgage."
+     }
+    ]
+   }
+  },
+  {
+   "who": "BIANCA",
+   "text": "Insurance fraud? I'm *out*. Good luck, *old lady*.",
+   "focus": "BIANCA",
+   "set": {
+    "BIANCA": {
+     "face": "smug",
+     "arms": "shrug",
+     "exit": "left",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "Bianca! You *snake*!",
+   "fx": [
+    "scratch"
+   ],
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "face": "cry",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "TRENT",
+   "text": "Rosa, please. Give my family *one last chance*.",
+   "scene": "mansion",
+   "scene_change": true,
+   "focus": "TRENT",
+   "stage": [
+    {
+     "c": "TRENT",
+     "x": 230,
+     "face": "sad",
+     "arms": "beg",
+     "facing": 1
+    },
+    {
+     "c": "VIVIAN",
+     "x": 500,
+     "face": "cry",
+     "arms": "face",
+     "facing": 1,
+     "pose": "kneel"
+    },
+    {
+     "c": "ROSA",
+     "x": 860,
+     "face": "cold",
+     "arms": "down",
+     "facing": -1,
+     "prop": "paper"
+    }
+   ]
+  },
+  {
+   "who": "VIVIAN",
+   "text": "I'll *scrub your floors*, Rosa. Just don't take my *home*!",
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "arms": "beg"
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "Midnight. *One signature*... and the mansion is *mine*.",
+   "fx": [
+    "riser"
+   ],
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "arms": "give"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Midnight. The mansion is Rosa's. What now?",
+  "q": "Midnight. The mansion is Rosa's. What now?",
+  "a": "Foreclose and evict them tonight",
+  "b": "Give them one final test"
+ }
+}

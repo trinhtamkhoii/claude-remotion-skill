@@ -1,0 +1,283 @@
+{
+ "series": "THE MAID THEY MOCKED",
+ "ep": 1,
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ROSA": {
+   "voice": "af_kore",
+   "speed": 1.0,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#C68E63",
+    "outfit": "#2EC4B6",
+    "hair": "bun",
+    "hair_color": "#1E1410",
+    "body": "apron",
+    "seed": 11
+   }
+  },
+  "VIVIAN": {
+   "voice": "bf_isabella",
+   "speed": 0.97,
+   "color": "#B5179E",
+   "look": {
+    "skin": "#F6D5B8",
+    "outfit": "#B5179E",
+    "hair": "bun",
+    "hair_color": "#D9C9A3",
+    "body": "dress",
+    "pearls": true,
+    "seed": 12,
+    "scale": 0.98
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.06,
+   "color": "#FF7AC6",
+   "look": {
+    "skin": "#F8D9C0",
+    "outfit": "#FF7AC6",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "TRENT": {
+   "voice": "am_adam",
+   "speed": 1.04,
+   "color": "#3A86FF",
+   "look": {
+    "skin": "#F1C8A5",
+    "outfit": "#3A86FF",
+    "hair": "slick",
+    "hair_color": "#5A3A22",
+    "body": "suit",
+    "tie": "#0B1F4D",
+    "seed": 14
+   }
+  },
+  "BIANCA": {
+   "voice": "af_nicole",
+   "speed": 1.02,
+   "color": "#E63946",
+   "look": {
+    "skin": "#E8B48F",
+    "outfit": "#E63946",
+    "hair": "long",
+    "hair_color": "#111111",
+    "body": "dress",
+    "seed": 15
+   }
+  }
+ },
+ "hook": {
+  "who": "ROSA_VO",
+  "text": "They poured wine on me and called me a thief. They had no idea I own the bank that owns them.",
+  "headline": [
+   "THEY CALLED ME",
+   "*A THIEF*",
+   "I OWN",
+   "*THEIR BANK*"
+  ],
+  "scene": "mansion",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "ROSA",
+    "x": 700,
+    "face": "cold",
+    "arms": "cross",
+    "facing": -1
+   },
+   {
+    "c": "VIVIAN",
+    "x": 330,
+    "face": "cry",
+    "arms": "beg",
+    "facing": 1,
+    "pose": "kneel"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "CHLOE",
+   "text": "Oops. Red wine looks *better* on you, maid.",
+   "scene": "dining",
+   "scene_change": true,
+   "fx": [
+    "whoosh"
+   ],
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 230,
+     "face": "smug",
+     "arms": "give",
+     "facing": 1,
+     "prop": "glass"
+    },
+    {
+     "c": "ROSA",
+     "x": 560,
+     "face": "shock",
+     "arms": "down",
+     "facing": -1,
+     "prop": "plate"
+    },
+    {
+     "c": "VIVIAN",
+     "x": 870,
+     "face": "smug",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "VIVIAN",
+   "text": "Clean it up, Rosa. On your *knees*.",
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "face": "evil",
+     "arms": "point"
+    },
+    "ROSA": {
+     "face": "sad",
+     "pose": "kneel",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "ROSA",
+   "text": "Yes, Mrs. Sterling. *Right away*.",
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "calm"
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "Wait. My *diamond necklace* is gone. *You stole it!*",
+   "fx": [
+    "scratch"
+   ],
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "face": "angry",
+     "arms": "point"
+    },
+    "ROSA": {
+     "face": "shock"
+    }
+   }
+  },
+  {
+   "who": "CHLOE",
+   "text": "I *saw* her in your room, Mom. Call the *police*.",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "evil",
+     "arms": "point",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "They think I'm a *poor maid*. I own *Halden Crest Bank*.",
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "pose": "stand"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Okafor - Bank COO",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Ma'am, the Sterlings missed 3 mortgage payments."
+     },
+     {
+      "t": "Their mansion is yours to seize. Your order?"
+     }
+    ]
+   }
+  },
+  {
+   "who": "ROSA",
+   "text": "*Not yet*. I want to see how *low* they go.",
+   "fx": [
+    "punch"
+   ],
+   "sfx_word": "SEND",
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "Then I saw it. The necklace... inside *Chloe's purse*.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "smug",
+     "arms": "cross"
+    },
+    "ROSA": {
+     "arms": "down",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "Pack your rags, thief. You're *finished* here.",
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "face": "evil",
+     "arms": "hips"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. What should Rosa do?",
+  "q": "What should Rosa do?",
+  "a": "Expose the necklace in Chloe's purse",
+  "b": "Take the blame and keep testing them"
+ }
+}

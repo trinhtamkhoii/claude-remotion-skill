@@ -1,0 +1,313 @@
+{
+ "series": "THE MAID THEY MOCKED",
+ "ep": 6,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ROSA": {
+   "voice": "af_kore",
+   "speed": 1.0,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#C68E63",
+    "outfit": "#2EC4B6",
+    "hair": "bun",
+    "hair_color": "#1E1410",
+    "body": "suit",
+    "seed": 11
+   }
+  },
+  "VIVIAN": {
+   "voice": "bf_isabella",
+   "speed": 0.97,
+   "color": "#B5179E",
+   "look": {
+    "skin": "#F6D5B8",
+    "outfit": "#B5179E",
+    "hair": "bun",
+    "hair_color": "#D9C9A3",
+    "body": "dress",
+    "pearls": true,
+    "seed": 12,
+    "scale": 0.98
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.06,
+   "color": "#FF7AC6",
+   "look": {
+    "skin": "#F8D9C0",
+    "outfit": "#FF7AC6",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "TRENT": {
+   "voice": "am_adam",
+   "speed": 1.04,
+   "color": "#3A86FF",
+   "look": {
+    "skin": "#F1C8A5",
+    "outfit": "#3A86FF",
+    "hair": "slick",
+    "hair_color": "#5A3A22",
+    "body": "suit",
+    "tie": "#0B1F4D",
+    "seed": 14
+   }
+  },
+  "BIANCA": {
+   "voice": "af_nicole",
+   "speed": 1.02,
+   "color": "#E63946",
+   "look": {
+    "skin": "#E8B48F",
+    "outfit": "#E63946",
+    "hair": "long",
+    "hair_color": "#111111",
+    "body": "dress",
+    "seed": 15
+   }
+  }
+ },
+ "hook": {
+  "who": "ROSA_VO",
+  "text": "I let him sign everything away. Then I froze every cent.",
+  "headline": [
+   "HE SIGNED",
+   "*EVERYTHING*",
+   "I FROZE",
+   "*EVERY CENT*"
+  ],
+  "scene": "living",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "BIANCA",
+    "x": 320,
+    "face": "angry",
+    "arms": "phone",
+    "facing": 1,
+    "prop": "phone"
+   },
+   {
+    "c": "ROSA",
+    "x": 720,
+    "face": "smug",
+    "arms": "cross",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "BIANCA",
+   "text": "Just *sign here*, babe. Then it's all *ours*.",
+   "scene": "living",
+   "scene_change": true,
+   "focus": "BIANCA",
+   "stage": [
+    {
+     "c": "TRENT",
+     "x": 230,
+     "face": "smile",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "BIANCA",
+     "x": 520,
+     "face": "smile",
+     "arms": "give",
+     "facing": -1,
+     "prop": "paper"
+    }
+   ]
+  },
+  {
+   "who": "TRENT",
+   "text": "Done! Everything I own is *yours*, my love.",
+   "focus": "TRENT",
+   "set": {
+    "TRENT": {
+     "face": "smile",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Okafor - Bank COO",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Transfer to Bianca Vale: FROZEN."
+     },
+     {
+      "t": "Also, ma'am: she's married. Husband: Dex Vale."
+     }
+    ]
+   }
+  },
+  {
+   "who": "BIANCA",
+   "text": "Frozen?! *Who* did this?! *Who*?!",
+   "fx": [
+    "scratch"
+   ],
+   "focus": "BIANCA",
+   "set": {
+    "BIANCA": {
+     "face": "angry",
+     "arms": "up",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "ROSA",
+   "text": "I did. Hello, *Mrs. Vale*. How's *Dex*?",
+   "fx": [
+    "boom"
+   ],
+   "focus": "ROSA",
+   "stage": [
+    {
+     "c": "TRENT",
+     "x": 230,
+     "face": "shock",
+     "arms": "down",
+     "facing": 1
+    },
+    {
+     "c": "BIANCA",
+     "x": 520,
+     "face": "shock",
+     "arms": "face",
+     "facing": 1
+    },
+    {
+     "c": "ROSA",
+     "x": 860,
+     "face": "smug",
+     "arms": "cross",
+     "facing": -1,
+     "enter": "right"
+    }
+   ]
+  },
+  {
+   "who": "TRENT",
+   "text": "*Mrs.*?! You're *married*?!",
+   "focus": "TRENT",
+   "set": {
+    "TRENT": {
+     "face": "cry",
+     "arms": "face",
+     "exit": "left"
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "Bianca, wait. We have a *common enemy*. Her.",
+   "focus": "VIVIAN",
+   "stage": [
+    {
+     "c": "VIVIAN",
+     "x": 230,
+     "face": "evil",
+     "arms": "hips",
+     "facing": 1,
+     "enter": "left"
+    },
+    {
+     "c": "BIANCA",
+     "x": 520,
+     "face": "angry",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "ROSA",
+     "x": 860,
+     "face": "cold",
+     "arms": "cross",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "BIANCA",
+   "text": "I *filmed* her as a maid. Owner *undercover*? That's *fraud*.",
+   "focus": "BIANCA",
+   "set": {
+    "BIANCA": {
+     "face": "smug",
+     "arms": "phone",
+     "prop": "phone"
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "Tomorrow, we tell the *press*. Your bank goes *down* with us.",
+   "fx": [
+    "punch"
+   ],
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  },
+  {
+   "who": "BIANCA",
+   "text": "Your little *maid game* is over, Rosa. *Smile* for the cameras.",
+   "focus": "BIANCA",
+   "set": {
+    "BIANCA": {
+     "face": "evil",
+     "arms": "point",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "They want a *war*. They forgot who holds the *receipts*.",
+   "fx": [
+    "riser"
+   ],
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "smug"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Vivian and Bianca team up against Rosa. What now?",
+  "q": "Vivian and Bianca team up against Rosa. What now?",
+  "a": "Face them live at their press conference",
+  "b": "Turn Chloe into a secret ally"
+ }
+}

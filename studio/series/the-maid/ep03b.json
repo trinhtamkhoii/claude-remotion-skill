@@ -1,0 +1,270 @@
+{
+ "series": "THE MAID THEY MOCKED",
+ "ep": 3,
+ "branch": "B",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ROSA": {
+   "voice": "af_kore",
+   "speed": 1.0,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#C68E63",
+    "outfit": "#2EC4B6",
+    "hair": "bun",
+    "hair_color": "#1E1410",
+    "body": "apron",
+    "seed": 11
+   }
+  },
+  "VIVIAN": {
+   "voice": "bf_isabella",
+   "speed": 0.97,
+   "color": "#B5179E",
+   "look": {
+    "skin": "#F6D5B8",
+    "outfit": "#B5179E",
+    "hair": "bun",
+    "hair_color": "#D9C9A3",
+    "body": "dress",
+    "pearls": true,
+    "seed": 12,
+    "scale": 0.98
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.06,
+   "color": "#FF7AC6",
+   "look": {
+    "skin": "#F8D9C0",
+    "outfit": "#FF7AC6",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "TRENT": {
+   "voice": "am_adam",
+   "speed": 1.04,
+   "color": "#3A86FF",
+   "look": {
+    "skin": "#F1C8A5",
+    "outfit": "#3A86FF",
+    "hair": "slick",
+    "hair_color": "#5A3A22",
+    "body": "suit",
+    "tie": "#0B1F4D",
+    "seed": 14
+   }
+  },
+  "BIANCA": {
+   "voice": "af_nicole",
+   "speed": 1.02,
+   "color": "#E63946",
+   "look": {
+    "skin": "#E8B48F",
+    "outfit": "#E63946",
+    "hair": "long",
+    "hair_color": "#111111",
+    "body": "dress",
+    "seed": 15
+   }
+  }
+ },
+ "hook": {
+  "who": "ROSA_VO",
+  "text": "I approved the gold-digger's fake loan. She had no idea every dollar was tracked.",
+  "headline": [
+   "I APPROVED",
+   "*HER FAKE LOAN*",
+   "EVERY DOLLAR",
+   "*IS TRACKED*"
+  ],
+  "scene": "living",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "BIANCA",
+    "x": 320,
+    "face": "smile",
+    "arms": "up",
+    "facing": 1
+   },
+   {
+    "c": "ROSA",
+    "x": 720,
+    "face": "smug",
+    "arms": "phone",
+    "facing": -1,
+    "prop": "phone"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "ROSA_VO",
+   "text": "I told my bank: *approve* Bianca's loan. And track *every cent*.",
+   "scene": "living",
+   "scene_change": true,
+   "focus": "ROSA",
+   "stage": [
+    {
+     "c": "TRENT",
+     "x": 230,
+     "face": "smile",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "BIANCA",
+     "x": 500,
+     "face": "smile",
+     "arms": "up",
+     "facing": 1
+    },
+    {
+     "c": "ROSA",
+     "x": 860,
+     "face": "cold",
+     "arms": "phone",
+     "facing": -1,
+     "prop": "phone"
+    }
+   ]
+  },
+  {
+   "who": "BIANCA",
+   "text": "Babe, my *bonus* came in! Let's buy a *yacht*!",
+   "focus": "BIANCA",
+   "set": {
+    "BIANCA": {
+     "face": "smile",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "TRENT",
+   "text": "You're amazing. Not like this *broke maid*.",
+   "focus": "TRENT",
+   "set": {
+    "TRENT": {
+     "face": "smug",
+     "arms": "point"
+    },
+    "ROSA": {
+     "arms": "down",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "TRENT",
+   "text": "Rosa, fetch Bianca's *shoes*. On your *knees*.",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "ROSA": {
+     "face": "sad",
+     "pose": "kneel"
+    },
+    "BIANCA": {
+     "face": "evil",
+     "arms": "hips"
+    }
+   }
+  },
+  {
+   "who": "BIANCA",
+   "text": "Well, well. Look what I found in the *maid's room*.",
+   "scene": "mansion",
+   "scene_change": true,
+   "focus": "BIANCA",
+   "stage": [
+    {
+     "c": "BIANCA",
+     "x": 300,
+     "face": "smug",
+     "arms": "give",
+     "facing": 1,
+     "prop": "paper",
+     "enter": "left"
+    },
+    {
+     "c": "ROSA",
+     "x": 720,
+     "face": "shock",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "BIANCA",
+   "text": "A gold keycard. Halden Crest Bank... *OWNER*.",
+   "fx": [
+    "boom"
+   ],
+   "set": {
+    "BIANCA": {
+     "face": "evil"
+    }
+   }
+  },
+  {
+   "who": "ROSA",
+   "text": "Put that *down*, Bianca.",
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "arms": "fist"
+    }
+   }
+  },
+  {
+   "who": "BIANCA",
+   "text": "Approve my loan by Friday... or the Sterlings learn *who you are*.",
+   "focus": "BIANCA",
+   "fx": [
+    "punch"
+   ],
+   "set": {
+    "BIANCA": {
+     "face": "evil",
+     "arms": "point",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "She thinks she's *blackmailing* me. She just made it *personal*.",
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "arms": "cross"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. Bianca knows Rosa's secret. What should Rosa do?",
+  "q": "Bianca knows Rosa's secret. What should Rosa do?",
+  "a": "Play scared and secretly record her",
+  "b": "Threaten Bianca right back"
+ }
+}

@@ -1,0 +1,318 @@
+{
+ "series": "THE MAID THEY MOCKED",
+ "ep": 2,
+ "branch": "A",
+ "brand": "askfirst.now",
+ "cast": {
+  "NARRATOR": {
+   "voice": "bm_george",
+   "speed": 1.0,
+   "look": {}
+  },
+  "ROSA": {
+   "voice": "af_kore",
+   "speed": 1.0,
+   "color": "#2EC4B6",
+   "look": {
+    "skin": "#C68E63",
+    "outfit": "#2EC4B6",
+    "hair": "bun",
+    "hair_color": "#1E1410",
+    "body": "apron",
+    "seed": 11
+   }
+  },
+  "VIVIAN": {
+   "voice": "bf_isabella",
+   "speed": 0.97,
+   "color": "#B5179E",
+   "look": {
+    "skin": "#F6D5B8",
+    "outfit": "#B5179E",
+    "hair": "bun",
+    "hair_color": "#D9C9A3",
+    "body": "dress",
+    "pearls": true,
+    "seed": 12,
+    "scale": 0.98
+   }
+  },
+  "CHLOE": {
+   "voice": "af_bella",
+   "speed": 1.06,
+   "color": "#FF7AC6",
+   "look": {
+    "skin": "#F8D9C0",
+    "outfit": "#FF7AC6",
+    "hair": "long",
+    "hair_color": "#F2D16B",
+    "body": "dress",
+    "seed": 13,
+    "scale": 0.95
+   }
+  },
+  "TRENT": {
+   "voice": "am_adam",
+   "speed": 1.04,
+   "color": "#3A86FF",
+   "look": {
+    "skin": "#F1C8A5",
+    "outfit": "#3A86FF",
+    "hair": "slick",
+    "hair_color": "#5A3A22",
+    "body": "suit",
+    "tie": "#0B1F4D",
+    "seed": 14
+   }
+  },
+  "BIANCA": {
+   "voice": "af_nicole",
+   "speed": 1.02,
+   "color": "#E63946",
+   "look": {
+    "skin": "#E8B48F",
+    "outfit": "#E63946",
+    "hair": "long",
+    "hair_color": "#111111",
+    "body": "dress",
+    "seed": 15
+   }
+  }
+ },
+ "hook": {
+  "who": "ROSA_VO",
+  "text": "The rich girl framed me for theft. So I opened her purse in front of everyone.",
+  "headline": [
+   "SHE FRAMED",
+   "*THE MAID*",
+   "SO I OPENED",
+   "*HER PURSE*"
+  ],
+  "scene": "dining",
+  "fx": [
+   "boom"
+  ],
+  "stage": [
+   {
+    "c": "CHLOE",
+    "x": 300,
+    "face": "shock",
+    "arms": "up",
+    "facing": 1
+   },
+   {
+    "c": "ROSA",
+    "x": 720,
+    "face": "cold",
+    "arms": "give",
+    "facing": -1
+   }
+  ]
+ },
+ "lines": [
+  {
+   "who": "ROSA",
+   "text": "Before you call the police... check *Chloe's purse*.",
+   "scene": "dining",
+   "scene_change": true,
+   "focus": "ROSA",
+   "stage": [
+    {
+     "c": "CHLOE",
+     "x": 230,
+     "face": "smug",
+     "arms": "cross",
+     "facing": 1
+    },
+    {
+     "c": "ROSA",
+     "x": 540,
+     "face": "cold",
+     "arms": "point",
+     "facing": -1
+    },
+    {
+     "c": "VIVIAN",
+     "x": 860,
+     "face": "angry",
+     "arms": "hips",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "CHLOE",
+   "text": "Don't you *dare* touch my bag, *peasant*!",
+   "focus": "CHLOE",
+   "set": {
+    "CHLOE": {
+     "face": "angry",
+     "arms": "up"
+    }
+   }
+  },
+  {
+   "who": "ROSA",
+   "text": "Your *necklace*, Mrs. Sterling. Right where *she* hid it.",
+   "fx": [
+    "flash"
+   ],
+   "set": {
+    "ROSA": {
+     "arms": "give",
+     "facing": 1
+    },
+    "CHLOE": {
+     "face": "shock",
+     "arms": "face"
+    }
+   }
+  },
+  {
+   "who": "VIVIAN",
+   "text": "So what? *Chloe* takes what she wants. *You* don't.",
+   "fx": [
+    "slap"
+   ],
+   "focus": "VIVIAN",
+   "set": {
+    "VIVIAN": {
+     "face": "evil",
+     "arms": "slap"
+    },
+    "ROSA": {
+     "face": "shock",
+     "arms": "face",
+     "facing": -1
+    }
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "She *knew*. And she slapped me *anyway*.",
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "arms": "down"
+    },
+    "CHLOE": {
+     "face": "smug"
+    }
+   }
+  },
+  {
+   "who": "TRENT",
+   "text": "Family! Meet *Bianca*. We're getting *married*!",
+   "fx": [
+    "boom"
+   ],
+   "scene": "living",
+   "scene_change": true,
+   "stage": [
+    {
+     "c": "TRENT",
+     "x": 250,
+     "face": "smile",
+     "arms": "up",
+     "facing": 1,
+     "enter": "left"
+    },
+    {
+     "c": "BIANCA",
+     "x": 500,
+     "face": "smug",
+     "arms": "hips",
+     "facing": 1,
+     "prop": "roses"
+    },
+    {
+     "c": "ROSA",
+     "x": 860,
+     "face": "shock",
+     "arms": "down",
+     "facing": -1
+    }
+   ]
+  },
+  {
+   "who": "BIANCA",
+   "text": "First rule as the new Mrs. Sterling? *Fire the maid*.",
+   "focus": "BIANCA",
+   "set": {
+    "BIANCA": {
+     "face": "evil",
+     "arms": "point",
+     "prop": null
+    }
+   }
+  },
+  {
+   "who": "NARRATOR",
+   "text": "",
+   "pause": 0.2,
+   "phone": {
+    "from": "Mr. Okafor - Bank COO",
+    "color": "#FFC857",
+    "msgs": [
+     {
+      "t": "Ma'am, a Bianca Vale just applied for a $3M loan."
+     },
+     {
+      "t": "Collateral: the Sterling mansion. Signatures look forged."
+     }
+    ]
+   }
+  },
+  {
+   "who": "ROSA_VO",
+   "text": "A *gold-digger*... forging her way into *my* bank.",
+   "fx": [
+    "boom"
+   ],
+   "focus": "ROSA",
+   "set": {
+    "ROSA": {
+     "face": "cold",
+     "arms": "cross"
+    }
+   }
+  },
+  {
+   "who": "BIANCA",
+   "text": "Why are you *staring*, maid? *Get out*.",
+   "focus": "BIANCA",
+   "fx": [
+    "scratch"
+   ],
+   "set": {
+    "BIANCA": {
+     "face": "angry",
+     "arms": "point"
+    },
+    "TRENT": {
+     "face": "smug",
+     "arms": "cross"
+    }
+   }
+  },
+  {
+   "who": "TRENT",
+   "text": "You heard her, Rosa. Pack your *apron* and *go*.",
+   "focus": "TRENT",
+   "set": {
+    "TRENT": {
+     "face": "evil",
+     "arms": "point"
+    }
+   }
+  }
+ ],
+ "vote": {
+  "who": "NARRATOR",
+  "say": "You decide. What should Rosa do about Bianca?",
+  "q": "What should Rosa do about Bianca?",
+  "a": "Warn Trent about the forged loan",
+  "b": "Approve the loan and set a trap"
+ }
+}
