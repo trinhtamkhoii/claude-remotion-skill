@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { config, originOf } from "@/lib/config";
 import { stripe } from "@/lib/stripe";
-import { getStore } from "@/lib/store";
+import { count } from "@/lib/redis";
 import { DEV_RE, hasBought, packById } from "@/lib/wallet";
 import { walletFor } from "@/lib/viewer";
 
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       success_url: `${origin}/?paid={CHECKOUT_SESSION_ID}${back}`,
       cancel_url: `${origin}/${back}`,
     });
-    await getStore().incr("credits:checkout").catch(() => {});
+    await count("credits:checkout");
     return NextResponse.json({ url: s.url });
   } catch (err) {
     console.error(err);
