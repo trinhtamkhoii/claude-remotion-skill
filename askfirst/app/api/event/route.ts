@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   }
   const e = String(body.e || "");
   if (!EVENTS.has(e)) return new NextResponse(null, { status: 400 });
-  const r = shieldRedis();
+  const r = getRedis();
   if (!r) return new NextResponse(null, { status: 204 });
 
   const key = `ev:${new Date().toISOString().slice(0, 10)}`;
