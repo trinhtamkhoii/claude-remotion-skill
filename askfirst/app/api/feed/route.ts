@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { shieldRedis } from "@/lib/shield";
+import { getRedis } from "@/lib/redis";
 import catalog from "@/public/feed/catalog.json";
 
 export const runtime = "nodejs";
@@ -16,7 +16,7 @@ const PRIOR = 30;
 
 export async function GET() {
   const ids = (catalog as { series: { id: string }[] }).series.map((s) => s.id);
-  const r = shieldRedis();
+  const r = getRedis();
   const stats = r ? await Promise.all(ids.map((id) => r.hgetall<Record<string, number>>(`fs:${id}`))) : ids.map(() => null);
   const rows = stats.map((x) => Object.fromEntries(Object.entries(x || {}).map(([k, v]) => [k, Number(v) || 0])) as Record<string, number>);
   const tot = rows.reduce((a, x) => { for (const k in x) a[k] = (a[k] || 0) + x[k]; return a; }, {} as Record<string, number>);
