@@ -1,0 +1,16 @@
+{"lang":"es","series":"LA ESPOSA SILENCIOSA",
+"voices":{"NARRATOR":"em_alex","MAYA":"ef_dora","RYAN":"em_santa","LINDA":"ef_dora+bf_emma:0.45"},
+"ui":{"decide":"TÚ DECIDES","vote_at":"VOTA EN","drops":"El final ganador sale mañana","years_ago":"AÑOS ATRÁS...","thinking":"(pensando)","episode":"EPISODIO"},
+"hook":{"text":"Mi suegra me hizo cenar en el suelo en Navidad. No tenía idea de que su vida entera me pertenece.",
+ "headline":["ME HICIERON COMER","*EN EL SUELO*","NO SABÍAN","*QUE SOY SU DUEÑA*"]},
+"lines":[
+ {"text":"No hay silla para ti, Maya. Los *perros* comen en el *suelo*."},
+ {"text":"Ryan... ¿de verdad vas a *dejar* que haga esto?"},
+ {"text":"No seas *dramática*. Solo come."},
+ {"text":"Tres años casados. *Sin bebé.* Sin dinero. Deberíamos cobrarte *alquiler*."},
+ {"text":"Creían que era una *huérfana pobre*. Nunca leyeron el *testamento* de mi padre."},
+ {"phone":{"from":"Sr. Hale - Abogado","msgs":["Señora, los préstamos de la familia Carter se renuevan esta noche.","Su empresa es dueña de todos. ¿Los renuevo?"]}},
+ {"text":"*No.* Córtalos. A *todos*.","sfx_word":"ENVIAR"},
+ {"text":"¿¡Qué acabas de *decirme*!?"},
+ {"text":"Disfruta tu cena, Linda. Es la *última* que vas a poder pagar."}],
+"vote":{"say":"Tú decides. ¿Qué debe hacer Maya ahora?","q":"¿Qué debe hacer Maya ahora?","a":"Revelar esta noche que es la dueña","b":"Dejar que se hundan y luego revelarlo"}}
