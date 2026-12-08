@@ -3,6 +3,7 @@ import { config, originOf } from "@/lib/config";
 import { stripe } from "@/lib/stripe";
 import { getStore } from "@/lib/store";
 import { DEV_RE, hasBought, packById } from "@/lib/wallet";
+import { walletFor } from "@/lib/viewer";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,8 @@ export async function POST(req: Request) {
   const device = String(b.device || "");
   const pack = packById(b.pack);
   if (!DEV_RE.test(device) || !pack) return NextResponse.json({ error: "bad request" }, { status: 400 });
-  if (pack.id === "first" && (await hasBought("d:" + device))) {
+  const wallet = await walletFor(device);
+  if (pack.id === "first" && (await hasBought(wallet))) {
     return NextResponse.json({ error: "The Starter deal is for your first purchase only." }, { status: 409 });
   }
   const back = typeof b.back === "string" && /^[a-z0-9-]{1,60}-[0-9a-z]{1,6}$/.test(b.back) ? "#" + b.back : "";
@@ -37,7 +39,8 @@ export async function POST(req: Request) {
       "metadata[kind]": "credits",
       "metadata[device]": device,
       "metadata[pack]": pack.id,
-      client_reference_id: "d:" + device,
+      "metadata[wallet]": wallet,
+      client_reference_id: wallet,
       success_url: `${origin}/?paid={CHECKOUT_SESSION_ID}${back}`,
       cancel_url: `${origin}/${back}`,
     });
