@@ -3,18 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AskFirst: dramas where you decide what happens next</title>
-<meta name="description" content="Swipe through 1-minute dramas. At every cliffhanger you vote, and the winning ending drops tomorrow.">
+<title>AskFirst: 1-minute dramas where you decide what happens next</title>
+<meta name="description" content="Binge 1-minute revenge and romance dramas. At every cliffhanger you vote on what happens next. First 3 episodes free.">
+<link rel="canonical" href="https://askfirst.now/">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0d0b18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AskFirst">
+<meta property="og:site_name" content="AskFirst">
+<meta property="og:url" content="https://askfirst.now/">
 <meta property="og:title" content="AskFirst: you decide what happens next">
-<meta property="og:description" content="1-minute dramas. Vote on the cliffhanger. The winning ending drops tomorrow.">
-<meta property="og:image" content="https://askfirst.now/feed/p/sw01.jpg">
+<meta property="og:description" content="1-minute dramas. Vote on every cliffhanger. First 3 episodes free.">
+<meta property="og:image" content="https://askfirst.now/feed/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://askfirst.now/feed/og.png">
+<link rel="icon" href="/feed/icon.png" type="image/png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AskFirst","url":"https://askfirst.now/","description":"1-minute interactive dramas where viewers vote on what happens next."}</script>
 <link rel="manifest" href="/feed/manifest.json">
 <link rel="apple-touch-icon" href="/feed/icon.png">
 <link rel="preload" href="/feed/catalog.json" as="fetch" crossorigin="anonymous">
@@ -124,6 +132,10 @@ button{font-family:inherit}
 #gate p{opacity:.8;margin:12px 0 26px;line-height:1.4}
 #gate button{display:block;width:260px;margin:8px auto;border:0;border-radius:30px;padding:15px;font-weight:900;font-size:16px;cursor:pointer;background:#fff2;color:#fff}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#ffe14d;color:#15131f;font-weight:800;padding:10px 18px;border-radius:20px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
+#soon{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 26px 30px;gap:12px}
+#soon h2{font-size:28px;font-weight:900;line-height:1.15}#soon h2 b{color:#ffe14d}
+#soon p{opacity:.85;line-height:1.45;max-width:340px}
+#soon .btn{width:280px;max-width:100%}#soon .stat{font-size:14px;opacity:.75}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
 </style>
 </head>
@@ -139,6 +151,12 @@ button{font-family:inherit}
     <button class="chip" id="gear" aria-label="Settings">⚙️</button>
   </div>
   <div id="feed"></div>
+  <div id="soon"><h2>🎬 The first shows<br><b>drop soon</b></h2>
+    <p>We only put a story here after <b>10,000+ people</b> have watched it. No filler. Only proven hits.</p>
+    <button class="btn" id="soonAcct">🎁 Get 20 free credits</button>
+    <button class="btn ghost" id="soonInv">📨 Invite friends: +20 each</button>
+    <p class="stat" id="soonStat"></p>
+    <p class="stat"><a href="/feed/legal/help.html" style="color:#fff">Help</a> · <a href="/feed/legal/privacy.html" style="color:#fff">Privacy</a> · <a href="/feed/legal/terms.html" style="color:#fff">Terms</a></p></div>
   <div id="err"><p>Couldn't load the shows. Check your connection and <a href="/" style="color:#ffe14d">try again</a>.</p></div>
 </div></div>
 <button id="sound" hidden>🔊 Tap for sound</button>
@@ -189,7 +207,7 @@ function track(e,it,extra){try{const b=JSON.stringify(Object.assign({e,s:it&&it.
   if(r){u.searchParams.delete("ref");history.replaceState(null,"",u.pathname+u.search+u.hash);
     if(/^[a-z0-9]{6,12}$/.test(r)&&r!==myRef&&!store.refBy){store.refBy=r;store.bonus=true;save();store._newRef=true;
       fetch("/api/ref",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref:r,device:store.device})}).catch(()=>{})}}})();
-function checkFriends(){fetch("/api/ref?code="+myRef).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.friends>0){store.friends=j.friends;if(!store.bonus){store.bonus=true;toast("🎁 A friend joined. Bonus scene unlocked!",3000)}save();renderInvites();refreshLocks()}}).catch(()=>{})}
+function checkFriends(){fetch("/api/ref?code="+myRef+"&device="+encodeURIComponent(store.device)).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.credits>0){W.credits=(W.credits||0)+j.credits;coins();toast("🎉 Your friends joined: +"+j.credits+" credits!",3000)}if(j){store.friends=j.friends;save();soonStat()}if(j&&j.friends>0){store.friends=j.friends;if(!store.bonus){store.bonus=true;toast("🎁 A friend joined. Bonus scene unlocked!",3000)}save();renderInvites();refreshLocks()}}).catch(()=>{})}
 
 // ---- age gate (neutral: same style for every answer) ----
 document.querySelectorAll("#gate button").forEach(b=>b.onclick=()=>{const a=b.dataset.age;
@@ -536,6 +554,7 @@ const catalogP=fetch("/feed/catalog.json",{cache:"no-cache"}).then(r=>{if(!r.ok)
 async function start(){if(started)return;started=true;
   try{CAT=await catalogP}catch(e){$("#err").style.display="flex";return}
   await Promise.race([loadWallet(),new Promise(r=>setTimeout(r,1500))]);
+  if(!(CAT.series||[]).length){showSoon();return}
   try{const r=await Promise.race([fetch("/api/feed").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,1200))]);(r.ranked||[]).forEach(x=>RANK[x.id]=x.score)}catch(e){}
   build();renderInvites();pts();coins();claimPaid();afterGoogle();setTimeout(checkin,2500);renderStreak();tick();setInterval(tick,1000);
   items.forEach(i=>io.observe(i.el));
@@ -544,7 +563,13 @@ async function start(){if(started)return;started=true;
   setCurrent(t>0?t:0); // start at once instead of waiting for the observer's first callback
   if(store._newRef){delete store._newRef;save();setTimeout(()=>toast("🎁 Your friend's link unlocked a bonus scene for you both!",3200),800);track("ref")}
   if(!store.refBy||store.friends===undefined)checkFriends();
-  fetch("/api/visit",{method:"POST"}).catch(()=>{})}
+}
+// ---- no proven shows yet: collect sign-ups and invites ----
+function soonStat(){const el=$("#soonStat");if(el)el.textContent=`Your credits: ${W.credits||0} · Friends joined: ${store.friends||0}`}
+function showSoon(){$("#soon").style.display="flex";coins();afterGoogle();claimPaid();soonStat();checkFriends();track("soon_view");
+  if(store._newRef){delete store._newRef;save();toast("🎁 Welcome! Your friend just earned credits for inviting you.",3200);track("ref")}
+  const a=$("#soonAcct");if(W.email){a.textContent="✅ Account saved";a.disabled=true}else a.onclick=()=>openAcct();
+  $("#soonInv").onclick=()=>{doShare("Binge 1-minute dramas where YOU decide what happens next 👀 Free credits with my link:",location.origin+"/?ref="+myRef,{});setTimeout(checkFriends,4000)}}
 if(!store.age)$("#gate").style.display="flex";else start();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 </script>
