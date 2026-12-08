@@ -61,6 +61,14 @@ button{font-family:inherit}
 /* locked bonus */
 .lock{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;background:#0d0b18cc;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .lock b{font-size:22px}
+.lock .cost{font-size:14px;opacity:.8}
+.packs{display:grid;gap:10px;margin-top:10px}
+.pack{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#221f33;border:2px solid #2f2b45;border-radius:14px;padding:14px;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.pack.hot{border-color:#ffe14d}
+.pack b{font-size:17px}.pack small{display:block;opacity:.7;font-size:12px;margin-top:2px}
+.pack .pr{background:#ffe14d;color:#15131f;border-radius:20px;padding:8px 14px;font-weight:900;white-space:nowrap}
+.pack .tag{display:inline-block;background:#ff3b6b;color:#fff;border-radius:8px;font-size:11px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.fine{font-size:12px;opacity:.6;margin-top:12px;line-height:1.4}
 /* vote card */
 .card{display:flex;flex-direction:column;justify-content:center;padding:70px 22px 28px}
 .vote{background:radial-gradient(circle at 50% 30%,#2b1a4f,#0d0b18 70%)}
@@ -120,6 +128,7 @@ button{font-family:inherit}
     <button class="chip" id="cdChip" hidden></button>
     <button class="chip" id="streakChip" hidden></button>
     <button class="chip" id="ptsChip">⭐ 0</button>
+    <button class="chip" id="coinChip" aria-label="Credits">🪙 0</button>
     <button class="chip" id="gear" aria-label="Settings">⚙️</button>
   </div>
   <div id="feed"></div>
@@ -127,6 +136,8 @@ button{font-family:inherit}
 </div></div>
 <button id="sound" hidden>🔊 Tap for sound</button>
 <div id="shade"></div>
+<div class="sheet" id="shop"><h4>🪙 Keep watching</h4><p id="shopSub" style="margin:4px 0 0;opacity:.8"></p><div class="packs" id="packs"></div>
+  <p class="fine">Episodes 1 to 3 of every show are free. After that, each episode costs <b>10 credits</b>, once. Credits never expire. Unlimited passes are a single payment and never renew. Secure checkout by Stripe. Purchases are for adults 18+. Credits are saved on this device.</p></div>
 <div class="sheet" id="eps"><h4 id="epsTitle">Episodes</h4><div class="grid" id="epsGrid"></div></div>
 <div class="sheet" id="settings"><h4>Settings</h4>
   <label class="row"><span>Autoplay next episode<small>Plays the next item when an episode ends.</small></span><input type="checkbox" class="sw" id="setAuto"></label>
@@ -202,6 +213,41 @@ function tick(){document.querySelectorAll("[data-cd]").forEach(e=>{e.textContent
 $("#cdChip").onclick=()=>{const s=$("#cdChip")._s;if(!s)return;const t=items.findIndex(i=>i.type==="next"&&i.s===s);if(t>=0)items[t].el.scrollIntoView({behavior:"smooth"})};
 
 // ---- build the feed from catalog.json ----
+// ---- Credits: episodes 1-3 free, then 10 credits each (or an Unlimited pass) ----
+let W={credits:0,unlocked:[],passUntil:0,free:3,cost:10,packs:[],payments:false};
+const epKey=(s,ep)=>s.id+":"+ep.n;
+const owns=(s,ep)=>typeof ep.n!=="number"||ep.n<=W.free||W.passUntil>Date.now()||W.unlocked.includes(epKey(s,ep));
+const playSrc=(s,ep)=>ep.src||("/api/play?key="+encodeURIComponent(epKey(s,ep))+"&device="+encodeURIComponent(store.device));
+function coins(){const c=$("#coinChip");c.textContent=W.passUntil>Date.now()?"🪙 ∞":"🪙 "+W.credits}
+async function loadWallet(){try{const r=await fetch("/api/wallet?device="+encodeURIComponent(store.device),{cache:"no-store"});if(r.ok){W=await r.json();coins();refreshPaid()}}catch(e){}}
+function refreshPaid(){items.forEach(it=>{if(it.type==="video"&&it.paid){const was=it.locked;it.locked=!owns(it.s,it.ep);
+  if(was&&!it.locked){it.ep.src=playSrc(it.s,it.ep);lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}}})}
+async function buyEp(it){if(W.credits<W.cost&&!(W.passUntil>Date.now())){openShop(it);return}
+  track("unlock_try",it);
+  try{const r=await fetch("/api/unlock",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,key:epKey(it.s,it.ep)})});
+    const j=await r.json();if(j.ok){if(!W.unlocked.includes(epKey(it.s,it.ep)))W.unlocked.push(epKey(it.s,it.ep));W.credits=j.credits;coins();track("unlock",it);refreshPaid()}
+    else{W.credits=j.credits||0;coins();openShop(it)}}catch(e){toast("No connection. Try again.")}}
+function money(c){return "$"+(c/100).toFixed(2)}
+function openShop(it){$("#shopSub").textContent=it?`Get credits to unlock “${it.s.title}” EP ${it.ep.n}. Each episode is ${W.cost} credits, yours to keep.`:`You have ${W.passUntil>Date.now()?"Unlimited":W.credits+" credits"}.`;
+  const g=$("#packs");g.innerHTML="";
+  if(!isAdult()){g.innerHTML='<p>Purchases are for adults 18+. Ask a parent, or keep watching the free episodes.</p>';openSheet("#shop");return}
+  if(!W.payments){g.innerHTML='<p>Payments are coming very soon. Free episodes stay free.</p>';openSheet("#shop");return}
+  (W.packs||[]).filter(p=>p.id!=="first"||W.firstBuy).forEach(p=>{const b=document.createElement("button");b.className="pack"+(p.tag==="Most popular"?" hot":"");
+    const ne=Math.floor((p.credits+p.bonus)/W.cost),eps=p.days?"every episode":ne+" episodes · "+money(Math.round(p.cents/ne))+" each";
+    b.innerHTML=`<span><b>${esc(p.label)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</b><small>${p.bonus?"+"+p.bonus+" bonus · ":""}${eps}${p.days?", one payment, never renews":""}</small></span><span class="pr">${money(p.cents)}</span>`;
+    b.onclick=()=>checkout(p,it);g.appendChild(b)});
+  track("shop_open",it);openSheet("#shop")}
+async function checkout(p,it){track("checkout",it,{pack:p.id});
+  try{const r=await fetch("/api/credits/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,pack:p.id,back:it?it.s.id+"-"+it.ep.n:undefined})});
+    const j=await r.json();if(j.url)location.href=j.url;else toast(j.error||"Payments aren't working right now.",2600)}catch(e){toast("No connection. Try again.")}}
+async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get("paid");if(!cs)return;
+  u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);
+  for(let i=0;i<4;i++){try{const r=await fetch("/api/credits/claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({session:cs})});
+    if(r.ok){const j=await r.json();W=Object.assign(W,j);coins();refreshPaid();toast(j.passUntil>Date.now()?"♾️ Unlimited is on. Enjoy!":"🪙 Credits added. Enjoy!",2800);track("paid",null,{pack:j.pack});return}}catch(e){}
+    await new Promise(r=>setTimeout(r,1500))}
+  toast("Payment received? It can take a minute to show. Pull to refresh.",3500)}
+$("#coinChip").onclick=()=>openShop(null);
+
 function build(){
   CAT.series.forEach(s=>{
     (s.episodes||[]).forEach(ep=>{addVideo(s,ep);if(ep.poll)addVote(s,ep)});
@@ -220,9 +266,11 @@ function addVideo(s,ep){
     <div class="info"><h3>${esc(s.title)} · ${ep.bonus?"BONUS":"EP "+esc(ep.n)}</h3><p>${esc(ep.bonus?ep.title:s.blurb)}</p></div>
     <div class="upnext"><p>Next in <span class="un">3</span></p><button class="stay" aria-label="Stay here">✕</button><button class="go">Next ▶</button></div>
     <div class="bar"></div>`;
-  const it={el:d,type:"video",s,ep,locked:!!ep.bonus&&!store.bonus};
+  const paid=!ep.bonus&&typeof ep.n==="number"&&ep.n>W.free;
+  const it={el:d,type:"video",s,ep,paid,locked:ep.bonus?!store.bonus:paid&&!owns(s,ep)};
+  if(paid&&!it.locked)ep.src=playSrc(s,ep);
   feed.appendChild(d);items.push(it);
-  if(ep.bonus)lockUI(it);
+  if(ep.bonus||it.locked)lockUI(it);
   let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock"))return;const now=Date.now();
     if(now-last<300){like(d,true,e)}else{setTimeout(()=>{if(Date.now()-last>=300)togglePlay(it)},310)}last=now});
   d.querySelector(".playbtn").onclick=()=>playCurrent(true);
@@ -236,6 +284,8 @@ function addVideo(s,ep){
 function lockUI(it){let l=it.el.querySelector(".lock");
   if(!it.locked){if(l)l.remove();return}
   if(!l){l=document.createElement("div");l.className="lock";it.el.appendChild(l)}
+  if(it.paid){l.innerHTML=`<div style="font-size:54px">🔒</div><b>EP ${esc(it.ep.n)} · ${esc(it.ep.title||"")}</b><p>What happens next? Unlock to find out.</p><button class="btn">Unlock · 🪙 ${W.cost}</button><span class="cost">You have 🪙 ${W.passUntil>Date.now()?"∞":W.credits}</span>`;
+    l.querySelector(".btn").onclick=()=>buyEp(it);return}
   l.innerHTML=`<div style="font-size:54px">🎁</div><b>${esc(it.ep.title)}</b><p>Invite a friend. When they open your link, you both unlock this bonus scene.</p><button class="btn">Invite a friend</button>`;
   l.querySelector(".btn").onclick=()=>invite(it.s)}
 function refreshLocks(){items.forEach(it=>{if(it.ep&&it.ep.bonus&&it.locked&&store.bonus){it.locked=false;lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}})}
@@ -301,7 +351,7 @@ function openSheet(id){document.querySelectorAll(".sheet.open").forEach(x=>x.cla
 function closeSheet(){document.querySelectorAll(".sheet.open").forEach(x=>x.classList.remove("open"));$("#shade").style.display="none"}
 $("#shade").onclick=closeSheet;
 function openEps(s){$("#epsTitle").textContent=s.title;const g=$("#epsGrid");g.innerHTML="";
-  s.episodes.forEach(ep=>{const b=document.createElement("button");b.style.backgroundImage=`url('${ep.poster}')`;b.textContent=ep.n;b.onclick=()=>{closeSheet();document.querySelector(`[data-key="${s.id}-${ep.n}"]`).scrollIntoView()};g.appendChild(b)});
+  s.episodes.forEach(ep=>{const b=document.createElement("button");b.style.backgroundImage=`url('${ep.poster}')`;b.textContent=(owns(s,ep)?"":"🔒 ")+ep.n;b.onclick=()=>{closeSheet();document.querySelector(`[data-key="${s.id}-${ep.n}"]`).scrollIntoView()};g.appendChild(b)});
   if(s.next){const b=document.createElement("button");b.className="soon";b.textContent="EP "+s.next.n+" soon";g.appendChild(b)}
   openSheet("#eps")}
 $("#gear").onclick=()=>{$("#setAuto").checked=autoplayOn();renderStreak();openSheet("#settings")};
@@ -392,7 +442,8 @@ document.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault
 const catalogP=fetch("/feed/catalog.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
 async function start(){if(started)return;started=true;
   try{CAT=await catalogP}catch(e){$("#err").style.display="flex";return}
-  build();renderInvites();pts();renderStreak();tick();setInterval(tick,1000);
+  await Promise.race([loadWallet(),new Promise(r=>setTimeout(r,1500))]);
+  build();renderInvites();pts();coins();claimPaid();renderStreak();tick();setInterval(tick,1000);
   items.forEach(i=>io.observe(i.el));
   const h=decodeURIComponent(location.hash.slice(1));const t=h&&items.findIndex(i=>i.el.dataset.key===h);
   if(t>0){items[t].el.scrollIntoView()}
