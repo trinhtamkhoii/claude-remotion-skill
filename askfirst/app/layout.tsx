@@ -1,30 +1,13 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AskFirst: Is it a scam? Ask first, before you pay",
-  description:
-    "Protect Mum and Dad from scams. They take a screenshot, tap one big button, and hear in plain words whether it's a scam, in their own language. You get an email if it is.",
-  appleWebApp: { capable: true, title: "AskFirst", statusBarStyle: "default" },
-};
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#1f5f52",
+  title: "AskFirst: 1-minute dramas where you decide",
+  description: "Binge 1-minute dramas and vote on what happens next.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap"
-        />
-      </head>
       <body>{children}</body>
     </html>
   );
