@@ -3,7 +3,8 @@
 python writer.py out_dir [--premise "..."] [--n 1]
 
 Uses ANTHROPIC_API_KEY if set; otherwise asks askfirst.now/api/studio/write (the site's own key, max 12/day). Each script costs roughly $0.10-0.30.
-Output per reel: out_dir/<slug>/reel.json + post.txt. Render with: python stick.py render reel.json reel.mp4
+Output per reel: out_dir/<slug>/ reel.json (social), ep1.json + a.json + b.json (site), poll.json, post.json.
+Then: python langs.py out_dir (translations), python stick.py render <json> <mp4>.
 """
 import os, sys, json, re, random, datetime, argparse
 import anthropic
@@ -68,10 +69,18 @@ Canvas is 1080x1920, ground y=1405, x from about 150 to 930. Bubbles/emoji y bet
 Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot start and must be shorter than the line.
 "step" = how many top-row icons are ticked (0..len(icons)); raise it as the story passes each icon.
 
+SITE VERSION (same story, split for askfirst.now, where viewers vote and then watch the ending they picked):
+- "decide": {"line": "<spoken question that ends the free episode, first person, e.g. 'So what do I do? Make him *confess*, or ~walk away~?'>",
+  "q": "<vote question, max 28 chars, e.g. 'What should she do?'>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
+- "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that option happening and pay it off,
+  in the same engine format, same characters and sets, first person, no option cards, no cta, no "swipe".
+  Each ending lands a big satisfying final image (the villain's lowest point or the hero's win). 1-3 seconds of narration per shot.
+
 Reply with ONE JSON object only, no prose, with these keys:
 "title" (short), "caption_ig" (lowercase casual caption, ends with "A or B? both endings on askfirst.now (link in bio)" and max 5 hashtags),
 "caption_yt" (YouTube Shorts title under 90 chars with #shorts), "pinned" ("A = ... / B = ..."),
-plus the engine keys exactly like the example: "voice", "speed", "scale", "mood", "icons", "shots".
+plus the engine keys exactly like the example: "voice", "speed", "scale", "mood", "icons", "shots",
+plus "decide", "ending_a", "ending_b".
 """
 
 
@@ -83,22 +92,10 @@ def vocab_rules():
     return r
 
 
-def check(j):
-    """Return a list of problems (empty = ok)."""
+def check_shots(shots, n_icons, tag=""):
     e = []
-    for k in ("title", "caption_ig", "caption_yt", "pinned", "icons", "shots"):
-        if k not in j:
-            e.append(f"missing key {k}")
-    shots = j.get("shots", [])
-    if not 11 <= len(shots) <= 15:
-        e.append(f"need 11-15 shots including the 3 ending shots, got {len(shots)}")
-    if len(shots) >= 3:
-        a, b, c = shots[-3:]
-        if a.get("opt", {}).get("lab") != "A" or b.get("opt", {}).get("lab") != "B" or "cta" not in c:
-            e.append("last 3 shots must be option A, option B, then the cta shot")
-    n_icons = len(j.get("icons", []))
     for i, sh in enumerate(shots, 1):
-        w = f"shot {i}:"
+        w = f"{tag}shot {i}:"
         if sh.get("bg") not in stick.BGS:
             e.append(f"{w} unknown bg {sh.get('bg')}")
         if not sh.get("line"):
@@ -135,6 +132,47 @@ def check(j):
             if nm not in SFX:
                 e.append(f"{w} unknown sfx {nm}")
     return e
+
+
+def check(j):
+    """Return a list of problems (empty = ok)."""
+    e = []
+    for k in ("title", "caption_ig", "caption_yt", "pinned", "icons", "shots", "decide", "ending_a", "ending_b"):
+        if k not in j:
+            e.append(f"missing key {k}")
+    shots = j.get("shots", [])
+    if not 11 <= len(shots) <= 15:
+        e.append(f"need 11-15 shots including the 3 ending shots, got {len(shots)}")
+    if len(shots) >= 3:
+        a, b, c = shots[-3:]
+        if a.get("opt", {}).get("lab") != "A" or b.get("opt", {}).get("lab") != "B" or "cta" not in c:
+            e.append("last 3 shots must be option A, option B, then the cta shot")
+    e += check_shots(shots, len(j.get("icons", [])))
+    d = j.get("decide", {})
+    for k in ("line", "q", "a", "b"):
+        if not d.get(k):
+            e.append(f"decide needs {k}")
+    for lab in ("a", "b"):
+        en = j.get("ending_" + lab, {})
+        if not 4 <= len(en.get("shots", [])) <= 6:
+            e.append(f"ending_{lab} needs 4-6 shots")
+        e += check_shots(en.get("shots", []), len(en.get("icons", [])), f"ending_{lab} ")
+    return e
+
+
+def split(j):
+    """Social reel + the site's free episode (story, then the vote question) + the two endings."""
+    base = {k: j[k] for k in ("voice", "speed", "scale", "mood") if k in j}
+    story = j["shots"][:-3]; last = story[-1]
+    ask = {"bg": last["bg"], "line": j["decide"]["line"], "step": last.get("step", 0), "hold": 3.0,
+           "actors": [{k: v for k, v in a.items() if k not in ("keys", "move")} for a in last.get("actors", [])],
+           "fx": [{"k": "emoji", "ch": "\U0001F914", "t": 0.4, "x": 540, "y": 620, "size": 120}]}
+    out = {"reel": {**base, "icons": j["icons"], "shots": j["shots"]},
+           "ep1": {**base, "icons": j["icons"], "shots": story + [ask]}}
+    for lab in ("a", "b"):
+        out[lab] = {**base, **j["ending_" + lab]}
+    out["poll"] = {k: j["decide"][k] for k in ("q", "a", "b")}
+    return out
 
 
 def parse(text):
@@ -215,11 +253,10 @@ def main():
         j = write_one(client, p, example)
         slug = re.sub(r"[^a-z0-9]+", "-", j["title"].lower()).strip("-")[:40] or "reel"
         d = os.path.join(a.out, slug); os.makedirs(d, exist_ok=True)
-        post = {k: j.pop(k) for k in ("title", "caption_ig", "caption_yt", "pinned")}
-        json.dump(j, open(os.path.join(d, "reel.json"), "w"), indent=1, ensure_ascii=False)
-        open(os.path.join(d, "post.txt"), "w").write(
-            f"{post['title']}\n\nINSTAGRAM caption:\n{post['caption_ig']}\n\nYOUTUBE title:\n{post['caption_yt']}\n\n"
-            f"PINNED comment:\n{post['pinned']}\n\nBefore posting: founder approves, both endings live on askfirst.now.\n")
+        post = {k: j[k] for k in ("title", "caption_ig", "caption_yt", "pinned")}
+        for k, v in split(j).items():
+            json.dump(v, open(os.path.join(d, k + ".json"), "w"), indent=1, ensure_ascii=False)
+        json.dump(post, open(os.path.join(d, "post.json"), "w"), indent=1, ensure_ascii=False)
         print("  ->", d)
 
 

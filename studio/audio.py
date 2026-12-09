@@ -1,5 +1,5 @@
-"""Audio: Kokoro neural voices + procedural SFX + ducked music bed."""
-import os, numpy as np, soundfile as sf
+"""Audio: Kokoro neural voices (free) or Gemini voices ("g:Name", for languages Kokoro can't speak) + procedural SFX + music bed."""
+import os, io, json, time, base64, urllib.request, urllib.error, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 
 SR = 24000
@@ -9,8 +9,46 @@ _k = None
 LANGS = {"a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "h": "hi", "i": "it", "j": "ja", "p": "pt-br", "z": "cmn"}
 
 
-def voice(text, v, speed=1.0):
+def gemini(text, name, lang=""):
+    """One Gemini TTS call -> float32 at 24 kHz. Thai needs the full Flash model; others use Flash-Lite (cheapest)."""
+    key = os.environ["GEMINI_API_KEY"]
+    model = "gemini-3.8-flash-tts" if lang == "th" else "gemini-3.8-flash-lite-tts"
+    body = json.dumps({"model": model, "input": [{"type": "user_input", "content": [{"type": "text", "text": text,
+            "annotations": [{"type": "speech_metadata", "style": "dramatic storyteller, fast and emotional"}]}]}],
+            "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": name}]}}).encode()
+    for wait in (0, 5, 15, 30, 60, 60):
+        time.sleep(wait)
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/interactions", data=body,
+                                     headers={"content-type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                j = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 503):
+                raise RuntimeError(f"Gemini {e.code}: {e.read()[:300]}")
+    else:
+        raise RuntimeError("Gemini still busy after retries")
+    data = [c["data"] for st in j.get("steps", []) if st.get("type") == "model_output"
+            for c in st.get("content", []) if c.get("type") == "audio"][-1]
+    x, sr = sf.read(io.BytesIO(base64.b64decode(data)), dtype="float32")
+    if x.ndim > 1:
+        x = x.mean(1)
+    if sr != SR:
+        x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x).astype(np.float32)
+    return x
+
+
+def voice(text, v, speed=1.0, lang=""):
     global _k
+    if v.startswith("g:"):
+        s = gemini(text, v[2:], lang)
+        if speed > 1.02:  # Gemini has no speed knob: drop samples evenly (slight pitch rise, fine for drama)
+            s = np.interp(np.arange(0, len(s), speed), np.arange(len(s)), s).astype(np.float32)
+        idx = np.where(np.abs(s) > 0.01)[0]
+        if len(idx):
+            s = s[max(0, idx[0] - 600): idx[-1] + 1200]
+        return s / (np.abs(s).max() + 1e-6) * 0.9
     if _k is None:
         _k = Kokoro(os.path.join(TTS, "kokoro-v1.0.onnx"), os.path.join(TTS, "voices-v1.0.bin"))
     forced = None

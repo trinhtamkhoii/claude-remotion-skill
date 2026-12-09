@@ -14,6 +14,35 @@ TF = {k: skia.Typeface.MakeFromFile(os.path.join(D, "fonts", f)) for k, f in
       [("bold", "Poppins-ExtraBold.ttf"), ("black", "Poppins-Black.ttf"), ("anton", "Anton-Regular.ttf")]}
 EMO = next((t for t in (skia.Typeface(n) for n in ("Apple Color Emoji", "Noto Color Emoji"))
             if t and "Emoji" in t.getFamilyName()), skia.Typeface("Apple Color Emoji"))  # Mac or Linux
+# Poppins has no Vietnamese/CJK/Thai letters: those languages draw with Noto (installed on the runner).
+LANG_FONT = {"vi": ("Noto Sans", False), "ja": ("Noto Sans CJK JP", True), "ko": ("Noto Sans CJK KR", True), "th": ("Noto Sans Thai", True)}
+UI = {}
+
+
+def set_lang(lang, ui):
+    UI.clear(); UI.update(ui or {})
+    if lang in LANG_FONT:
+        fam, all_ = LANG_FONT[lang]
+        tf = skia.Typeface(fam, skia.FontStyle(900, 5, skia.FontStyle.kUpright_Slant))
+        if not tf or fam.split()[-1] not in tf.getFamilyName() and fam not in tf.getFamilyName():
+            print(f"warning: font {fam} missing", file=sys.stderr)
+        for k in (("bold", "black", "anton") if all_ else ("bold", "black")):
+            TF[k] = tf
+
+
+def fit(k, size, lines, maxw):
+    """Font k shrunk until the widest line fits maxw (translations run longer than English)."""
+    if isinstance(lines, str):
+        lines = [lines]
+    f = F(k, size)
+    w = max(f.measureText(l) for l in lines) if lines else 0
+    return F(k, max(14, size * maxw / w)) if w > maxw else f
+
+
+def T(k, default):
+    return UI.get(k, default)
+
+
 INK = (22, 22, 28)
 LIME = (190, 242, 40)
 RED = (255, 64, 72)
@@ -446,7 +475,7 @@ def bg_office(cv, t, party=False):
             tri = skia.Path(); x0 = i * 95 + 20; tri.moveTo(x0, 80); tri.lineTo(x0 + 50, 80); tri.lineTo(x0 + 25, 140); tri.close()
             cv.drawPath(tri, P(cols[i % 5]))
         # banner
-        rr(cv, 250, 300, 580, 110, 14, P((255, 90, 140))); text_c(cv, "HAPPY BIRTHDAY", 540, 378, F("anton", 72), (255, 255, 255))
+        rr(cv, 250, 300, 580, 110, 14, P((255, 90, 140))); text_c(cv, T("bday", "HAPPY BIRTHDAY"), 540, 378, F("anton", 72), (255, 255, 255))
 
 
 def bg_street(cv, t):
@@ -547,7 +576,7 @@ def bank(cv, v, red, k):
     s = back(min(1, k / 0.25))
     cv.save(); cv.translate(540, 330); cv.scale(s, s)
     rr(cv, -270, -86, 540, 172, 34, P((255, 255, 255))); rr(cv, -270, -86, 540, 172, 34, P(INK, 8))
-    text_c(cv, "MY BANK ACCOUNT", 0, -36, F("bold", 34), (120, 120, 130))
+    text_c(cv, T("bank", "MY BANK ACCOUNT"), 0, -36, F("bold", 34), (120, 120, 130))
     col = RED if red else ((30, 180, 80) if v > 1000 else INK)
     text_c(cv, "${:,}".format(int(v)), 0, 58, F("anton", 96), col)
     cv.restore()
@@ -628,16 +657,16 @@ def vote_card(cv, v, k):
     cv.drawRect(skia.Rect.MakeWH(W, H), P((0, 0, 0), 0, a))
     s = back(min(1, k / 0.3))
     cv.save(); cv.translate(540, 820); cv.scale(s, s)
-    text_c(cv, v["q"], 0, -230, F("anton", 120), (255, 255, 255), stroke=16)
+    text_c(cv, v["q"], 0, -230, fit("anton", 120, v["q"], 1000), (255, 255, 255), stroke=16)
     for i, (lab, txt, col) in enumerate((("A", v["a"], (255, 70, 90)), ("B", v["b"], (60, 150, 255)))):
         y = -120 + i * 230
         rr(cv, -440, y, 880, 190, 40, P((255, 255, 255))); rr(cv, -440, y, 880, 190, 40, P(col, 12))
         cv.drawCircle(-340, y + 95, 62, P(col)); text_c(cv, lab, -340, y + 128, F("anton", 96), (255, 255, 255))
-        f = F("black", 50); lines = txt.split("|")
+        lines = txt.split("|"); f = fit("black", 50, lines, 660)
         for j, l in enumerate(lines):
             cv.drawString(l, -250, y + 95 + 18 - (len(lines) - 1) * 30 + j * 60, f, P(INK))
-    text_c(cv, "COMMENT  A  OR  B", 0, 380, F("black", 62), LIME, stroke=12)
-    text_c(cv, "Most votes = Part 2", 0, 460, F("bold", 44), (255, 255, 255), stroke=10)
+    text_c(cv, T("comment", "COMMENT  A  OR  B"), 0, 380, F("black", 62), LIME, stroke=12)
+    text_c(cv, T("votes", "Most votes = Part 2"), 0, 460, F("bold", 44), (255, 255, 255), stroke=10)
     cv.restore()
 
 
@@ -648,8 +677,8 @@ def opt_card(cv, lab, txt, k, col):
     s = back(min(1, k / 0.3))
     cv.save(); cv.translate(540, 440); cv.scale(s, s); cv.rotate(-2 if lab == "A" else 2)
     rr(cv, -470, -110, 940, 250, 44, P((255, 255, 255))); rr(cv, -470, -110, 940, 250, 44, P(col, 14))
-    rr(cv, -180, -160, 360, 84, 42, P(col)); text_c(cv, "OPTION " + lab, 0, -100, F("anton", 64), (255, 255, 255))
-    f = F("black", 62); lines = txt.split("|")
+    rr(cv, -180, -160, 360, 84, 42, P(col)); text_c(cv, T("option", "OPTION") + " " + lab, 0, -100, fit("anton", 64, T("option", "OPTION") + " " + lab, 330), (255, 255, 255))
+    lines = txt.split("|"); f = fit("black", 62, lines, 880)
     for j, l in enumerate(lines):
         text_c(cv, l, 0, 40 + 22 - (len(lines) - 1) * 36 + j * 72, f, INK)
     cv.restore()
@@ -661,22 +690,22 @@ def cta_end(cv, c, k, t):
         return
     cv.drawRect(skia.Rect.MakeWH(W, H), P((10, 10, 16), 0, int(min(1, k / 0.25) * 215)))
     s = back(min(1, k / 0.35))
-    text_c(cv, c.get("top", "BOTH ENDINGS ARE READY"), 540, 330, F("anton", 92), (255, 255, 255), stroke=14, a=int(255 * min(1, k / 0.2)))
+    text_c(cv, c.get("top", "BOTH ENDINGS ARE READY"), 540, 330, fit("anton", 92, c.get("top", "BOTH ENDINGS ARE READY"), 1020), (255, 255, 255), stroke=14, a=int(255 * min(1, k / 0.2)))
     cv.save(); cv.translate(540, 940); cv.scale(s, s); cv.rotate(-4 + 1.5 * math.sin(t * 2))
     rr(cv, -250, -470, 500, 940, 70, P((20, 20, 26))); rr(cv, -250, -470, 500, 940, 70, P((255, 255, 255), 10))
     rr(cv, -222, -440, 444, 880, 50, P((255, 246, 250)))
     rr(cv, -60, -425, 120, 26, 13, P((20, 20, 26)))
     text_c(cv, "askfirst.now", 0, -330, F("black", 54), (236, 64, 122))
-    text_c(cv, c.get("q", "Pick your ending"), 0, -255, F("bold", 36), INK)
+    text_c(cv, c.get("q", "Pick your ending"), 0, -255, fit("bold", 36, c.get("q", "Pick your ending"), 420), INK)
     sel = int(t * 1.6) % 2  # finger alternates
     for i, (lab, txt, colr) in enumerate((("A", c["a"], (255, 70, 90)), ("B", c["b"], (60, 150, 255)))):
         y = -200 + i * 250; on = (i == sel)
         rr(cv, -190, y, 380, 210, 34, P(colr if on else (255, 255, 255))); rr(cv, -190, y, 380, 210, 34, P(colr, 8))
         text_c(cv, lab, -130, y + 128, F("anton", 96), (255, 255, 255) if on else colr)
-        f = F("black", 32); ls = txt.split("|")
+        ls = txt.split("|"); f = fit("black", 32, ls, 255)
         for j, l in enumerate(ls):
             cv.drawString(l, -80, y + 105 + 12 - (len(ls) - 1) * 20 + j * 40, f, P((255, 255, 255) if on else INK))
-    text_c(cv, "WATCH NOW", 0, 370, F("black", 44), (236, 64, 122))
+    text_c(cv, T("watch", "WATCH NOW"), 0, 370, fit("black", 44, T("watch", "WATCH NOW"), 420), (236, 64, 122))
     fy = -200 + sel * 250 + 150 + 10 * math.sin(t * 10)
     emoji(cv, "👆", 120, fy + 60, 120)
     cv.restore()
@@ -692,6 +721,7 @@ class Reel:
         self.path = path
         self.dir = os.path.dirname(os.path.abspath(path))
         self.j = json.load(open(path))
+        set_lang(self.j.get("lang", ""), self.j.get("ui"))
         self.build()
 
     def build(self):
@@ -701,7 +731,7 @@ class Reel:
         self.shots = []; t = 0.0; clips = []
         for sh in j["shots"] + ([{"vote": True, "line": j["vote"]["say"], "bg": j["vote"].get("bg", "office"), "actors": j["vote"].get("actors", [])}] if "vote" in j else []):
             say = sh.get("say", sh["line"]).replace("*", "").replace("~", "").replace("|", " ")
-            x = A.voice(say, sh.get("voice", vo), sh.get("speed", spd))
+            x = A.voice(say, sh.get("voice", vo), sh.get("speed", spd), j.get("lang", ""))
             dur = max(sh.get("min", 1.0), len(x) / A.SR + sh.get("pad", 0.12))
             if sh.get("vote"):
                 dur += 2.6
@@ -755,7 +785,7 @@ class Reel:
         elif not sh.get("nocap"):
             caption(cv, sh["line"], lt + 0.2)
         text_c(cv, "askfirst.now", 540, 222, F("bold", 32), (255, 255, 255), stroke=6, a=230)
-        text_c(cv, "Animated original story · AI voice", 540, 1890, F("bold", 26), (255, 255, 255), stroke=5, a=200)
+        text_c(cv, T("credit", "Animated original story · AI voice"), 540, 1890, F("bold", 26), (255, 255, 255), stroke=5, a=200)
         # cut flash
         if lt < 0.08 and i > 0:
             cv.drawRect(skia.Rect.MakeWH(W, H), P((255, 255, 255), 0, int(200 * (1 - lt / 0.08))))

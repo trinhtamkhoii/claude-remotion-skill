@@ -33,7 +33,15 @@ Canvas is 1080x1920, ground y=1405, x from about 150 to 930. Bubbles/emoji y bet
 Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot start and must be shorter than the line.
 "step" = how many top-row icons are ticked (0..len(icons)); raise it as the story passes each icon.
 
+SITE VERSION (same story, split for askfirst.now, where viewers vote and then watch the ending they picked):
+- "decide": {"line": "<spoken question that ends the free episode, first person, e.g. 'So what do I do? Make him *confess*, or ~walk away~?'>",
+  "q": "<vote question, max 28 chars, e.g. 'What should she do?'>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
+- "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that option happening and pay it off,
+  in the same engine format, same characters and sets, first person, no option cards, no cta, no "swipe".
+  Each ending lands a big satisfying final image (the villain's lowest point or the hero's win). 1-3 seconds of narration per shot.
+
 Reply with ONE JSON object only, no prose, with these keys:
 "title" (short), "caption_ig" (lowercase casual caption, ends with "A or B? both endings on askfirst.now (link in bio)" and max 5 hashtags),
 "caption_yt" (YouTube Shorts title under 90 chars with #shorts), "pinned" ("A = ... / B = ..."),
-plus the engine keys exactly like the example: "voice", "speed", "scale", "mood", "icons", "shots".
+plus the engine keys exactly like the example: "voice", "speed", "scale", "mood", "icons", "shots",
+plus "decide", "ending_a", "ending_b".
