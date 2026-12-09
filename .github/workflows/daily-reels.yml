@@ -17,6 +17,12 @@ on:
       langs:
         description: "Languages to translate (en is always made)"
         default: "es,pt,fr"
+      side:
+        description: "entertain, learn, or both (daily = both: 1 drama + 1 Learn episode)"
+        default: "both"
+      theme:
+        description: "Learn theme (empty = rotate): glowup, body, money, social, discipline"
+        default: ""
 
 permissions:
   contents: read
@@ -43,9 +49,16 @@ jobs:
           N: ${{ inputs.n || '1' }}
           PREMISE: ${{ inputs.premise }}
           LANGS: ${{ inputs.langs || 'es,pt,fr' }}
+          SIDE: ${{ inputs.side || 'both' }}
+          THEME: ${{ inputs.theme }}
         run: |
-          if [ -n "$PREMISE" ]; then python writer.py ../drafts --n "$N" --premise "$PREMISE"
-          else python writer.py ../drafts --n "$N"; fi
+          if [ "$SIDE" != "learn" ]; then
+            if [ -n "$PREMISE" ]; then python writer.py ../drafts --n "$N" --premise "$PREMISE"
+            else python writer.py ../drafts --n "$N"; fi
+          fi
+          if [ "$SIDE" != "entertain" ]; then
+            python writer.py ../drafts --side learn --n 1 ${THEME:+--theme "$THEME"}
+          fi
           python langs.py ../drafts --langs "$LANGS"
       - uses: actions/upload-artifact@v4
         with:
