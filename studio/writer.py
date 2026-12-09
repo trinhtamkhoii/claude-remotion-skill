@@ -1,0 +1,198 @@
+"""Claude writes a new stick-man reel script (JSON for stick.py), then we check it.
+
+python writer.py out_dir [--premise "..."] [--n 1]
+
+Needs ANTHROPIC_API_KEY (or an `ant auth login` profile). Each script costs roughly $0.10-0.30.
+Output per reel: out_dir/<slug>/reel.json + post.txt. Render with: python stick.py render reel.json reel.mp4
+"""
+import os, sys, json, re, random, datetime, argparse
+import anthropic
+
+D = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, D)
+import stick  # noqa: E402  (vocabulary only; no rendering here)
+
+FACES = ["neutral", "smile", "laugh", "sad", "cry", "shock", "angry", "smug", "scared", "evil"]
+PROPS = ["cake", "box", "phone", "phone_r", "cup", "cup_fall", "contract"]
+FX = ["rain", "splat", "bubble", "stamp", "emoji", "money", "speed", "flash", "dark", "bank"]
+SFX = ["boom", "whoosh", "scratch", "buzz", "ping", "slap", "riser"]
+EXAMPLE = os.path.join(D, "examples", "reel_fired_birthday.json")
+
+TROPES = [  # must fit the sets we can draw: office, party, rainy street, office tower
+    "a boss takes credit for the hero's big project, then needs the hero to save the company",
+    "a coworker steals the hero's idea in a meeting and gets exposed live",
+    "a rich colleague mocks the hero's cheap birthday party, then learns who the hero really is",
+    "the hero is kicked out in the rain by a landlord who later begs to rent from them",
+    "a new manager humiliates the quiet cleaner, who turns out to be the owner",
+    "a fake friend uses the hero's phone to steal a promotion",
+    "a cheating partner shows up at the office party with someone else",
+    "the boss's spoiled son fires the security guard who once saved his father",
+    "an interviewer laughs at the hero, then sees the hero is the company's new CEO",
+    "coworkers prank the hero with a cake on their first day, the hero's revenge is legal and perfect",
+    "a greedy boss cancels the team bonus, the hero finds the receipts",
+    "a rival signs the contract the hero spent a year on, the hero had a clause ready",
+]
+
+RULES = """You write 30-second vertical "choose the ending" revenge dramas for AskFirst (askfirst.now),
+drawn by our own stick-man engine. Only the backgrounds and characters listed below exist, so set the story where they fit
+(office, office party, rainy night street, office tower) and reuse characters by their looks. Your output is the JSON script the engine renders.
+
+WHAT WINS (the founder's law: content first):
+- Shot 1 is a COLD OPEN ON THE CLIMAX (e.g. the villain begging) with a line like "24 hours ago, this man ___ me."
+  Viewers decide in 1-2 seconds whether to skip, so the first line must create a burning question.
+- Then rewind: every shot is ONE clear beat, 1-3 seconds of narration (6-12 words). 9-11 story shots.
+- Clear context for a stranger with the sound off: speech bubbles with short shouted words, emoji pops, stamps.
+- A satisfying power reversal and a twist. Avoid lazy luck (no lottery wins, no "it was a dream").
+- End on the villain at their lowest, then two endings the viewer would argue about in the comments.
+- 13+ safe: no sex, gore, slurs, real people or brands. A slap or a cake in the face is the most violence.
+- Narration is first person ("I"), simple spoken English. *stars* = lime keyword (1-2 per line), ~tilde~ = red twist word.
+
+ENDING (always these 3 shots, last):
+1. Option A shot: "opt": {"lab": "A", "txt": "<max 2 lines split by |, ~22 chars each>"}, a line spoken in full
+   starting "Option ~A~: ...", and actors acting out option A.
+2. Option B shot: same with "lab": "B", line starting "Option *B*: ...".
+3. CTA shot: {"bg": ..., "line": "Both endings are ready.", "say": "I animated both endings. Pick yours at ask first dot now. Link in bio.",
+   "nocap": true, "hold": 0.9, "sfx": ["ping"], "cta": {"a": "<A, max 2 short lines with |>", "b": "<B, same>",
+   "q": "Pick your ending", "top": "BOTH ENDINGS ARE READY", "url": "askfirst.now", "sub": "link in bio"}}
+Never say "swipe" anywhere.
+
+ENGINE VOCABULARY (use ONLY these names):
+- bg: {bgs}
+- who (characters): {looks}
+- pose (also inside "keys"): {poses}   ("walk" is allowed only inside keys)
+- face: {faces}
+- prop: {props}  (a string, or a timed list [[t, name_or_null], ...])
+- fx "k": {fx}
+- sfx: {sfx}  (string, or [name, seconds_offset])
+Canvas is 1080x1920, ground y=1405, x from about 150 to 930. Bubbles/emoji y between 450 and 900.
+Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot start and must be shorter than the line.
+"step" = how many top-row icons are ticked (0..len(icons)); raise it as the story passes each icon.
+
+Reply with ONE JSON object only, no prose, with these keys:
+"title" (short), "caption_ig" (lowercase casual caption, ends with "A or B? both endings on askfirst.now (link in bio)" and max 5 hashtags),
+"caption_yt" (YouTube Shorts title under 90 chars with #shorts), "pinned" ("A = ... / B = ..."),
+plus the engine keys exactly like the example: "voice", "speed", "scale", "mood", "icons", "shots".
+"""
+
+
+def vocab_rules():
+    r = RULES
+    for k, v in {"bgs": stick.BGS, "looks": stick.LOOKS, "poses": stick.POSES, "faces": FACES,
+                 "props": PROPS, "fx": FX, "sfx": SFX}.items():
+        r = r.replace("{" + k + "}", ", ".join(v))
+    return r
+
+
+def check(j):
+    """Return a list of problems (empty = ok)."""
+    e = []
+    for k in ("title", "caption_ig", "caption_yt", "pinned", "icons", "shots"):
+        if k not in j:
+            e.append(f"missing key {k}")
+    shots = j.get("shots", [])
+    if not 11 <= len(shots) <= 15:
+        e.append(f"need 11-15 shots including the 3 ending shots, got {len(shots)}")
+    if len(shots) >= 3:
+        a, b, c = shots[-3:]
+        if a.get("opt", {}).get("lab") != "A" or b.get("opt", {}).get("lab") != "B" or "cta" not in c:
+            e.append("last 3 shots must be option A, option B, then the cta shot")
+    n_icons = len(j.get("icons", []))
+    for i, sh in enumerate(shots, 1):
+        w = f"shot {i}:"
+        if sh.get("bg") not in stick.BGS:
+            e.append(f"{w} unknown bg {sh.get('bg')}")
+        if not sh.get("line"):
+            e.append(f"{w} empty line")
+        elif "swipe" in (sh.get("line", "") + sh.get("say", "")).lower():
+            e.append(f"{w} never say swipe")
+        if not 0 <= sh.get("step", 0) <= n_icons:
+            e.append(f"{w} step out of range")
+        for a in sh.get("actors", []):
+            if a.get("who") not in stick.LOOKS:
+                e.append(f"{w} unknown who {a.get('who')}")
+            if a.get("pose", "stand") not in stick.POSES:
+                e.append(f"{w} unknown pose {a.get('pose')}")
+            if a.get("face", "neutral") not in FACES:
+                e.append(f"{w} unknown face {a.get('face')}")
+            for k in a.get("keys", []):
+                if len(k) != 3 or (k[1] and k[1] != "walk" and k[1] not in stick.POSES) or (k[2] and k[2] not in FACES):
+                    e.append(f"{w} bad key {k}")
+            pr = a.get("prop")
+            names = [p[1] for p in pr] if isinstance(pr, list) else [pr]
+            for p in names:
+                if p and p not in PROPS:
+                    e.append(f"{w} unknown prop {p}")
+        for fx in sh.get("fx", []):
+            if fx.get("k") not in FX:
+                e.append(f"{w} unknown fx {fx.get('k')}")
+            need = {"bubble": ["txt", "x", "y"], "stamp": ["txt", "x", "y"], "emoji": ["ch", "x", "y"],
+                    "splat": ["x", "y"], "bank": ["from", "to"]}.get(fx.get("k"), [])
+            for k in need:
+                if k not in fx:
+                    e.append(f"{w} fx {fx.get('k')} needs {k}")
+        for s in sh.get("sfx", []):
+            nm = s if isinstance(s, str) else s[0]
+            if nm not in SFX:
+                e.append(f"{w} unknown sfx {nm}")
+    return e
+
+
+def parse(text):
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise ValueError("no JSON object in reply")
+    return json.loads(m.group(0))
+
+
+def write_one(client, premise, example):
+    msgs = [{"role": "user", "content": f"EXAMPLE SCRIPT (approved by the founder, copy its structure and pacing, NOT its story):\n{example}\n\n"
+                                        f"Write a brand-new story. Premise: {premise}"}]
+    for attempt in range(3):
+        with client.beta.messages.stream(
+            model=os.environ.get("WRITER_MODEL", "claude-opus-5-5"),
+            max_tokens=32000,
+            system=vocab_rules(),
+            output_config={"effort": "high"},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            messages=msgs,
+        ) as stream:
+            msg = stream.get_final_message()
+        if msg.stop_reason == "refusal":
+            raise RuntimeError(f"refused: {msg.stop_details}")
+        text = "".join(b.text for b in msg.content if b.type == "text")
+        try:
+            j = parse(text); errs = check(j)
+        except (ValueError, json.JSONDecodeError) as ex:
+            j, errs = None, [f"invalid JSON: {ex}"]
+        if not errs:
+            return j
+        print(f"  attempt {attempt + 1}: {len(errs)} problems, asking for a fix", file=sys.stderr)
+        msgs += [{"role": "assistant", "content": msg.content},
+                 {"role": "user", "content": "Fix these problems and reply with the full corrected JSON only:\n- " + "\n- ".join(errs[:40])}]
+    raise RuntimeError("script still invalid after 3 attempts: " + "; ".join(errs[:10]))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out"); ap.add_argument("--premise"); ap.add_argument("--n", type=int, default=1)
+    a = ap.parse_args()
+    client = anthropic.Anthropic()
+    example = open(EXAMPLE).read()
+    rnd = random.Random(datetime.date.today().toordinal())
+    picks = [a.premise] * a.n if a.premise else rnd.sample(TROPES, a.n)
+    for p in picks:
+        print("writing:", p)
+        j = write_one(client, p, example)
+        slug = re.sub(r"[^a-z0-9]+", "-", j["title"].lower()).strip("-")[:40] or "reel"
+        d = os.path.join(a.out, slug); os.makedirs(d, exist_ok=True)
+        post = {k: j.pop(k) for k in ("title", "caption_ig", "caption_yt", "pinned")}
+        json.dump(j, open(os.path.join(d, "reel.json"), "w"), indent=1, ensure_ascii=False)
+        open(os.path.join(d, "post.txt"), "w").write(
+            f"{post['title']}\n\nINSTAGRAM caption:\n{post['caption_ig']}\n\nYOUTUBE title:\n{post['caption_yt']}\n\n"
+            f"PINNED comment:\n{post['pinned']}\n\nBefore posting: founder approves, both endings live on askfirst.now.\n")
+        print("  ->", d)
+
+
+if __name__ == "__main__":
+    main()
