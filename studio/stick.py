@@ -166,6 +166,12 @@ LOOKS = {
     "cw_beard": dict(skin=(244, 196, 160), shirt=(250, 196, 30), hair=(120, 72, 36), style="short", beard=True, bw=100),
     "cw_blue": dict(skin=(226, 176, 140), shirt=(52, 130, 236), hair=(30, 26, 26), style="short"),
     "guard":   dict(skin=(214, 160, 120), shirt=(40, 56, 104), hair=(30, 26, 26), style="cap", badge=True, bw=104),
+    # Learn series heroes
+    "leo":     dict(skin=(250, 214, 184), shirt=(236, 120, 60), hair=(70, 46, 30), style="swoop"),
+    "mia":     dict(skin=(232, 184, 150), shirt=(240, 90, 150), hair=(40, 30, 28), style="bob"),
+    "sam":     dict(skin=(255, 226, 204), shirt=(70, 160, 230), hair=(200, 140, 60), style="short", glasses=True),
+    "dan":     dict(skin=(198, 146, 110), shirt=(60, 60, 72), hair=(24, 22, 22), style="short"),
+    "max":     dict(skin=(255, 218, 190), shirt=(120, 200, 90), hair=(160, 90, 50), style="short"),
 }
 
 
@@ -514,8 +520,74 @@ def bg_tower(cv, t):
         cv.drawCircle(tx, 1110, 80, P((90, 180, 90))); cv.drawCircle(tx - 50, 1150, 55, P((80, 170, 80))); cv.drawCircle(tx + 50, 1150, 55, P((80, 170, 80)))
 
 
+def floor(cv, col, y=900):
+    cv.drawRect(skia.Rect.MakeLTRB(-400, y, W + 400, H + 400), P(col))
+    cv.drawRect(skia.Rect.MakeLTRB(-400, y, W + 400, y + 14), P(tuple(max(0, c - 30) for c in col)))
+
+
+def bg_bedroom(cv, t):
+    grad(cv, -300, 900, (196, 210, 240), (176, 192, 230)); floor(cv, (150, 110, 84))
+    rr(cv, 120, 260, 300, 330, 14, P((40, 50, 100))); cv.drawCircle(330, 350, 34, P((250, 240, 200)))
+    for i in range(6):
+        cv.drawCircle(160 + i * 45, 300 + (i * 37) % 200, 4, P((255, 255, 255)))
+    rr(cv, 120, 260, 300, 330, 14, P((255, 255, 255), 14)); cv.drawLine(270, 260, 270, 590, P((255, 255, 255), 10))
+    rr(cv, 640, 300, 200, 260, 6, P((255, 120, 90))); rr(cv, 640, 300, 200, 260, 6, P(INK, 6))
+    cv.drawCircle(740, 410, 60, P((255, 210, 80)))
+    rr(cv, 560, 760, 520, 190, 30, P((90, 120, 200))); rr(cv, 560, 700, 140, 90, 30, P((250, 250, 250)))
+    rr(cv, 540, 940, 560, 40, 10, P((110, 76, 50)))
+
+
+def bg_gym(cv, t):
+    grad(cv, -300, 900, (210, 214, 222), (190, 196, 206)); floor(cv, (70, 74, 86))
+    rr(cv, 90, 250, 520, 520, 12, P((200, 228, 245))); rr(cv, 90, 250, 520, 520, 12, P((150, 150, 160), 14))
+    cv.drawLine(160, 300, 300, 700, P((255, 255, 255), 10, 160))
+    rr(cv, 680, 560, 360, 26, 8, P((60, 60, 70)))
+    for i in range(5):
+        x = 710 + i * 68; cv.drawCircle(x, 640, 26, P((40, 40, 48))); cv.drawCircle(x, 640, 12, P((120, 120, 130)))
+    rr(cv, 680, 700, 360, 26, 8, P((60, 60, 70)))
+    text_c(cv, "GYM", 860, 400, F("anton", 120), (230, 70, 60))
+
+
+def bg_kitchen(cv, t):
+    grad(cv, -300, 900, (250, 240, 220), (240, 228, 204)); floor(cv, (200, 190, 176))
+    for y in range(560, 900, 60):
+        for x in range(0, W, 60):
+            cv.drawRect(skia.Rect.MakeXYWH(x, y, 58, 58), P((255, 255, 255) if (x // 60 + y // 60) % 2 else (230, 238, 240)))
+    rr(cv, 0, 820, 760, 90, 6, P((170, 120, 80))); rr(cv, -20, 800, 800, 30, 6, P((90, 90, 100)))
+    for x in (200, 330):
+        cv.drawCircle(x, 790, 46, P((40, 40, 48)))
+    rr(cv, 820, 380, 220, 530, 20, P((235, 240, 245))); rr(cv, 820, 380, 220, 530, 20, P(INK, 6)); cv.drawLine(820, 560, 1040, 560, P(INK, 6))
+    rr(cv, 120, 300, 360, 180, 10, P((255, 255, 255))); rr(cv, 120, 300, 360, 180, 10, P((150, 120, 90), 10))
+
+
+def bg_park(cv, t):
+    grad(cv, -300, 900, (120, 200, 255), (200, 236, 255)); floor(cv, (110, 190, 90))
+    for i, cx in enumerate((200, 760)):
+        x = cx + 10 * math.sin(t * 0.5 + i)
+        for dx, r in ((0, 56), (50, 44), (-50, 42)):
+            cv.drawCircle(x + dx, 260, r, P((255, 255, 255)))
+    pth = skia.Path(); pth.moveTo(380, H); pth.lineTo(500, 900); pth.lineTo(580, 900); pth.lineTo(700, H); pth.close(); cv.drawPath(pth, P((220, 200, 160)))
+    for tx in (120, 960):
+        cv.drawRect(skia.Rect.MakeLTRB(tx - 16, 640, tx + 16, 910), P((110, 76, 50)))
+        cv.drawCircle(tx, 560, 120, P((70, 160, 80))); cv.drawCircle(tx - 70, 630, 80, P((80, 170, 80))); cv.drawCircle(tx + 70, 630, 80, P((80, 170, 80)))
+    rr(cv, 700, 820, 220, 24, 6, P((140, 90, 60))); rr(cv, 700, 780, 220, 18, 6, P((140, 90, 60)))
+
+
+def meter(cv, items, k):
+    """Glow-up style HUD: small labelled counters top-left (e.g. DAYS LEFT 30 | GLOW-UP 12%)."""
+    if k <= 0:
+        return
+    x = 40
+    for lab, val in items:
+        w = max(F("bold", 24).measureText(str(lab)), F("anton", 64).measureText(str(val))) + 48
+        rr(cv, x, 268, w, 126, 20, P((24, 28, 40), 0, 225)); rr(cv, x, 268, w, 126, 20, P((255, 255, 255), 4, 120))
+        text_c(cv, str(lab), x + w / 2, 304, F("bold", 24), (200, 206, 220))
+        text_c(cv, str(val), x + w / 2, 376, F("anton", 64), LIME)
+        x += w + 18
+
+
 BGS = {"office": lambda cv, t: bg_office(cv, t, False), "party": lambda cv, t: bg_office(cv, t, True),
-       "street": bg_street, "tower": bg_tower}
+       "street": bg_street, "tower": bg_tower, "bedroom": bg_bedroom, "gym": bg_gym, "kitchen": bg_kitchen, "park": bg_park}
 
 
 # ---------------------------------------------------------------- effects / HUD
@@ -773,6 +845,9 @@ class Reel:
                 kk = 0 if lt < k0 else (1 if lt >= k1 or k1 == k0 else (lt - k0) / (k1 - k0))
                 v = fx["from"] + (fx["to"] - fx["from"]) * (1 - (1 - kk) ** 3)
                 bank(cv, v, fx.get("red", False) and kk < 1, lt + 0.3)
+        for fx in sh.get("fx", []):
+            if fx["k"] == "meter":
+                meter(cv, fx.get("items", []), lt - fx.get("t", 0) + 0.3)
         if "icons" in self.j:
             done = sh.get("step", 0)
             top_row(cv, self.j["icons"], done, lt)

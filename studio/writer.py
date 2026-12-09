@@ -15,9 +15,68 @@ import stick  # noqa: E402  (vocabulary only; no rendering here)
 
 FACES = ["neutral", "smile", "laugh", "sad", "cry", "shock", "angry", "smug", "scared", "evil"]
 PROPS = ["cake", "box", "phone", "phone_r", "cup", "cup_fall", "contract"]
-FX = ["rain", "splat", "bubble", "stamp", "emoji", "money", "speed", "flash", "dark", "bank"]
+FX = ["rain", "splat", "bubble", "stamp", "emoji", "money", "speed", "flash", "dark", "bank", "meter"]
 SFX = ["boom", "whoosh", "scratch", "buzz", "ping", "slap", "riser"]
 EXAMPLE = os.path.join(D, "reel_example.json")
+
+# Learn side: proven self-improvement formats (glow-up "Day 1 of 30", "what happens to your body", money, social, discipline).
+THEMES = {
+    "glowup": dict(title="30-Day Glow Up", who="leo", hook="Leo, 24, has 30 days before his class reunion and he's a 2 out of 10. Viewers pick which habit he fixes each day.",
+                   meter=[["DAYS LEFT", "30"], ["GLOW-UP", "0%"]], sets="bedroom, gym, park, street"),
+    "body": dict(title="What Happens To Your Body", who="max", hook="Max tests one habit for 30 days (no sugar, cold showers, 10k steps, no phone in bed...) and we show what really changes in his body, with real science.",
+                 meter=[["DAY", "1"], ["ENERGY", "40%"]], sets="bedroom, kitchen, gym, park"),
+    "money": dict(title="Mia's $10K Challenge", who="mia", hook="Mia, 22, has $1,000 and wants $10,000. Every episode is one money choice (cook vs delivery, invest vs crypto tip...) with real numbers.",
+                  meter=[["BANK", "$1,000"], ["GOAL", "$10K"]], sets="kitchen, office, street, bedroom"),
+    "social": dict(title="Sam Gets Confident", who="sam", hook="Sam is an anxious intern. Each episode is a real social moment (a text, a meeting, a party); after the choice we reveal what psychology says works.",
+                   meter=[["CONFIDENCE", "10%"]], sets="office, party, park, street"),
+    "discipline": dict(title="Dan's Phone Detox", who="dan", hook="Dan spends 9 hours a day on his phone. A 30-day detox: each day viewers pick which temptation he cuts or how he resists.",
+                       meter=[["SCREEN TIME", "9h"], ["STREAK", "0"]], sets="bedroom, park, gym, kitchen"),
+}
+
+LEARN_RULES = """You write 30-60 second vertical self-improvement episodes for the LEARN side of AskFirst (askfirst.now), drawn by our own stick-man engine.
+Format (proven: "Day 1 of 30" glow-up series, "what happens to your body if..."): one recurring hero, a daily challenge, and the AUDIENCE DECIDES each step.
+
+WHAT WINS:
+- Shot 1 hooks in 1 second: the hero's problem and the stakes, with the counter HUD, e.g. "Leo has *30 days*... and right now he's a ~2 out of 10~."
+- Every shot is ONE clear beat, 1-3 seconds of narration (6-12 words), 8-10 story shots, third person about the hero ("Leo..."), simple spoken English.
+- Teach ONE real, useful, TRUE fact or habit per episode (sleep, skin, money, psychology...). No medical claims beyond common knowledge, no brands, no diets for minors.
+- Show the counter HUD on most shots with fx {"k": "meter", "items": [[LABEL, VALUE], ...]} and update the values as things change.
+- End on a choice the viewer genuinely argues about (two good options, not right vs stupid).
+- Each episode stands alone: a new viewer gets it without earlier episodes. Say "Day N", never "Part N".
+- 13+ safe and kind: no body shaming words, humor about habits, never about looks people can't change.
+*stars* = lime keyword (1-2 per line), ~tilde~ = red word.
+
+ENDING (always these 3 shots, last):
+1. Option A shot: "opt": {"lab": "A", "txt": "<max 2 lines split by |, ~22 chars each>"}, a line starting "Option ~A~: ...", hero acting it out.
+2. Option B shot: same with "lab": "B", line starting "Option *B*: ...".
+3. CTA shot: {"bg": ..., "line": "Both results are ready.", "say": "We animated both results. Pick yours at ask first dot now. Link in bio.",
+   "nocap": true, "hold": 0.9, "sfx": ["ping"], "cta": {"a": "<A, max 2 short lines with |>", "b": "<B, same>",
+   "q": "Pick one", "top": "SEE WHAT HAPPENS", "url": "askfirst.now", "sub": "link in bio"}}
+Never say "swipe" anywhere.
+
+ENGINE VOCABULARY (use ONLY these names):
+- bg: {bgs}
+- who (characters): {looks}
+- pose (also inside "keys"): {poses}   ("walk" is allowed only inside keys)
+- face: {faces}
+- prop: {props}  (a string, or a timed list [[t, name_or_null], ...])
+- fx "k": {fx}
+- sfx: {sfx}  (string, or [name, seconds_offset])
+Canvas is 1080x1920, ground y=1405, x from about 150 to 930. Bubbles/emoji y between 450 and 900 (the meter HUD sits at the top-left, y 268-394).
+Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot start and must be shorter than the line.
+"step" = how many top-row icons are ticked (0..len(icons)).
+
+SITE VERSION (same episode, split for askfirst.now, where viewers vote and then watch the result they picked):
+- "decide": {"line": "<spoken question that ends the free part, e.g. 'So what should Leo fix first: his *skin*, or his ~hair~?'>",
+  "q": "<vote question, max 28 chars>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
+- "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that choice playing out over the day
+  with the counters changing, and end with the real lesson in one line (e.g. "Dermatologists say: *sleep* fixes skin faster than any cream.").
+
+Reply with ONE JSON object only, no prose, with these keys:
+"title" (series title), "caption_ig" (lowercase casual caption, ends with "A or B? see both on askfirst.now (link in bio)" and max 5 hashtags),
+"caption_yt" (YouTube Shorts title under 90 chars with #shorts), "pinned" ("A = ... / B = ..."),
+plus the engine keys exactly like the example: "voice", "speed", "scale", "mood", "icons", "shots", plus "decide", "ending_a", "ending_b".
+"""
 
 TROPES = [  # must fit the sets we can draw: office, party, rainy street, office tower
     "a boss takes credit for the hero's big project, then needs the hero to save the company",
@@ -84,8 +143,8 @@ plus "decide", "ending_a", "ending_b".
 """
 
 
-def vocab_rules():
-    r = RULES
+def vocab_rules(side="entertain"):
+    r = LEARN_RULES if side == "learn" else RULES
     for k, v in {"bgs": stick.BGS, "looks": stick.LOOKS, "poses": stick.POSES, "faces": FACES,
                  "props": PROPS, "fx": FX, "sfx": SFX}.items():
         r = r.replace("{" + k + "}", ", ".join(v))
@@ -123,7 +182,7 @@ def check_shots(shots, n_icons, tag=""):
             if fx.get("k") not in FX:
                 e.append(f"{w} unknown fx {fx.get('k')}")
             need = {"bubble": ["txt", "x", "y"], "stamp": ["txt", "x", "y"], "emoji": ["ch", "x", "y"],
-                    "splat": ["x", "y"], "bank": ["from", "to"]}.get(fx.get("k"), [])
+                    "splat": ["x", "y"], "bank": ["from", "to"], "meter": ["items"]}.get(fx.get("k"), [])
             for k in need:
                 if k not in fx:
                     e.append(f"{w} fx {fx.get('k')} needs {k}")
@@ -185,9 +244,9 @@ def parse(text):
 SITE = os.environ.get("ASKFIRST_URL", "https://askfirst.now")
 
 
-def via_site(msgs):
+def via_site(msgs, side="entertain"):
     import urllib.request, urllib.error
-    body = json.dumps({"messages": msgs}).encode()
+    body = json.dumps({"messages": msgs, "side": side}).encode()
     req = urllib.request.Request(SITE + "/api/studio/write", data=body, headers={"content-type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=320) as r:
@@ -196,12 +255,12 @@ def via_site(msgs):
         sys.exit(f"askfirst.now said {e.code}: {e.read()[:600].decode(errors='replace')}")
 
 
-def write_one(client, premise, example):
+def write_one(client, premise, example, side="entertain"):
     msgs = [{"role": "user", "content": f"EXAMPLE SCRIPT (approved by the founder, copy its structure and pacing, NOT its story):\n{example}\n\n"
                                         f"Write a brand-new story. Premise: {premise}"}]
     for attempt in range(3):
         if client is None:  # no key here: ask askfirst.now, which uses the site's own Claude key
-            text = via_site(msgs)
+            text = via_site(msgs, side)
             try:
                 j = parse(text); errs = check(j)
             except (ValueError, json.JSONDecodeError) as ex:
@@ -215,7 +274,7 @@ def write_one(client, premise, example):
         with client.beta.messages.stream(
             model=os.environ.get("WRITER_MODEL", "claude-opus-5-5"),
             max_tokens=32000,
-            system=vocab_rules(),
+            system=vocab_rules(side),
             output_config={"effort": "high"},
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -240,20 +299,33 @@ def write_one(client, premise, example):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out"); ap.add_argument("--premise"); ap.add_argument("--n", type=int, default=1)
+    ap.add_argument("--side", default="entertain", choices=["entertain", "learn"])
+    ap.add_argument("--theme", help="learn theme id (default: rotates daily): " + ", ".join(THEMES))
     ap.add_argument("--prompt-file", help="only write the system prompt to this file (for the site endpoint)")
     a = ap.parse_args()
     if a.prompt_file:
-        open(a.prompt_file, "w").write(vocab_rules()); print("wrote", a.prompt_file); return
+        open(a.prompt_file, "w").write(vocab_rules(a.side)); print("wrote", a.prompt_file); return
     client = anthropic.Anthropic() if os.environ.get("ANTHROPIC_API_KEY") else None
     example = open(EXAMPLE).read()
     rnd = random.Random(datetime.date.today().toordinal())
-    picks = [a.premise] * a.n if a.premise else rnd.sample(TROPES, a.n)
-    for p in picks:
+    if a.side == "learn":
+        ids = [a.theme] if a.theme else [list(THEMES)[(datetime.date.today().toordinal() + i) % len(THEMES)] for i in range(a.n)]
+        picks = []
+        for tid in ids:
+            th = THEMES[tid]
+            picks.append((tid, f"Series: {th['title']}. Hero: who=\"{th['who']}\". {th['hook']} Start meter: {th['meter']}. Best sets: {th['sets']}. "
+                               f"This is Day 1. {a.premise or ''}"))
+    else:
+        picks = [(None, p) for p in ([a.premise] * a.n if a.premise else rnd.sample(TROPES, a.n))]
+    for tid, p in picks:
         print("writing:", p)
-        j = write_one(client, p, example)
-        slug = re.sub(r"[^a-z0-9]+", "-", j["title"].lower()).strip("-")[:40] or "reel"
+        j = write_one(client, p, example, a.side)
+        if tid:
+            j["title"] = THEMES[tid]["title"]
+        slug = tid or re.sub(r"[^a-z0-9]+", "-", j["title"].lower()).strip("-")[:40] or "reel"
         d = os.path.join(a.out, slug); os.makedirs(d, exist_ok=True)
         post = {k: j[k] for k in ("title", "caption_ig", "caption_yt", "pinned")}
+        post["side"] = a.side
         for k, v in split(j).items():
             json.dump(v, open(os.path.join(d, k + ".json"), "w"), indent=1, ensure_ascii=False)
         json.dump(post, open(os.path.join(d, "post.json"), "w"), indent=1, ensure_ascii=False)

@@ -48,6 +48,13 @@ def texts(doc, put=None):
         for m, fx in enumerate(sh.get("fx", [])):
             if fx.get("k") in ("bubble", "stamp"):
                 f(fx, "txt", f"{n}.fx{m}")
+            if fx.get("k") == "meter":  # counter labels (DAYS LEFT...); values stay
+                for q, it in enumerate(fx.get("items", [])):
+                    key = f"{n}.fx{m}.{q}"
+                    if put is None:
+                        out[key] = it[0]
+                    elif key in put:
+                        it[0] = put[key]
     return out
 
 
@@ -73,7 +80,7 @@ def one(d, lang):
     poll = json.load(open(os.path.join(d, "poll.json"))); post = json.load(open(os.path.join(d, "post.json")))
     flat = {f"{k}:{p}": t for k in FILES for p, t in texts(docs[k]).items()}
     flat.update({f"poll:{k}": v for k, v in poll.items()})
-    flat.update({f"post:{k}": v for k, v in post.items()})
+    flat.update({f"post:{k}": v for k, v in post.items() if k != "side"})
     flat.update({f"ui:{k}": v for k, v in UI.items()})
     tr = ask(lang, flat)
     missing = [k for k in flat if k not in tr]
@@ -105,7 +112,7 @@ def package(src, out, lang, slug):
         f"PINNED comment:\n{post['pinned']}\n\nLink in bio for this language: {link}\n\n"
         "Before posting: founder approves, then Claude uploads site/ so both endings are live.\n")
     v = lambda k: {"src": f"/feed/v/{sid}-{k}.mp4", "poster": f"/feed/p/{sid}-{k}.jpg"}
-    entry = {"id": sid, "lang": lang, "title": post["title"], "blurb": poll["q"], "rating": "13+", "tags": ["revenge", "drama"],
+    entry = {"id": sid, "lang": lang, "side": post.get("side", "entertain"), "title": post["title"], "blurb": poll["q"], "rating": "13+", "tags": ["learn", slug] if post.get("side") == "learn" else ["revenge", "drama"],
              "poster": v("ep1")["poster"],
              "episodes": [{"n": 1, "title": post["title"], **v("ep1"), "poll": {"id": f"{sid}-1", **poll}},
                           {"n": 2, "title": "A / B", "br": {"a": v("a"), "b": v("b")}}]}

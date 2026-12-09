@@ -22,12 +22,12 @@ ENDING (always these 3 shots, last):
 Never say "swipe" anywhere.
 
 ENGINE VOCABULARY (use ONLY these names):
-- bg: office, party, street, tower
-- who (characters): me, me_suit, boss, nephew, cw_red, cw_beard, cw_blue, guard
+- bg: office, party, street, tower, bedroom, gym, kitchen, park
+- who (characters): me, me_suit, boss, nephew, cw_red, cw_beard, cw_blue, guard, leo, mia, sam, dan, max
 - pose (also inside "keys"): stand, sad, arms_up, point_r, point_l, yell_r, hold, carry, shove_r, phone, phone_up, film, laugh, cheeks, beg, sit_feet, contract, cross, grab_r, dragged, shock, drop_cup   ("walk" is allowed only inside keys)
 - face: neutral, smile, laugh, sad, cry, shock, angry, smug, scared, evil
 - prop: cake, box, phone, phone_r, cup, cup_fall, contract  (a string, or a timed list [[t, name_or_null], ...])
-- fx "k": rain, splat, bubble, stamp, emoji, money, speed, flash, dark, bank
+- fx "k": rain, splat, bubble, stamp, emoji, money, speed, flash, dark, bank, meter
 - sfx: boom, whoosh, scratch, buzz, ping, slap, riser  (string, or [name, seconds_offset])
 Canvas is 1080x1920, ground y=1405, x from about 150 to 930. Bubbles/emoji y between 450 and 900.
 Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot start and must be shorter than the line.
