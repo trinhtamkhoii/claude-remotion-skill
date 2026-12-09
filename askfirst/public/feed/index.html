@@ -63,12 +63,28 @@ button{font-family:inherit}
 .rb{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;text-shadow:0 1px 2px #000a;cursor:pointer;min-width:48px}
 .rb .ic{font-size:38px;filter:drop-shadow(0 1px 3px #0009)}
 .like.on .ic{color:var(--ac);animation:bump .3s}
+.saveb.on .ic{color:#ffd23f;animation:bump .3s}
+#savedBox:empty{display:none}#savedBox h5{font-size:13px;opacity:.7;margin:6px 0 8px;font-weight:800;letter-spacing:.3px}
+.svrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.svit{flex:0 0 88px;background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:0}
+.svit i{display:block;width:88px;height:132px;border-radius:10px;background:#222 center/cover;margin-bottom:5px;position:relative}
+.svit i b{position:absolute;left:5px;bottom:5px;background:var(--ac);border-radius:6px;padding:2px 5px;font-size:10px;font-style:normal}
+.svit span{font-size:12px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @keyframes bump{50%{transform:scale(1.3)}}
 .info{position:absolute;left:12px;right:78px;bottom:18px;z-index:6;text-shadow:0 1px 3px #0009;pointer-events:none}
 .info h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{background:#ffffff2e;border-radius:4px;font-size:11px;font-weight:800;padding:2px 6px;letter-spacing:.3px;text-shadow:none}
 .info p{font-size:14px;line-height:1.35;margin-top:4px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bar{position:absolute;left:0;bottom:0;height:2px;background:#fff;z-index:7;width:0}
+.seek{position:absolute;left:0;right:0;bottom:0;height:26px;z-index:8;touch-action:none;cursor:pointer}
+.seek .trk{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff33;transition:height .15s}
+.bar{position:absolute;left:0;bottom:0;height:100%;background:#fff;width:0}
+.bar::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .15s}
+.seek:hover .trk,.seek.on .trk{height:6px}.seek:hover .bar::after,.seek.on .bar::after{transform:scale(1)}
+.seek .tm{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#000c;border-radius:10px;padding:5px 10px;font:800 15px/1 inherit;display:none;white-space:nowrap}
+.seek.on .tm{display:block}
+.skipend{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 64px);z-index:7;background:#000a;border:1px solid #fff5;color:#fff;border-radius:16px;padding:7px 12px;font:800 13px/1 inherit;display:none;cursor:pointer}
+.item.hooked .skipend{display:block}.item.deciding .skipend,.item.ending .skipend{display:none!important}
+.item.vid .stage.slide{transition:transform .22s ease-in}
 #sound{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);z-index:20;background:#fff;color:#000;border:0;border-radius:40px;padding:11px 18px;font-weight:800;font-size:15px;box-shadow:0 6px 24px #0008;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #sound .ic{font-size:20px}
 .heart{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;color:var(--ac);z-index:8;pointer-events:none;animation:pop .8s ease-out forwards;filter:drop-shadow(0 4px 12px #0006)}
@@ -204,6 +220,8 @@ button{font-family:inherit}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M6 2.5h12a1.5 1.5 0 011.5 1.5v17.3a.7.7 0 01-1.1.6L12 17.6l-6.4 4.3a.7.7 0 01-1.1-.6V4A1.5 1.5 0 016 2.5zm.5 2v15.2l5.5-3.7 5.5 3.7V4.5z"/></symbol>
+<symbol id="i-saved" viewBox="0 0 24 24"><path d="M6 2.5h12a1.5 1.5 0 011.5 1.5v17.3a.7.7 0 01-1.1.6L12 17.6l-6.4 4.3a.7.7 0 01-1.1-.6V4A1.5 1.5 0 016 2.5z"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.8 0 3.5.8 4.6 2.1C13.1 3.8 14.8 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 2.8c-5.6 0-10 3.8-10 8.6 0 2.5 1.2 4.7 3.2 6.3L4.4 21.6l4.6-2.3c.9.3 1.9.4 3 .4 5.6 0 10-3.8 10-8.6S17.6 2.8 12 2.8z"/><circle cx="7.6" cy="11.4" r="1.35" fill="#000" fill-opacity=".6"/><circle cx="12" cy="11.4" r="1.35" fill="#000" fill-opacity=".6"/><circle cx="16.4" cy="11.4" r="1.35" fill="#000" fill-opacity=".6"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M13.5 3.5l9 8-9 8v-4.7c-5.8 0-9.4 1.7-12 5.7.9-5.8 4.2-11.2 12-12.3V3.5z"/></symbol>
@@ -246,8 +264,8 @@ button{font-family:inherit}
 <button id="sound" hidden><svg class="ic"><use href="#i-mute"/></svg>Tap for sound</button>
 <div id="shade"></div>
 <div class="sheet" id="shop"><h4>Keep watching</h4><p id="shopSub" style="margin:4px 0 0;opacity:.8"></p><div class="packs" id="packs"></div>
-  <p class="fine">Episodes 1 to 3 of every show are free. After that, each episode costs <b>10 credits</b>, once. Credits never expire. Unlimited passes are a single payment and never renew. Secure checkout by Stripe. Purchases are for adults 18+. Credits are saved on this device.</p></div>
-<div class="sheet" id="acct"><h4 id="acctTitle">Save your progress</h4><div id="acctBody"></div><div class="row" style="border:0;margin-top:8px"><button class="btn ghost" id="toSettings" style="margin:0;width:100%"><svg class="ic"><use href="#i-gear"/></svg>Settings</button></div></div>
+  <p class="fine">Episodes 1 to 3 of every show are free. After that, each episode costs <b>10 credits</b>, once. Credits never expire. Unlimited passes are a single payment and never renew. Subscriptions renew until you cancel, in one tap from Me. Secure checkout by Stripe. Purchases are for adults 18+. Credits are saved on this device.</p></div>
+<div class="sheet" id="acct"><h4 id="acctTitle">Save your progress</h4><div id="savedBox"></div><div id="acctBody"></div><div class="row" style="border:0;margin-top:8px"><button class="btn ghost" id="toSettings" style="margin:0;width:100%"><svg class="ic"><use href="#i-gear"/></svg>Settings</button></div></div>
 <div class="sheet" id="ai"><h4>Write your own ending</h4><p id="aiQ" style="margin:4px 0 0;opacity:.8"></p>
   <textarea class="fld" id="aiIdea" rows="3" maxlength="300" placeholder="e.g. She plays the secret recording at the party..."></textarea>
   <button class="btn" id="aiGo" style="width:100%"></button><p class="fine">Our AI writers turn your idea into a scene in seconds, read aloud. AI-generated. Keep it 13+.</p></div>
@@ -361,10 +379,20 @@ function openShop(it){$("#shopSub").textContent=it?`Get credits to unlock “${i
     b.innerHTML=`<span><b>${esc(p.label)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</b><small>${p.bonus?"+"+p.bonus+" bonus · ":""}${eps}${p.days?", one payment, never renews":""}</small></span><span class="pr">${money(p.cents)}</span>`;
     b.onclick=()=>checkout(p,it);g.appendChild(b)});
   if(!W.email&&W.bonusLeft){const x=document.createElement("button");x.className="pack";x.innerHTML=`<span><b>20 free credits</b><small>Create a free account · 2 episodes on us</small></span><span class="pr">FREE</span>`;x.onclick=()=>{closeSheet();openAcct()};g.prepend(x)}
+  const f=document.createDocumentFragment();
+  if(W.subActive){const m=document.createElement("button");m.className="pack";m.innerHTML=`<span><b>Subscription active</b><small>Every episode unlocked · cancel or change anytime</small></span><span class="pr">Manage</span>`;m.onclick=manageSub;f.appendChild(m)}
+  else if((W.subs||[]).length){(W.subs||[]).forEach(p=>{const b=document.createElement("button"),wk=p.interval==="week";b.className="pack"+(p.tag?" hot":"");
+      b.innerHTML=`<span><b>${esc(p.label)}<span class="tag">SAVE ${p.save}%</span>${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</b><small>Every episode · renews every ${wk?"week":"month"}</small></span><span class="pr">${money(p.cents)}/${wk?"wk":"mo"}</span>`;
+      b.onclick=()=>checkout(p,it);f.appendChild(b)});
+    const n=document.createElement("p");n.className="fine";n.style.margin="0";n.textContent="Auto-renews. Cancel anytime in Me.";f.appendChild(n)}
+  g.prepend(f);
   track("shop_open",it);openSheet("#shop")}
 async function checkout(p,it){track("checkout",it,{pack:p.id});
   try{const r=await fetch("/api/credits/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,pack:p.id,back:it?it.s.id+"-"+it.ep.n:undefined})});
     const j=await r.json();if(j.url)location.href=j.url;else toast(j.error||"Payments aren't working right now.",2600)}catch(e){toast("No connection. Try again.")}}
+async function manageSub(){track("manage_sub",null);
+  try{const r=await fetch("/api/billing/portal",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device})});
+    const j=await r.json();if(j.url)location.href=j.url;else toast(j.error||"Try again.",2600)}catch(e){toast("No connection. Try again.")}}
 async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get("paid");if(!cs)return;
   u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);
   for(let i=0;i<4;i++){try{const r=await fetch("/api/credits/claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({session:cs})});
@@ -374,14 +402,14 @@ async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get(
 $("#coinChip").onclick=()=>openShop(null);
 // ---- Accounts: Google in one tap, or email + password. Credits follow the account. ----
 let acctMode="new";
-function openAcct(why){const b=$("#acctBody");
+function openAcct(why){const b=$("#acctBody");renderSaved();
   if(W.email){const nm=W.email.split("@")[0],unl=W.passUntil>Date.now();$("#acctTitle").textContent="Me";
     b.innerHTML=`<div class="prof"><div class="av">${esc(nm.charAt(0).toUpperCase())}</div><div class="pn"><b>${esc(nm)}</b><span>${esc(W.email)}</span></div></div>
      <div class="pst"><div><b>${unl?"∞":W.credits}</b><span>${unl?"Unlimited pass":"credits"}</span></div><div><b>${W.cost||10}</b><span>credits / episode</span></div></div>
-     <button class="btn" id="pShop" style="width:100%">Get credits</button>
+     <button class="btn" id="pShop" style="width:100%">Get credits</button>${W.subActive?`<button class="btn ghost" id="pSub" style="width:100%">Manage subscription</button>`:""}
      <button class="btn ghost" id="pInv" style="width:100%">Invite a friend · +20 credits each</button>
      <button class="btn ghost" id="outBtn" style="width:100%">Log out</button>`;
-    $("#pShop").onclick=()=>{closeSheet();openShop(null)};
+    $("#pShop").onclick=()=>{closeSheet();openShop(null)};if(W.subActive)$("#pSub").onclick=manageSub;
     $("#pInv").onclick=()=>doShare("1-minute dramas where YOU decide the ending 🎬 Join me on AskFirst",location.origin+"/?ref="+myRef,null);
     $("#outBtn").onclick=async()=>{await fetch("/api/viewer/logout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device})}).catch(()=>{});W.email=null;closeSheet();loadWallet();toast("Logged out")};openSheet("#acct");return}
   $("#acctTitle").textContent=acctMode==="new"?"Create your free account":"Log in";
@@ -472,6 +500,7 @@ function addVideo(s,ep){
     <button class="playbtn" aria-label="Play">${ic("play")}</button>
     <div class="rail"><button class="rb like" aria-label="Like">${ic("heart")}<span>Like</span></button>
       <button class="rb cmb" aria-label="Comments">${ic("chat")}<span class="cmn">0</span></button>
+      <button class="rb saveb" aria-label="Save story"><svg class="ic"><use href="#i-save"/></svg><span>Save</span></button>
       <button class="rb epsb" aria-label="Episodes">${ic("eps")}<span>Episodes</span></button>
       <button class="rb shareb" aria-label="Share">${ic("share")}<span>Share</span></button></div>
     ${p?`<div class="decide"><div class="dq"><span class="dtag">YOU DECIDE</span>${esc(p.q)}</div>
@@ -479,13 +508,14 @@ function addVideo(s,ep){
       <div class="hint">${ic("left")}Swipe to choose${ic("right")}</div></div>`:""}
     <div class="info"><h3>${esc(s.title)}<span class="pill">${ep.bonus?"BONUS":"EP "+esc(ep.n)}</span></h3><p>${esc(ep.bonus?ep.title:s.blurb)}</p></div>
     <div class="upnext"><p>Next in <span class="un">3</span></p><button class="stay" aria-label="Stay here">✕</button><button class="go">Next</button></div>
-    <div class="bar"></div>`;
+    <button class="skipend" aria-label="Skip to the ending">Skip to ending ⏭</button>
+    <div class="seek" aria-label="Seek"><div class="trk"><div class="bar"></div></div><div class="tm"></div></div>`;
   const paid=!ep.bonus&&typeof ep.n==="number"&&ep.n>W.free;
   const it={el:d,type:"video",s,ep,paid,locked:ep.bonus?!store.bonus:paid&&!owns(s,ep)};
   place(d,it);
   if(ep.bonus||it.locked)lockUI(it);
   d.addEventListener("pointerdown",e=>{it._px=e.clientX;it._py=e.clientY});
-  let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock,.side,.after"))return;if(Date.now()-(it._swiped||0)<450)return;
+  let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock,.side,.after,.seek,.skipend"))return;if(Date.now()-(it._swiped||0)<450)return;
     if(it._px!=null&&Math.hypot(e.clientX-it._px,e.clientY-it._py)>12)return; // a drag, not a tap
     if(it.deciding&&d.classList.contains("frozen")){d.classList.remove("frozen");void d.offsetWidth;d.classList.add("frozen");return}const now=Date.now();
     if(now-last<300){like(d,true,e)}else{setTimeout(()=>{if(Date.now()-last>=300)togglePlay(it)},310)}last=now});
@@ -493,10 +523,12 @@ function addVideo(s,ep){
   const lk=d.querySelector(".like");if(store.likes[d.dataset.key])lk.classList.add("on");
   lk.onclick=()=>like(d,!store.likes[d.dataset.key]);
   d.querySelector(".epsb").onclick=()=>openEps(s);
+  d.querySelector(".saveb").onclick=()=>saveStory(s,!(store.saved||{})[s.id]);paintSave(d,s);
   d.querySelector(".shareb").onclick=()=>share(s,ep);
   d.querySelector(".stay").onclick=()=>cancelUpNext(it);
   d.querySelector(".go").onclick=()=>{cancelUpNext(it);goNext()};
   d.querySelector(".cmb").onclick=()=>openComments(it);
+  seekable(it);sideSwipe(it);
   if(p){swipeable(it);d.querySelectorAll(".side").forEach(b=>b.onclick=()=>decide(it,b.dataset.c));
     if(store.votes[p.id])loadPct(it)}
   cmCount(it);
@@ -509,6 +541,20 @@ function lockUI(it){let l=it.el.querySelector(".lock");
   l.innerHTML=`<svg class="ic big-ic"><use href="#i-gift"/></svg><b>${esc(it.ep.title)}</b><p>Invite a friend. When they open your link, you both unlock this bonus scene.</p><button class="btn">Invite a friend</button>`;
   l.querySelector(".btn").onclick=()=>invite(it.s)}
 function refreshLocks(){items.forEach(it=>{if(it.ep&&it.ep.bonus&&it.locked&&store.bonus){it.locked=false;lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}})}
+// ---- Save a story to your profile to follow it. Free. Voting or commenting saves it for you too. ----
+function paintSave(d,s){const on=!!(store.saved||{})[s.id],b=d.querySelector(".saveb");if(!b)return;b.classList.toggle("on",on);
+  b.querySelector("use").setAttribute("href",on?"#i-saved":"#i-save");b.querySelector("span").textContent=on?"Saved":"Save"}
+function saveStory(s,on,quiet){store.saved=store.saved||{};if(!!store.saved[s.id]===on)return;
+  if(on)store.saved[s.id]=Date.now();else delete store.saved[s.id];save();
+  items.forEach(x=>{if(x.s===s)paintSave(x.el,s)});if(on){track("save",items[curIdx]||null);if(!quiet)toast("Saved to Me. New episodes show up there.",2200)}
+  renderSaved()}
+function renderSaved(){const box=$("#savedBox");if(!box)return;const ids=Object.keys(store.saved||{}).sort((a,b)=>store.saved[b]-store.saved[a]);
+  const list=ids.map(id=>ALL.find(x=>x.id===id)).filter(Boolean);
+  if(!list.length){box.innerHTML="";return}
+  box.innerHTML=`<h5>SAVED STORIES</h5><div class="svrow">${list.map(x=>{const nx=(x.episodes||[]).filter(e=>typeof e.n==="number"&&e.n>(store.prog[x.id]||0)).length;
+    return `<button class="svit" data-id="${esc(x.id)}"><i style="background-image:url('${esc(x.poster||((x.episodes||[])[0]||{}).poster||"")}')">${nx?`<b>${nx} NEW</b>`:""}</i><span>${esc(x.title)}</span></button>`}).join("")}</div>`;
+  box.querySelectorAll(".svit").forEach(b=>b.onclick=()=>{const x=ALL.find(y=>y.id===b.dataset.id);if(!x)return;closeSheet();
+    if(sideOf(x)!==SIDE)showSide(sideOf(x),true);const t=items.find(i=>i.s&&i.s.id===x.id);if(t)t.el.scrollIntoView({behavior:"smooth"});else openEps(x)})}
 function like(d,on,e){const k=d.dataset.key;store.likes[k]=on;save();if(on){const it=items.find(x=>x.el===d);if(it)track("like",it)}d.querySelector(".like").classList.toggle("on",on);
   if(on&&e){const h=document.createElement("div");h.className="heart";h.innerHTML=ic("heart");h.style.setProperty("--rt",(Math.random()*30-15|0)+"deg");const r=d.getBoundingClientRect();h.style.left=(e.clientX-r.left)+"px";h.style.top=(e.clientY-r.top)+"px";d.appendChild(h);setTimeout(()=>h.remove(),800)}}
 
@@ -551,8 +597,32 @@ function markMine(it){const m=store.votes[it.ep.poll.id];it.el.querySelectorAll(
 function setGlow(it,dx){const w=it.el.clientWidth||360,g=Math.min(1,Math.abs(dx)/(w*.25));
   const A=it.el.querySelector(".side.a"),B=it.el.querySelector(".side.b");if(!A)return;A.style.setProperty("--g",dx<0?g:0);B.style.setProperty("--g",dx>0?g:0)}
 function drag(it,dx){const st=it.el.querySelector(".stage");st.style.transform=dx?`translateX(${dx*.45}px) rotate(${dx*.035}deg)`:"";setGlow(it,dx)}
+// YouTube-style seek line: drag anywhere on the bottom strip; "Skip to ending" jumps past the hook to the last part.
+const fmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+function seekable(it){const d=it.el,sk=d.querySelector(".seek"),tm=sk.querySelector(".tm");let on=false;
+  const at=e=>{const r=sk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
+  const show=e=>{const v=vidFor(items.indexOf(it));if(!v||!v.duration)return;const f=at(e);d.querySelector(".bar").style.width=f*100+"%";tm.textContent=fmt(f*v.duration)+" / "+fmt(v.duration);return f*v.duration};
+  sk.addEventListener("pointerdown",e=>{e.stopPropagation();if(it.locked)return;on=true;sk.classList.add("on");try{sk.setPointerCapture(e.pointerId)}catch(_){}show(e)});
+  sk.addEventListener("pointermove",e=>{if(on){e.stopPropagation();show(e)}});
+  const end=e=>{if(!on)return;on=false;sk.classList.remove("on");const t=show(e),v=vidFor(items.indexOf(it));if(v&&t!=null){if(it.deciding&&!it.decided&&t<v.duration-5){closeDecide(it);d.classList.remove("frozen")}v.currentTime=Math.min(t,v.duration-.3);if(v.paused)playCurrent(true);track("seek",it,{pct:Math.round(t/v.duration*100)})}};
+  sk.addEventListener("pointerup",end);sk.addEventListener("pointercancel",end);sk.addEventListener("click",e=>e.stopPropagation());
+  d.querySelector(".skipend").onclick=e=>{e.stopPropagation();const v=vidFor(items.indexOf(it));if(!v||!v.duration)return;
+    v.currentTime=Math.max(0,v.duration-(it.ep.poll?8:12));if(v.paused)playCurrent(true);d.classList.remove("hooked");track("skip_end",it)}}
+// Left / right = next / previous story (outside the A/B choice, where left/right picks a side).
+function storyJump(dir){const cur=items[curIdx];if(!cur)return;let i=curIdx+dir;
+  while(i>=0&&i<items.length&&items[i].s&&cur.s&&items[i].s===cur.s)i+=dir;
+  const t=items[i];if(t){t.el.scrollIntoView({behavior:"smooth"});track("story_"+(dir>0?"next":"prev"),cur)}}
+function sideSwipe(it){const d=it.el;let x0=null,y0=0,dx=0,axis=null,pid=null;const st=d.querySelector(".stage");
+  d.addEventListener("pointerdown",e=>{if((it.deciding&&!it.decided)||e.target.closest(".rail,.lock,.after,.upnext,.seek,.skipend,.side"))return;x0=e.clientX;y0=e.clientY;dx=0;axis=null;pid=e.pointerId});
+  d.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!axis){if(Math.abs(mx)<12&&Math.abs(my)<12)return;axis=Math.abs(mx)>Math.abs(my)*1.3?"x":"y";if(axis==="x"){d.classList.add("dragging");try{d.setPointerCapture(pid)}catch(_){}}}
+    if(axis!=="x")return;e.preventDefault();dx=mx;st.style.transform=`translateX(${dx*.6}px)`});
+  const end=e=>{if(x0===null||e.pointerId!==pid)return;x0=null;if(axis!=="x")return;axis=null;d.classList.remove("dragging");it._swiped=Date.now();
+    if(Math.abs(dx)>(d.clientWidth||360)*.22){st.classList.add("slide");st.style.transform=`translateX(${dx<0?-110:110}%)`;
+      setTimeout(()=>{st.classList.remove("slide");st.style.transform=""},380);storyJump(dx<0?1:-1)}else st.style.transform=""};
+  d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)}
 function swipeable(it){const d=it.el;let x0=null,y0=0,dx=0,axis=null,pid=null;
-  d.addEventListener("pointerdown",e=>{if(!it.deciding||it.decided||e.target.closest(".rail,.lock,.after,.upnext"))return;x0=e.clientX;y0=e.clientY;dx=0;axis=null;pid=e.pointerId});
+  d.addEventListener("pointerdown",e=>{if(!it.deciding||it.decided||e.target.closest(".rail,.lock,.after,.upnext,.seek"))return;x0=e.clientX;y0=e.clientY;dx=0;axis=null;pid=e.pointerId});
   d.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
     if(!axis){if(Math.abs(mx)<10&&Math.abs(my)<10)return;axis=Math.abs(mx)>Math.abs(my)*1.2?"x":"y";if(axis==="x"){d.classList.add("dragging");try{d.setPointerCapture(pid)}catch(_){}}}
     if(axis!=="x")return;e.preventDefault();dx=mx;drag(it,dx)});
@@ -574,7 +644,7 @@ function setVt(it,r){}
 function loadPct(it){fetch("/api/vote?poll="+encodeURIComponent(it.ep.poll.id)).then(r=>r.ok?r.json():null).then(r=>{if(r){it._r=r;setVt(it,r)}}).catch(()=>{})}
 function showPct(it){const r=it._r,m=store.votes[it.ep.poll.id];if(!r){toast("You picked "+(m==="a"?"⬅ "+it.ep.poll.a:it.ep.poll.b+" ➡"));return}
   const t=(r.a||0)+(r.b||0);toast(`${pctOf(r,"a")}% ⬅ ${it.ep.poll.a} · ${pctOf(r,"b")}% ${it.ep.poll.b} ➡ (${t} vote${t==1?"":"s"})`,3200)}
-async function decide(it,c){if(it.decided||!it.ep.poll)return;it.decided=true;const s=it.s,ep=it.ep,p=ep.poll;
+async function decide(it,c){if(it.decided||!it.ep.poll)return;it.decided=true;saveStory(it.s,true,true);const s=it.s,ep=it.ep,p=ep.poll;
   const first=!store.votes[p.id];store.votes[p.id]=c;it.el.classList.remove("frozen");
   if(first){store.pts+=10;track("vote",it);bumpStreak()}
   engaged(s,ep); // a swipe counts as finishing the episode for "continue watching"
@@ -621,7 +691,7 @@ async function loadComments(){const it=cmIt;if(!it)return;const box=$("#cmBody")
   catch(e){box.innerHTML=`<p class="fine">Couldn't load comments.</p>`}}
 async function cmAct(id,action,el){try{const r=await fetch("/api/comments",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:cmKey(cmIt),id,action,device:store.device})});const j=await r.json();
   if(action==="report"){el.remove();toast("Thanks. We'll take a look.");return}if(j.ok){const b=el.querySelector(".lk");b.classList.toggle("on",!!j.liked);b.querySelector("span").textContent=j.likes||0}}catch(e){}}
-async function postComment(){const t=$("#cmText").value.trim();if(!t||!cmIt)return;const btn=$("#cmGo");btn.disabled=true;
+async function postComment(){const t=$("#cmText").value.trim();if(!t||!cmIt)return;saveStory(cmIt.s,true,true);const btn=$("#cmGo");btn.disabled=true;
   try{const r=await fetch("/api/comments",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:cmKey(cmIt),t,device:store.device})});const j=await r.json();
     if(!r.ok){toast(j.error||"Couldn't post. Try again.",2600)}else{$("#cmText").value="";track("comment",cmIt);cmSort="new";document.querySelectorAll("#cmts .tabs button").forEach(b=>b.classList.toggle("on",b.dataset.sort==="new"));await loadComments();cmCount(cmIt)}}
   catch(e){toast("No connection. Try again.")}btn.disabled=false}
@@ -689,6 +759,7 @@ const pool=[0,1,2].map(()=>{const v=document.createElement("video");
   v.addEventListener("waiting",()=>{const i=it();if(i&&v._i===curIdx)i.el.classList.add("waiting")});
   v.addEventListener("timeupdate",()=>{const i=it();if(!i)return;const f=v.currentTime/v.duration||0;i.el.querySelector(".bar").style.width=(f*100)+"%";
     if(f>.5&&!i.half){i.half=true;bumpStreak()}
+    i.el.classList.toggle("hooked",v.currentTime>3&&v.duration-v.currentTime>(i.ep.poll?10:14));
     if(i.ep.poll&&v.duration&&v.duration-v.currentTime<=5&&!i.deciding&&v._i===curIdx)openDecide(i);
     if(f>=.95&&!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}});
   v.addEventListener("ended",()=>{const i=it();if(!i||v._i!==curIdx)return;if(!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}
@@ -739,7 +810,7 @@ function cancelUpNext(it){if(it&&it._cd){clearInterval(it._cd);it._cd=null}if(it
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)setCurrent(+e.target.dataset.i)}),{root:feed,threshold:[.6]});
 document.addEventListener("visibilitychange",()=>{const v=vidFor(curIdx);if(!v)return;if(document.hidden)v.pause();else if(!items[curIdx].el.classList.contains("paused"))playCurrent()});
 $("#sound").onclick=()=>{muted=false;$("#sound").hidden=true;const v=vidFor(curIdx);if(v){v.muted=false;items[curIdx].el.classList.remove("blocked","paused");playCurrent(true)}};
-document.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();goNext()}if(e.key==="ArrowUp"){e.preventDefault();const it=items[curIdx-1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
+document.addEventListener("keydown",e=>{const c=items[curIdx];if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&!(c&&c.deciding&&!c.decided)&&!e.target.closest("input,textarea")){storyJump(e.key==="ArrowRight"?1:-1);return}if(e.key==="ArrowDown"){e.preventDefault();goNext()}if(e.key==="ArrowUp"){e.preventDefault();const it=items[curIdx-1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
   if(e.key===" "&&items[curIdx]&&items[curIdx].type==="video"){e.preventDefault();togglePlay(items[curIdx])}
   const ci=items[curIdx];if(ci&&ci.deciding&&!ci.decided&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();decide(ci,e.key==="ArrowLeft"?"a":"b")}});
 
