@@ -33,7 +33,7 @@ button{font-family:inherit}
 [hidden]{display:none!important}
 #app{position:fixed;inset:0;display:flex;justify-content:center;background:#000}
 #col{position:relative;height:100%;width:100%;max-width:min(100vw,calc(100vh*9/16 + 1px))}
-#feed{height:100%;width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#feed{position:absolute;top:0;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
 #feed::-webkit-scrollbar{display:none}
 .item{height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:#0d0b18;contain:strict}
 .poster{position:absolute;inset:0;background:#0d0b18 center/contain no-repeat}
@@ -83,21 +83,8 @@ button{font-family:inherit}
 .or{text-align:center;opacity:.5;font-size:13px;margin:14px 0 2px}
 .lnk{background:none;border:0;color:#ffe14d;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .bonus{background:#2a2240;border:1px dashed #ffe14d;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
-/* vote card */
+/* info cards */
 .card{display:flex;flex-direction:column;justify-content:center;padding:70px 22px 28px}
-.vote{background:radial-gradient(circle at 50% 30%,#2b1a4f,#0d0b18 70%)}
-.vote .tag{color:#ffe14d;font-weight:900;font-size:44px;text-align:center;letter-spacing:1px;text-shadow:0 4px 0 #15131f}
-.vote .q{text-align:center;font-size:20px;font-weight:800;margin:10px 0 26px}
-.opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;border:4px solid #15131f;border-radius:22px;padding:18px 16px;margin-bottom:16px;font-size:18px;font-weight:800;color:#fff;text-align:left;cursor:pointer;overflow:hidden;transition:transform .12s}
-.opt:active{transform:scale(.97)}
-.opt .l{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#15131f;display:grid;place-items:center;font-size:24px;font-weight:900;border:3px solid #15131f;z-index:1}
-.opt span{z-index:1}.opt .pc{margin-left:auto;font-size:22px;font-weight:900;z-index:1;display:none}
-.opt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff3;transition:width .8s cubic-bezier(.2,.9,.2,1)}
-.opt.a{background:#ff4d6d}.opt.b{background:#3fa7f5}
-.voted .opt .pc{display:block}.opt.mine{outline:4px solid #ffe14d}
-.vnote{text-align:center;font-size:14px;opacity:.85;margin-top:6px;min-height:20px}
-.count{text-align:center;margin-top:20px;font-size:13px;opacity:.8}
-.count b{display:block;font-size:30px;color:#ffe14d;font-variant-numeric:tabular-nums;margin-top:4px}
 .btn{margin:14px auto 0;display:block;background:#ffe14d;color:#15131f;border:0;border-radius:30px;padding:14px 22px;font-weight:900;font-size:16px;cursor:pointer;max-width:100%}
 .btn.ghost{background:#fff2;color:#fff}
 /* next / about cards */
@@ -132,10 +119,53 @@ button{font-family:inherit}
 #gate p{opacity:.8;margin:12px 0 26px;line-height:1.4}
 #gate button{display:block;width:260px;margin:8px auto;border:0;border-radius:30px;padding:15px;font-weight:900;font-size:16px;cursor:pointer;background:#fff2;color:#fff}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#ffe14d;color:#15131f;font-weight:800;padding:10px 18px;border-radius:20px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw}
-#soon{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 26px 30px;gap:12px}
+#soon{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 26px calc(env(safe-area-inset-bottom) + 86px);gap:12px}
 #soon h2{font-size:28px;font-weight:900;line-height:1.15}#soon h2 b{color:#ffe14d}
 #soon p{opacity:.85;line-height:1.45;max-width:340px}
 #soon .btn{width:280px;max-width:100%}#soon .stat{font-size:14px;opacity:.75}
+/* bottom bar */
+#nav{position:absolute;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:#000;border-top:1px solid #ffffff14;z-index:16}
+#nav button{flex:1;background:none;border:0;color:#fff9;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-variant-numeric:tabular-nums}
+#nav button i{font-style:normal;font-size:21px;line-height:1}#nav button.on{color:#fff}
+/* swipe to decide: the last 5 seconds of every episode */
+.item.vid{touch-action:pan-y}
+.stage{position:absolute;inset:0;transition:transform .25s cubic-bezier(.2,.9,.2,1)}.dragging .stage{transition:none}
+.decide{position:absolute;inset:0;z-index:8;display:none;pointer-events:none}
+.item.deciding .decide{display:block}
+.item.deciding .rail{opacity:.35}
+.dq{position:absolute;top:calc(env(safe-area-inset-top) + 64px);left:14px;right:14px;text-align:center;font-weight:900;font-size:21px;line-height:1.2;text-shadow:0 2px 10px #000,0 0 2px #000;animation:rise .3s}
+.dtag{display:block;color:#ffe14d;font-size:13px;letter-spacing:2px;margin-bottom:6px}
+.side{position:absolute;top:25%;min-width:120px;max-width:44%;padding:14px 12px;border-radius:18px;font-weight:900;font-size:16px;line-height:1.2;pointer-events:auto;border:3px solid #15131f;color:#fff;cursor:pointer;box-shadow:0 8px 26px #000a;transform:scale(calc(1 + var(--g,0)*.25));transition:transform .08s;font-family:inherit;text-align:center}
+.side small{display:block;font-size:22px;margin-bottom:4px}
+.side.a{left:10px;background:#ff4d6d;transform-origin:left center}.side.b{right:10px;background:#3fa7f5;transform-origin:right center}
+.side.mine{outline:4px solid #ffe14d}
+.hint{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 150px);text-align:center;font-weight:900;font-size:15px;opacity:0;text-shadow:0 2px 8px #000}
+.item.frozen .hint{opacity:1;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+.fly-a .stage{animation:flyA .55s ease-in forwards}.fly-b .stage{animation:flyB .55s ease-in forwards}
+@keyframes flyA{0%{transform:none}15%{transform:translateX(-26px) rotate(-3deg)}30%{transform:translateX(-8px) rotate(1deg)}45%{transform:translateX(-34px) rotate(-4deg)}100%{transform:translateX(-115%) rotate(-16deg);opacity:.2}}
+@keyframes flyB{0%{transform:none}15%{transform:translateX(26px) rotate(3deg)}30%{transform:translateX(8px) rotate(-1deg)}45%{transform:translateX(34px) rotate(4deg)}100%{transform:translateX(115%) rotate(16deg);opacity:.2}}
+.flash{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:9;background:#15131fee;border:3px solid #ffe14d;border-radius:20px;padding:16px 20px;text-align:center;font-weight:900;font-size:22px;white-space:nowrap;animation:pop2 .35s cubic-bezier(.2,1.4,.4,1)}
+.flash small{display:block;font-size:13px;opacity:.8;margin-top:4px;font-weight:700}
+@keyframes pop2{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.after{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:9;background:#15131fee;border-radius:20px;padding:16px;text-align:center;pointer-events:auto;animation:rise .3s}
+.after p{font-size:15px;line-height:1.4}.after b.cd{display:block;color:#ffe14d;font-size:26px;font-variant-numeric:tabular-nums;margin:4px 0}
+.after .btn{width:100%;margin-top:10px;padding:12px}
+.conf{position:absolute;left:50%;top:46%;z-index:9;font-size:22px;pointer-events:none;animation:conf .9s ease-out forwards}
+@keyframes conf{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r));opacity:0}}
+/* comments */
+#cmList{margin-top:6px}
+.cm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff10;font-size:14px;line-height:1.4}
+.cm .who{font-weight:800;font-size:13px;opacity:.85}.cm .t{word-wrap:break-word;overflow-wrap:anywhere}
+.cm .bd{display:inline-block;border-radius:6px;font-size:11px;font-weight:900;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.bd.a{background:#ff4d6d}.bd.b{background:#3fa7f5}.bd.team{background:#ffe14d;color:#15131f}.bd.char{background:#8b5cf6}
+.cm .act{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.cm .act button{background:none;border:0;color:#fff;font-size:12px;cursor:pointer;opacity:.75;font-family:inherit}
+.cm .act button.on{opacity:1;color:#ff4d6d}
+.cm.pin{background:#ffffff08;border-radius:12px;padding:10px;margin-bottom:4px;border:0}
+.tabs{display:flex;gap:8px;margin-bottom:4px}.tabs button{background:#fff1;border:0;color:#fff;border-radius:20px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer}.tabs button.on{background:#fff;color:#15131f}
+.cmForm{display:flex;gap:8px;position:sticky;bottom:-18px;background:#15131f;padding:10px 0 4px}
+.cmForm .fld{margin:0;flex:1;padding:11px}.cmForm .btn{margin:0;padding:11px 16px}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
 </style>
 </head>
@@ -146,8 +176,6 @@ button{font-family:inherit}
     <button class="chip" id="cdChip" hidden></button>
     <button class="chip" id="streakChip" hidden></button>
     <button class="chip" id="ptsChip">⭐ 0</button>
-    <button class="chip" id="coinChip" aria-label="Credits">🪙 0</button>
-    <button class="chip" id="meChip" aria-label="Account">👤</button>
     <button class="chip" id="gear" aria-label="Settings">⚙️</button>
   </div>
   <div id="feed"></div>
@@ -157,6 +185,8 @@ button{font-family:inherit}
     <button class="btn ghost" id="soonInv">📨 Invite friends: +20 each</button>
     <p class="stat" id="soonStat"></p>
     <p class="stat"><a href="/feed/legal/help.html" style="color:#fff">Help</a> · <a href="/feed/legal/privacy.html" style="color:#fff">Privacy</a> · <a href="/feed/legal/terms.html" style="color:#fff">Terms</a></p></div>
+  <nav id="nav"><button id="navHome" class="on"><i>🏠</i><span>Home</span></button><button id="navShows"><i>🎬</i><span>Shows</span></button>
+    <button id="coinChip" aria-label="Credits"><i>🪙</i><span id="coinN">0</span></button><button id="meChip" aria-label="Account"><i>👤</i><span>Me</span></button></nav>
   <div id="err"><p>Couldn't load the shows. Check your connection and <a href="/" style="color:#ffe14d">try again</a>.</p></div>
 </div></div>
 <button id="sound" hidden>🔊 Tap for sound</button>
@@ -169,6 +199,10 @@ button{font-family:inherit}
   <button class="btn" id="aiGo" style="width:100%"></button><p class="fine">Our AI writers turn your idea into a scene in seconds, read aloud. AI-generated. Keep it 13+.</p></div>
 <div id="aiPlay" style="display:none;position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 20%,#2b1a4f,#0d0b18 70%);overflow:auto;padding:70px 18px 40px">
   <button id="aiClose" class="chip" style="position:fixed;top:14px;right:14px">✕</button><div id="aiTitle" style="font-weight:900;font-size:22px;text-align:center;margin-bottom:14px"></div><div id="aiLines" style="max-width:520px;margin:0 auto"></div></div>
+<div class="sheet" id="cmts"><h4 id="cmTitle">Comments</h4><div class="tabs"><button data-sort="top" class="on">Top</button><button data-sort="new">New</button></div><div id="cmList"></div>
+  <div class="cmForm"><input class="fld" id="cmText" maxlength="200" placeholder="Why did you swipe that way?" enterkeyhint="send"><button class="btn" id="cmGo">Post</button></div>
+  <p class="fine">Be kind. No links or personal info. Comments with 3 reports are hidden.</p></div>
+<div class="sheet" id="shows"><h4>🎬 Shows</h4><div id="showsList"></div></div>
 <div class="sheet" id="eps"><h4 id="epsTitle">Episodes</h4><div class="grid" id="epsGrid"></div></div>
 <div class="sheet" id="settings"><h4>Settings</h4>
   <label class="row"><span>Autoplay next episode<small>Plays the next item when an episode ends.</small></span><input type="checkbox" class="sw" id="setAuto"></label>
@@ -252,7 +286,7 @@ const brOf=(s,ep)=>ep.br&&ep.br.b&&store.votes[s.id+"-"+(ep.n-1)]==="b"?"b":"a";
 const playSrc=(s,ep)=>{const b=brOf(s,ep),v=ep.br&&ep.br[b];if(v&&v.src)return v.src;if(ep.src&&!ep.br)return ep.src;
   return "/api/play?key="+encodeURIComponent(epKey(s,ep))+"&b="+b+"&device="+encodeURIComponent(store.device)};
 const srcFor=it=>it.paid||it.ep.br?playSrc(it.s,it.ep):it.ep.src;
-function coins(){const c=$("#coinChip");c.textContent=W.passUntil>Date.now()?"🪙 ∞":"🪙 "+W.credits}
+function coins(){$("#coinN").textContent=W.passUntil>Date.now()?"∞":W.credits}
 async function loadWallet(){try{const r=await fetch("/api/wallet?device="+encodeURIComponent(store.device),{cache:"no-store"});if(r.ok){W=await r.json();coins();refreshPaid()}}catch(e){}}
 function refreshPaid(){items.forEach(it=>{if(it.type==="video"&&it.paid){const was=it.locked;it.locked=!owns(it.s,it.ep);
   if(was&&!it.locked){lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}}})}
@@ -340,7 +374,7 @@ function rankSeries(){const list=CAT.series.slice();
     return (RANK[y.id]||0.5)*affinity(y)-(RANK[x.id]||0.5)*affinity(x)});
   return list}
 function startEp(s){const k=store.prog[s.id]||0,eps=s.episodes||[];return eps.find(e=>e.n===k+1)||eps.find(e=>e.n===k)||eps[0]}
-function addEp(s,ep){addVideo(s,ep);if(ep.poll)addVote(s,ep)}
+function addEp(s,ep){addVideo(s,ep)}
 function build(){
   rankSeries().forEach(s=>{const ep=startEp(s);if(ep)addEp(s,ep)});
   addAbout();renumber();
@@ -356,14 +390,20 @@ function chain(s,n){if(hasEp(s,n))return;const ep=(s.episodes||[]).find(e=>e.n==
   if(curIdx>=at)curIdx+=added;
   if(curIdx>=0)assignPool(curIdx)}
 function engaged(s,ep){if(typeof ep.n!=="number")return;store.prog[s.id]=Math.max(store.prog[s.id]||0,ep.n);
-  (s.tags||[]).forEach(t=>store.taste[t]=(store.taste[t]||0)+1);save();chain(s,ep.n+1)}
+  (s.tags||[]).forEach(t=>store.taste[t]=(store.taste[t]||0)+1);save();if(!ep.poll)chain(s,ep.n+1)}
 function addVideo(s,ep){
   const d=document.createElement("section");d.className="item vid";d.dataset.key=s.id+"-"+ep.n;
-  d.innerHTML=`<div class="poster" style="background-image:url('${esc(ep.poster||s.poster)}')"></div><div class="spin"></div>
+  const p=ep.poll;
+  d.innerHTML=`<div class="stage"><div class="poster" style="background-image:url('${esc(ep.poster||s.poster)}')"></div></div><div class="spin"></div>
     <button class="playbtn" aria-label="Play">▶</button>
     <div class="rail"><button class="rb like"><i>❤️</i><span>Like</span></button>
+      <button class="rb cmb"><i>💬</i><span class="cmn">Chat</span></button>
+      ${p?`<button class="rb vtb"><i>🗳️</i><span class="vtn">Vote</span></button>`:""}
       <button class="rb epsb"><i>📺</i><span>Episodes</span></button>
       <button class="rb shareb"><i>↗️</i><span>Share</span></button></div>
+    ${p?`<div class="decide"><div class="dq"><span class="dtag">YOU DECIDE</span>${esc(p.q)}</div>
+      <button class="side a" data-c="a"><small>⬅</small>${esc(p.a)}</button><button class="side b" data-c="b"><small>➡</small>${esc(p.b)}</button>
+      <div class="hint">⬅ Swipe to choose ➡</div></div>`:""}
     <div class="info"><h3>${esc(s.title)} · ${ep.bonus?"BONUS":"EP "+esc(ep.n)}</h3><p>${esc(ep.bonus?ep.title:s.blurb)}</p></div>
     <div class="upnext"><p>Next in <span class="un">3</span></p><button class="stay" aria-label="Stay here">✕</button><button class="go">Next ▶</button></div>
     <div class="bar"></div>`;
@@ -371,7 +411,10 @@ function addVideo(s,ep){
   const it={el:d,type:"video",s,ep,paid,locked:ep.bonus?!store.bonus:paid&&!owns(s,ep)};
   place(d,it);
   if(ep.bonus||it.locked)lockUI(it);
-  let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock"))return;const now=Date.now();
+  d.addEventListener("pointerdown",e=>{it._px=e.clientX;it._py=e.clientY});
+  let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock,.side,.after"))return;if(Date.now()-(it._swiped||0)<450)return;
+    if(it._px!=null&&Math.hypot(e.clientX-it._px,e.clientY-it._py)>12)return; // a drag, not a tap
+    if(it.deciding&&d.classList.contains("frozen")){d.classList.remove("frozen");void d.offsetWidth;d.classList.add("frozen");return}const now=Date.now();
     if(now-last<300){like(d,true,e)}else{setTimeout(()=>{if(Date.now()-last>=300)togglePlay(it)},310)}last=now});
   d.querySelector(".playbtn").onclick=()=>playCurrent(true);
   const lk=d.querySelector(".like");if(store.likes[d.dataset.key])lk.classList.add("on");
@@ -380,6 +423,11 @@ function addVideo(s,ep){
   d.querySelector(".shareb").onclick=()=>share(s,ep);
   d.querySelector(".stay").onclick=()=>cancelUpNext(it);
   d.querySelector(".go").onclick=()=>{cancelUpNext(it);goNext()};
+  d.querySelector(".cmb").onclick=()=>openComments(it);
+  if(p){swipeable(it);d.querySelectorAll(".side").forEach(b=>b.onclick=()=>decide(it,b.dataset.c));
+    d.querySelector(".vtb").onclick=()=>{if(store.votes[p.id])showPct(it);else toast("Decide in the last 5 seconds: swipe ⬅ or ➡",2400)};
+    if(store.votes[p.id])loadPct(it)}
+  cmCount(it);
 }
 function lockUI(it){let l=it.el.querySelector(".lock");
   if(!it.locked){if(l)l.remove();return}
@@ -392,34 +440,6 @@ function refreshLocks(){items.forEach(it=>{if(it.ep&&it.ep.bonus&&it.locked&&sto
 function like(d,on,e){const k=d.dataset.key;store.likes[k]=on;save();if(on){const it=items.find(x=>x.el===d);if(it)track("like",it)}d.querySelector(".like").classList.toggle("on",on);
   if(on&&e){const h=document.createElement("div");h.className="heart";h.textContent="❤️";const r=d.getBoundingClientRect();h.style.left=(e.clientX-r.left)+"px";h.style.top=(e.clientY-r.top)+"px";d.appendChild(h);setTimeout(()=>h.remove(),800)}}
 
-function addVote(s,ep){
-  const p=ep.poll,d=document.createElement("section");d.className="item card vote";d.dataset.key="vote-"+p.id;
-  d.innerHTML=`<div class="tag">YOU DECIDE</div><div class="q">${esc(p.q)}</div>
-   <button class="opt a" data-c="a"><div class="fill"></div><div class="l">A</div><span>${esc(p.a)}</span><div class="pc"></div></button>
-   <button class="opt b" data-c="b"><div class="fill"></div><div class="l">B</div><span>${esc(p.b)}</span><div class="pc"></div></button>
-   <div class="vnote">${nextEp(s,ep)?"Tap to choose. Your pick plays next.":"Tap to vote. The winning ending drops next."}</div>
-   ${nextEp(s,ep)?`<button class="btn watch">▶ Watch what happens</button>`:""}
-   ${s.next&&s.next.drop?`<div class="count">Voting closes in<b data-cd="${esc(s.next.drop)}">--:--:--</b></div>`:""}
-   ${W.ai?`<button class="btn ghost aiw">✍️ Write your own ending · 🪙 ${W.aiCost}</button>`:""}
-   <button class="btn sh">📣 Get friends to vote your way</button>`;
-  const it={el:d,type:"vote",s,ep};place(d,it);
-  const show=(r)=>{const tot=(r.a||0)+(r.b||0)||1;d.classList.add("voted");
-    ["a","b"].forEach(c=>{const o=d.querySelector(".opt."+c),pc=Math.round((r[c]||0)/tot*100);o.querySelector(".pc").textContent=pc+"%";o.querySelector(".fill").style.width=pc+"%";o.classList.toggle("mine",store.votes[p.id]===c)});
-    d.querySelector(".vnote").textContent=`${tot} vote${tot==1?"":"s"} so far · you picked ${store.votes[p.id].toUpperCase()}`};
-  d.querySelectorAll(".opt").forEach(o=>o.onclick=async()=>{
-    const first=!store.votes[p.id];store.votes[p.id]=o.dataset.c;
-    if(first){store.pts+=10;toast("+10 story points ⭐");track("vote",it);bumpStreak()}
-    const firstEver=first&&!store.votedOnce;store.votedOnce=true;save();pts();
-    if(firstEver)setTimeout(()=>openA2hs(true),1600);
-    chain(s,ep.n+1);rebranch(s,ep.n+1);d.classList.add("picked");
-    try{const r=await fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({poll:p.id,choice:o.dataset.c,device:store.device})});
-      if(!r.ok)throw 0;show(await r.json())}
-    catch(e){const r={a:0,b:0};r[o.dataset.c]=1;show(r)}});
-  if(store.votes[p.id]) fetch("/api/vote?poll="+encodeURIComponent(p.id)).then(r=>r.ok?r.json():Promise.reject()).then(show).catch(()=>show({[store.votes[p.id]]:1}));
-  d.querySelector(".sh").onclick=()=>share(s,ep,true);
-  const aw=d.querySelector(".aiw");if(aw)aw.onclick=()=>openAI(s,ep);
-  const w=d.querySelector(".watch");if(w)w.onclick=()=>{if(!store.votes[p.id]){toast("Pick A or B first 👆");return}chain(s,ep.n+1);const t=items.find(x=>x.type==="video"&&x.s===s&&x.ep.n===ep.n+1);if(t)t.el.scrollIntoView({behavior:"smooth"})};
-}
 function nextEp(s,ep){return (s.episodes||[]).some(e=>e.n===ep.n+1)}
 function rebranch(s,n){const i=items.findIndex(x=>x.type==="video"&&x.s===s&&x.ep.n===n);if(i<0)return;const it=items[i],ep=it.ep,b=brOf(s,ep);
   const pv=ep.br&&ep.br[b]&&ep.br[b].poster;if(pv){const pe=it.el.querySelector(".poster");if(pe)pe.style.backgroundImage=`url('${pv}')`}
@@ -448,6 +468,101 @@ function addAbout(){
   <small>Characters and stories are fictional. Animation and voices are made with code and AI-assisted tools.</small>`;
   feed.appendChild(d);items.push({el:d,type:"about"});
 }
+
+// ---- Swipe to Decide: the last 5 seconds of every episode. Left = A, right = B. Up/down = another video. ----
+function openDecide(it){if(it.deciding)return;it.deciding=true;it.el.classList.add("deciding");markMine(it);track("decide_open",it);
+  const b=it.ep.br||{};["a","b"].forEach(c=>{const x=b[c];if(x&&x.poster)new Image().src=x.poster}); // warm both branches
+  const nx=(it.s.episodes||[]).find(e=>e.n===it.ep.n+1);if(nx&&nx.br)["a","b"].forEach(c=>{const x=nx.br[c];if(x&&x.poster)new Image().src=x.poster})}
+function closeDecide(it){if(!it||!it.ep||!it.ep.poll)return;it.deciding=false;it.decided=false;it.el.classList.remove("deciding","frozen","fly-a","fly-b","dragging");
+  const st=it.el.querySelector(".stage");if(st)st.style.transform="";it.el.querySelectorAll(".flash,.after,.conf").forEach(x=>x.remove());setGlow(it,0)}
+function markMine(it){const m=store.votes[it.ep.poll.id];it.el.querySelectorAll(".side").forEach(b=>b.classList.toggle("mine",b.dataset.c===m))}
+function setGlow(it,dx){const w=it.el.clientWidth||360,g=Math.min(1,Math.abs(dx)/(w*.25));
+  const A=it.el.querySelector(".side.a"),B=it.el.querySelector(".side.b");if(!A)return;A.style.setProperty("--g",dx<0?g:0);B.style.setProperty("--g",dx>0?g:0)}
+function drag(it,dx){const st=it.el.querySelector(".stage");st.style.transform=dx?`translateX(${dx*.45}px) rotate(${dx*.035}deg)`:"";setGlow(it,dx)}
+function swipeable(it){const d=it.el;let x0=null,y0=0,dx=0,axis=null,pid=null;
+  d.addEventListener("pointerdown",e=>{if(!it.deciding||it.decided||e.target.closest(".rail,.lock,.after,.upnext"))return;x0=e.clientX;y0=e.clientY;dx=0;axis=null;pid=e.pointerId});
+  d.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!axis){if(Math.abs(mx)<10&&Math.abs(my)<10)return;axis=Math.abs(mx)>Math.abs(my)*1.2?"x":"y";if(axis==="x"){d.classList.add("dragging");try{d.setPointerCapture(pid)}catch(_){}}}
+    if(axis!=="x")return;e.preventDefault();dx=mx;drag(it,dx)});
+  const end=e=>{if(x0===null||e.pointerId!==pid)return;x0=null;if(axis!=="x")return;axis=null;d.classList.remove("dragging");it._swiped=Date.now();
+    if(Math.abs(dx)>(d.clientWidth||360)*.2)decide(it,dx<0?"a":"b");else drag(it,0)};
+  d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)}
+let actx=null;
+function whoosh(){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const n=actx.sampleRate*.35,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();
+  src.buffer=buf;f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(500,actx.currentTime);f.frequency.exponentialRampToValueAtTime(3000,actx.currentTime+.3);g.gain.value=.35;
+  src.connect(f).connect(g).connect(actx.destination);src.start()}catch(e){}}
+function confetti(it){for(let i=0;i<14;i++){const c=document.createElement("div");c.className="conf";c.textContent=["✨","🎉","💥","⭐"][i%4];
+  const a=Math.random()*Math.PI*2,r=90+Math.random()*120;c.style.setProperty("--x",Math.cos(a)*r+"px");c.style.setProperty("--y",Math.sin(a)*r+"px");c.style.setProperty("--r",(Math.random()*360|0)+"deg");
+  it.el.appendChild(c);setTimeout(()=>c.remove(),950)}}
+async function postVote(p,c){try{const r=await Promise.race([fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({poll:p.id,choice:c,device:store.device})}),new Promise((_,j)=>setTimeout(j,1500))]);
+  if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
+function pctOf(r,c){const t=(r.a||0)+(r.b||0);return t?Math.round((r[c]||0)/t*100):100}
+function setVt(it,r){const m=store.votes[it.ep.poll.id],e=it.el.querySelector(".vtn");if(e&&m&&r)e.textContent=pctOf(r,m)+"% "+(m==="a"?"⬅":"➡")}
+function loadPct(it){fetch("/api/vote?poll="+encodeURIComponent(it.ep.poll.id)).then(r=>r.ok?r.json():null).then(r=>{if(r){it._r=r;setVt(it,r)}}).catch(()=>{})}
+function showPct(it){const r=it._r,m=store.votes[it.ep.poll.id];if(!r){toast("You picked "+(m==="a"?"⬅ "+it.ep.poll.a:it.ep.poll.b+" ➡"));return}
+  const t=(r.a||0)+(r.b||0);toast(`${pctOf(r,"a")}% ⬅ ${it.ep.poll.a} · ${pctOf(r,"b")}% ${it.ep.poll.b} ➡ (${t} vote${t==1?"":"s"})`,3200)}
+async function decide(it,c){if(it.decided||!it.ep.poll)return;it.decided=true;const s=it.s,ep=it.ep,p=ep.poll;
+  const first=!store.votes[p.id];store.votes[p.id]=c;it.el.classList.remove("frozen");
+  if(first){store.pts+=10;track("vote",it);bumpStreak()}
+  engaged(s,ep); // a swipe counts as finishing the episode for "continue watching"
+  const firstEver=first&&!store.votedOnce;store.votedOnce=true;save();pts();markMine(it);
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}whoosh();
+  const v=vidFor(items.indexOf(it));if(v&&!v.paused)v.pause();
+  it.el.classList.add("fly-"+c);setGlow(it,0);
+  const nx=nextEp(s,ep);if(nx){chain(s,ep.n+1);rebranch(s,ep.n+1)}
+  const r=(await postVote(p,c))||(it._r?Object.assign({},it._r,{[c]:(it._r[c]||0)+(first?1:0)}):{a:c==="a"?1:0,b:c==="b"?1:0});it._r=r;setVt(it,r);
+  const pc=pctOf(r,c),tot=(r.a||0)+(r.b||0),f=document.createElement("div");f.className="flash";
+  f.innerHTML=`${pc}% chose this too<small>${tot} vote${tot==1?"":"s"} so far${first?" · +10 ⭐":""}</small>`;it.el.appendChild(f);
+  if(pc>=50)confetti(it);
+  if(items[curIdx]!==it)return;
+  if(nx){setTimeout(()=>{if(items[curIdx]!==it)return;const t=items.find(x=>x.type==="video"&&x.s===s&&x.ep.n===ep.n+1);if(t)t.el.scrollIntoView({behavior:"smooth"})},1100)}
+  else setTimeout(()=>{if(items[curIdx]!==it)return;f.remove();afterPanel(it,c,pc)},1300);
+  if(firstEver){store._a2hsNext=1;save()}}
+function afterPanel(it,c,pc){it.el.classList.remove("fly-a","fly-b");const s=it.s,ep=it.ep,p=ep.poll,a=document.createElement("div");a.className="after";
+  a.innerHTML=`<p>You picked <b>${c==="a"?"⬅ "+esc(p.a):esc(p.b)+" ➡"}</b> · ${pc}% agree.</p>
+   ${s.next&&s.next.drop?`<p style="margin-top:6px">The winning ending drops in<b class="cd" data-cd="${esc(s.next.drop)}">--:--:--</b></p>`:`<p style="margin-top:6px;opacity:.8">The winning ending is being made from your votes.</p>`}
+   <button class="btn sh">📣 Get friends to vote your way</button>
+   <button class="btn ghost cm2">💬 Tell everyone why</button>
+   ${W.ai?`<button class="btn ghost aiw">✍️ Write your own ending · 🪙 ${W.aiCost}</button>`:""}
+   <p class="fine" style="margin-top:8px">Swipe up for the next show</p>`;
+  it.el.appendChild(a);tick();if(store._a2hsNext){delete store._a2hsNext;save();setTimeout(()=>openA2hs(true),2500)} // asked once, never mid-episode
+  a.querySelector(".sh").onclick=()=>share(s,ep,true);a.querySelector(".cm2").onclick=()=>openComments(it);
+  const aw=a.querySelector(".aiw");if(aw)aw.onclick=()=>openAI(s,ep)}
+
+// ---- Comments: real viewers only. Pinned team questions and in-character lines come from catalog.json, clearly labelled. ----
+let cmIt=null,cmSort="top";
+const cmKey=it=>it.s.id+"-"+it.ep.n;
+function cmCount(it){fetch("/api/comments?k="+encodeURIComponent(cmKey(it))+"&n=1").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.total){const e=it.el.querySelector(".cmn");if(e)e.textContent=j.total}}).catch(()=>{})}
+function badge(side){return side==="a"?`<span class="bd a">⬅</span>`:side==="b"?`<span class="bd b">➡</span>`:""}
+function openComments(it){cmIt=it;const pins=(it.ep.pinned||[]);$("#cmTitle").textContent="Comments";$("#cmList").innerHTML=pins.map(x=>`<div class="cm pin"><div><div class="who">${esc(x.by)}<span class="bd ${x.kind==="character"?"char":"team"}">${x.kind==="character"?"Character":"AskFirst team"}</span></div><div class="t">${esc(x.t)}</div></div></div>`).join("")+`<div id="cmBody"><p class="fine">Loading…</p></div>`;
+  $("#cmText").placeholder=it.ep.poll&&!store.votes[it.ep.poll.id]?"Pick a side first, then tell us why":"Why did you swipe that way?";
+  openSheet("#cmts");loadComments()}
+async function loadComments(){const it=cmIt;if(!it)return;const box=$("#cmBody");
+  try{const r=await fetch("/api/comments?k="+encodeURIComponent(cmKey(it))+"&sort="+cmSort+"&device="+encodeURIComponent(store.device));const j=await r.json();
+    $("#cmTitle").textContent="Comments · "+(j.total||0);
+    if(!j.items||!j.items.length){box.innerHTML=`<p class="fine" style="text-align:center;margin:18px 0">No comments yet. Be the first.</p>`;return}
+    box.innerHTML=j.items.map(c=>`<div class="cm" data-id="${esc(c.id)}"><div><div class="who">${esc(c.name)}${badge(c.side)}</div><div class="t">${esc(c.t)}</div></div>
+      <div class="act"><button class="lk${c.liked?" on":""}">❤️ ${c.likes||0}</button><button class="rp">Report</button></div></div>`).join("");
+    box.querySelectorAll(".cm").forEach(el=>{const id=el.dataset.id;
+      el.querySelector(".lk").onclick=()=>cmAct(id,"like",el);el.querySelector(".rp").onclick=()=>{if(confirm("Report this comment?"))cmAct(id,"report",el)}})}
+  catch(e){box.innerHTML=`<p class="fine">Couldn't load comments.</p>`}}
+async function cmAct(id,action,el){try{const r=await fetch("/api/comments",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:cmKey(cmIt),id,action,device:store.device})});const j=await r.json();
+  if(action==="report"){el.remove();toast("Thanks. We'll take a look.");return}if(j.ok){const b=el.querySelector(".lk");b.classList.toggle("on",!!j.liked);b.textContent="❤️ "+(j.likes||0)}}catch(e){}}
+async function postComment(){const t=$("#cmText").value.trim();if(!t||!cmIt)return;const btn=$("#cmGo");btn.disabled=true;
+  try{const r=await fetch("/api/comments",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:cmKey(cmIt),t,device:store.device})});const j=await r.json();
+    if(!r.ok){toast(j.error||"Couldn't post. Try again.",2600)}else{$("#cmText").value="";track("comment",cmIt);cmSort="new";document.querySelectorAll("#cmts .tabs button").forEach(b=>b.classList.toggle("on",b.dataset.sort==="new"));await loadComments();cmCount(cmIt)}}
+  catch(e){toast("No connection. Try again.")}btn.disabled=false}
+$("#cmGo").onclick=postComment;$("#cmText").addEventListener("keydown",e=>{if(e.key==="Enter")postComment()});
+document.querySelectorAll("#cmts .tabs button").forEach(b=>b.onclick=()=>{cmSort=b.dataset.sort;document.querySelectorAll("#cmts .tabs button").forEach(x=>x.classList.toggle("on",x===b));loadComments()});
+
+// ---- bottom bar ----
+$("#navHome").onclick=()=>{closeSheet();const it=items[0];if(it)it.el.scrollIntoView({behavior:"smooth"})};
+$("#navShows").onclick=()=>{if(!CAT||!(CAT.series||[]).length){toast("The first shows drop soon 🎬",2200);return}
+  const L=$("#showsList");L.innerHTML="";CAT.series.forEach(s=>{const b=document.createElement("button");b.className="pack";
+    b.innerHTML=`<span><b>${esc(s.title)}</b><small>${esc(s.blurb||"")}</small></span><span class="pr">${store.prog[s.id]?"EP "+(store.prog[s.id]+1>(s.episodes||[]).length?store.prog[s.id]:store.prog[s.id]+1):"Watch"}</span>`;
+    b.onclick=()=>openEps(s);L.appendChild(b)});
+  L.className="packs";openSheet("#shows")};
 
 // ---- sharing (every link carries your referral code) ----
 function shareUrl(s,ep){return location.origin+"/?ref="+myRef+"#"+s.id+"-"+(ep?ep.n:1)}
@@ -494,14 +609,18 @@ const pool=[0,1,2].map(()=>{const v=document.createElement("video");
   v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.preload="metadata";v.disableRemotePlayback=true;v._i=-1;
   const it=()=>items[v._i];
   v.addEventListener("loadeddata",()=>v.classList.add("ready"));
+  v.addEventListener("loadedmetadata",()=>{const i=it();if(i&&i._seekEnd&&v.duration){v.currentTime=Math.max(0,v.duration-5.5);i._seekEnd=false}});
   v.addEventListener("playing",()=>{v.classList.add("ready");const i=it();if(!i)return;i.el.classList.remove("waiting","blocked","paused");
     if(i.t0&&!i.ttff){i.ttff=performance.now()-i.t0}
     if(!i.started){i.started=true;i.done=false;track("start",i,{ttff:i.ttff?Math.round(i.ttff):undefined})}});
   v.addEventListener("waiting",()=>{const i=it();if(i&&v._i===curIdx)i.el.classList.add("waiting")});
   v.addEventListener("timeupdate",()=>{const i=it();if(!i)return;const f=v.currentTime/v.duration||0;i.el.querySelector(".bar").style.width=(f*100)+"%";
     if(f>.5&&!i.half){i.half=true;bumpStreak()}
+    if(i.ep.poll&&v.duration&&v.duration-v.currentTime<=5&&!i.deciding&&v._i===curIdx)openDecide(i);
     if(f>=.95&&!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}});
-  v.addEventListener("ended",()=>{const i=it();if(!i||v._i!==curIdx)return;if(!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}onEnded(i)});
+  v.addEventListener("ended",()=>{const i=it();if(!i||v._i!==curIdx)return;if(!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}
+    if(i.ep.poll){if(!i.deciding)openDecide(i);if(!i.decided)i.el.classList.add("frozen");return} // hard rule: the episode freezes on the choice; never auto-picks
+    onEnded(i)});
   return v});
 const isVid=i=>items[i]&&items[i].type==="video"&&!items[i].locked;
 function nearVid(from,dir){for(let i=from+dir;i>=0&&i<items.length;i+=dir){if(isVid(i))return i;if(Math.abs(i-from)>3)break}return -1}
@@ -509,7 +628,7 @@ function assignPool(c){
   const want=[isVid(c)?c:-1,nearVid(c,1),nearVid(c,-1)].filter((x,k,a)=>x>=0&&a.indexOf(x)===k);
   const free=pool.filter(v=>!want.includes(v._i));
   want.forEach((idx,rank)=>{let v=pool.find(p=>p._i===idx);const it=items[idx];
-    if(!v){v=free.shift();if(!v)return;v.pause();v.classList.remove("ready");v._i=idx;v.src=srcFor(it);it.el.insertBefore(v,it.el.querySelector(".spin"));v.preload=rank<2?"auto":"metadata";v.load()}
+    if(!v){v=free.shift();if(!v)return;v.pause();v.classList.remove("ready");v._i=idx;v.src=srcFor(it);it.el.querySelector(".stage").appendChild(v);v.preload=rank<2?"auto":"metadata";v.load()}
     else if(rank<2&&v.preload!=="auto"){v.preload="auto";if(v.readyState<2)v.load()}
     if(idx!==c&&!v.paused)v.pause()});
   // warm the next two posters so the swipe after this one is instant too
@@ -528,14 +647,14 @@ function togglePlay(it){const v=vidFor(items.indexOf(it));if(!v)return;
   if(v.paused){it.el.classList.remove("paused");if(muted){muted=false;$("#sound").hidden=true}playCurrent(true)}
   else{v.pause();it.el.classList.add("paused")}}
 function setCurrent(i){if(i===curIdx)return;const prev=items[curIdx];
-  if(prev){cancelUpNext(prev);const pv=vidFor(curIdx);
+  if(prev){cancelUpNext(prev);closeDecide(prev);const pv=vidFor(curIdx);
     if(prev.type==="video"&&prev.started&&!prev.done){const pc=pv&&pv.duration?Math.round(pv.currentTime/pv.duration*100):undefined;track("swipe",prev,{pct:pc});
       if(pc!==undefined&&pc<15){track("fastskip",prev);(prev.s.tags||[]).forEach(t=>store.taste[t]=(store.taste[t]||0)-0.5);save()}}
     if(pv){pv.pause()}prev.el.classList.remove("paused","blocked","waiting")}
   curIdx=i;const it=items[i];history.replaceState(null,"",location.pathname+location.search+"#"+it.el.dataset.key);
   assignPool(i);$("#sound").hidden=!(muted&&isVid(i));
   if(isVid(i)){const v=vidFor(i);it.started=false;it.done=false;it.half=it.half||false;it.t0=performance.now();it.ttff=0;
-    try{if(v.readyState>0)v.currentTime=0}catch(e){}playCurrent()}
+    try{if(v.readyState>0){v.currentTime=it._seekEnd&&v.duration?Math.max(0,v.duration-5.5):0;if(v.duration)it._seekEnd=false}}catch(e){}playCurrent()}
 }
 function goNext(){const it=items[curIdx+1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
 function onEnded(it){if(!autoplayOn()){it.el.classList.add("paused");return}
@@ -547,7 +666,8 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.inte
 document.addEventListener("visibilitychange",()=>{const v=vidFor(curIdx);if(!v)return;if(document.hidden)v.pause();else if(!items[curIdx].el.classList.contains("paused"))playCurrent()});
 $("#sound").onclick=()=>{muted=false;$("#sound").hidden=true;const v=vidFor(curIdx);if(v){v.muted=false;items[curIdx].el.classList.remove("blocked","paused");playCurrent(true)}};
 document.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();goNext()}if(e.key==="ArrowUp"){e.preventDefault();const it=items[curIdx-1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
-  if(e.key===" "&&items[curIdx]&&items[curIdx].type==="video"){e.preventDefault();togglePlay(items[curIdx])}});
+  if(e.key===" "&&items[curIdx]&&items[curIdx].type==="video"){e.preventDefault();togglePlay(items[curIdx])}
+  const ci=items[curIdx];if(ci&&ci.deciding&&!ci.decided&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();decide(ci,e.key==="ArrowLeft"?"a":"b")}});
 
 // ---- boot ----
 const catalogP=fetch("/feed/catalog.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
@@ -559,6 +679,7 @@ async function start(){if(started)return;started=true;
   build();renderInvites();pts();coins();claimPaid();afterGoogle();setTimeout(checkin,2500);renderStreak();tick();setInterval(tick,1000);
   items.forEach(i=>io.observe(i.el));
   const h=decodeURIComponent(location.hash.slice(1));{const m=h.match(/^(.+)-(\d+)$/),hs=m&&CAT.series.find(x=>x.id===m[1]);if(hs){if(!hasEp(hs,+m[2])&&!items.some(x=>x.s===hs)){}for(let k=2;k<=+m[2];k++)chain(hs,k)}}const t=h&&items.findIndex(i=>i.el.dataset.key===h);
+  if(new URL(location.href).searchParams.get("at")==="decide"){const ti=items[t>0?t:0];if(ti&&ti.ep&&ti.ep.poll)ti._seekEnd=true}
   if(t>0){items[t].el.scrollIntoView()}
   setCurrent(t>0?t:0); // start at once instead of waiting for the observer's first callback
   if(store._newRef){delete store._newRef;save();setTimeout(()=>toast("🎁 Your friend's link unlocked a bonus scene for you both!",3200),800);track("ref")}
