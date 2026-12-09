@@ -4,6 +4,7 @@ import { stripe } from "@/lib/stripe";
 import { count } from "@/lib/redis";
 import { DEV_RE, hasBought, packById } from "@/lib/wallet";
 import { walletFor } from "@/lib/viewer";
+import { BLOCKED, countryOf, localCents, multOf } from "@/lib/pricing";
 
 export const runtime = "nodejs";
 
@@ -19,6 +20,9 @@ export async function POST(req: Request) {
   const device = String(b.device || "");
   const pack = packById(b.pack);
   if (!DEV_RE.test(device) || !pack) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  const country = countryOf(req);
+  if (BLOCKED.has(country)) return NextResponse.json({ error: "Sorry, payments aren't available in your country." }, { status: 451 });
+  const cents = localCents(pack.cents, multOf(country));
   const wallet = await walletFor(device);
   if (pack.id === "first" && (await hasBought(wallet))) {
     return NextResponse.json({ error: "The Starter deal is for your first purchase only." }, { status: 409 });
@@ -27,19 +31,21 @@ export async function POST(req: Request) {
   const origin = originOf(req);
   const desc = pack.days
     ? `Watch every episode for ${pack.days} days. One payment, never renews.`
-    : `${pack.credits}${pack.bonus ? ` + ${pack.bonus} bonus` : ""} credits. Unlock any episode for 10 credits ($0.50 or less). Credits don't expire.`;
+    : `${pack.credits}${pack.bonus ? ` + ${pack.bonus} bonus` : ""} credits. Unlock any episode for 10 credits. Credits don't expire.`;
   try {
     const s = await stripe<{ url: string }>("POST", "checkout/sessions", {
       mode: "payment",
       "line_items[0][quantity]": 1,
       "line_items[0][price_data][currency]": "usd",
-      "line_items[0][price_data][unit_amount]": pack.cents,
+      "line_items[0][price_data][unit_amount]": cents,
+      "adaptive_pricing[enabled]": "true", // show the local currency; the customer pays the FX cost
       "line_items[0][price_data][product_data][name]": `AskFirst ${pack.label}`,
       "line_items[0][price_data][product_data][description]": desc,
       "line_items[0][price_data][product_data][tax_code]": "txcd_10000000", // Stripe: electronically supplied services
       "metadata[kind]": "credits",
       "metadata[device]": device,
       "metadata[pack]": pack.id,
+      "metadata[country]": country,
       "metadata[wallet]": wallet,
       client_reference_id: wallet,
       success_url: `${origin}/?paid={CHECKOUT_SESSION_ID}${back}`,
