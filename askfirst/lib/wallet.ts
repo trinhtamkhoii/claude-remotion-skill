@@ -5,6 +5,7 @@ import { getRedis } from "@/lib/redis";
  * - The first FREE_EPISODES episodes of every series are free.
  * - Each later episode costs EPISODE_COST credits to unlock, once, forever.
  * - An Unlimited pass (7 or 30 days, paid once, never auto-renews) unlocks everything while it lasts.
+ * - A subscription (weekly / monthly, auto-renews, 30% cheaper than the passes) extends the same pass to each paid period's end.
  * Wallet IDs are "d:<device id>" (guest) for now; signed-in accounts can merge into "u:<user id>" later.
  */
 export const FREE_EPISODES = Number(process.env.FREE_EPISODES ?? 3);
@@ -21,6 +22,14 @@ export const PACKS: Pack[] = [
 ];
 export const packById = (id: unknown) => PACKS.find((p) => p.id === id);
 
+export type Sub = { id: string; label: string; cents: number; interval: "week" | "month"; save: number; tag?: string };
+export const SUBS: Sub[] = [
+  { id: "sub_week", label: "Weekly", cents: 489, interval: "week", save: 30 },
+  { id: "sub_month", label: "Monthly", cents: 1399, interval: "month", save: 30, tag: "Best value" },
+];
+export const subById = (id: unknown) => SUBS.find((s) => s.id === id);
+export const WALLET_RE = /^(u:[0-9a-f]{24}|d:[a-zA-Z0-9-]{8,64})$/;
+
 /** Has this wallet bought anything yet? (The Starter pack is for first purchases only.) */
 export async function hasBought(w: string): Promise<boolean> {
   const r = getRedis();
@@ -30,17 +39,18 @@ export async function hasBought(w: string): Promise<boolean> {
 export const DEV_RE = /^[a-zA-Z0-9-]{8,64}$/;
 export const KEY_RE = /^[a-z0-9-]{1,60}:[0-9]{1,4}$/; // "silent-wife:4"
 
-const k = (w: string) => ({ bal: `wal:${w}:bal`, unl: `wal:${w}:unl`, pass: `wal:${w}:pass`, bought: `wal:${w}:bought` });
+const k = (w: string) => ({ bal: `wal:${w}:bal`, unl: `wal:${w}:unl`, pass: `wal:${w}:pass`, bought: `wal:${w}:bought`, sub: `wal:${w}:sub` });
 
-export type WalletState = { credits: number; unlocked: string[]; passUntil: number; free: number; cost: number; firstBuy: boolean };
+export type WalletState = { credits: number; unlocked: string[]; passUntil: number; free: number; cost: number; firstBuy: boolean; subActive: boolean };
 
 export async function walletState(w: string): Promise<WalletState> {
   const r = getRedis();
   const base = { free: FREE_EPISODES, cost: EPISODE_COST };
-  if (!r) return { credits: 0, unlocked: [], passUntil: 0, firstBuy: true, ...base };
+  if (!r) return { credits: 0, unlocked: [], passUntil: 0, firstBuy: true, subActive: false, ...base };
   const K = k(w);
-  const [bal, unl, pass, bought] = await Promise.all([r.get<number>(K.bal), r.smembers(K.unl), r.get<number>(K.pass), r.get(K.bought)]);
-  return { credits: Number(bal) || 0, unlocked: unl as string[], passUntil: Number(pass) || 0, firstBuy: !bought, ...base };
+  const [bal, unl, pass, bought, sub] = await Promise.all([r.get<number>(K.bal), r.smembers(K.unl), r.get<number>(K.pass), r.get(K.bought), r.get(K.sub)]);
+  const passUntil = Number(pass) || 0;
+  return { credits: Number(bal) || 0, unlocked: unl as string[], passUntil, firstBuy: !bought, subActive: Boolean(sub) && passUntil > Date.now(), ...base };
 }
 
 export function isFree(key: string): boolean {
@@ -98,6 +108,27 @@ export async function grant(w: string, pack: Pack, sessionId: string): Promise<b
   await r.set(K.bought, 1);
   await r.incrby(`stat:revenue_cents`, pack.cents);
   return true;
+}
+
+/** A subscription period was paid: unlock everything until `endMs` (never shortens a longer pass) and remember the sub. */
+export async function extendSub(w: string, subId: string, endMs: number): Promise<void> {
+  const r = getRedis();
+  if (!r) return;
+  const K = k(w);
+  const cur = Number(await r.get<number>(K.pass)) || 0;
+  if (endMs > cur) await r.set(K.pass, endMs);
+  await Promise.all([r.set(K.sub, subId), r.set(K.bought, 1)]);
+}
+
+/** The subscription id on this wallet, if any (for the billing portal). */
+export async function subOf(w: string): Promise<string | null> {
+  return ((await getRedis()?.get<string>(k(w).sub)) as string | null) ?? null;
+}
+
+/** Subscription ended: forget it (the period already paid for stays unlocked). */
+export async function endSub(w: string, subId: string): Promise<void> {
+  const r = getRedis();
+  if (r && (await r.get(k(w).sub)) === subId) await r.del(k(w).sub);
 }
 
 /** Free credits (sign-up bonus, invited friends, daily check-in). */

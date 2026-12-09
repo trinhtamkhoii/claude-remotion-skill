@@ -1,4 +1,4 @@
-import { PACKS, type Pack } from "@/lib/wallet";
+import { PACKS, SUBS, type Pack, type Sub } from "@/lib/wallet";
 
 /**
  * Regional prices, YouTube-style: cheaper where incomes are lower. Stripe Adaptive Pricing then shows
@@ -29,4 +29,9 @@ export function localCents(cents: number, m: number): number {
 export function packsFor(country: string): Pack[] {
   const m = multOf(country);
   return PACKS.map((p) => ({ ...p, cents: localCents(p.cents, m) }));
+}
+
+export function subsFor(country: string): Sub[] {
+  const m = multOf(country);
+  return SUBS.map((s) => ({ ...s, cents: localCents(s.cents, m) }));
 }
