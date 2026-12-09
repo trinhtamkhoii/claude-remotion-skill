@@ -11,9 +11,11 @@ export const dynamic = "force-dynamic";
  * Counts only: no device id, IP or user agent is stored.
  */
 const EVENTS = new Set(["start", "complete", "swipe", "vote", "share", "install", "ref", "fastskip", "unlock", "unlock_try", "shop_open",
-  "checkout", "paid", "signup", "login", "ai_open", "ai_ok", "google_start", "google_ok", "like", "comment", "decide_open", "soon_view", "tab_entertain", "tab_learn", "seek", "skip_end", "story_next", "story_prev", "save", "hold_2x", "flip_ending", "speed_0.75", "speed_1", "speed_1.25", "speed_1.5", "speed_2"]);
+  "checkout", "paid", "signup", "login", "ai_open", "ai_ok", "google_start", "google_ok", "like", "comment", "decide_open", "soon_view", "tab_entertain", "tab_learn", "seek", "skip_end", "story_next", "story_prev", "save", "hold_2x", "flip_ending", "manage_sub", "speed_0.75", "speed_1", "speed_1.25", "speed_1.5", "speed_2"]);
 // All-time per-series counters feed the ranking in /api/feed.
-const RANK_EVENTS: Record<string, string> = { start: "impr", complete: "complete", vote: "vote", share: "share", unlock: "unlock", fastskip: "fastskip", like: "like" };
+const RANK_EVENTS: Record<string, string> = { start: "impr", complete: "complete", vote: "vote", share: "share", unlock: "unlock", fastskip: "fastskip", like: "like", save: "save", comment: "comment", flip_ending: "flip" };
+// Whole-story signals (count the same whichever episode they happen on).
+const STORY_LEVEL = new Set(["save", "comment", "flip"]);
 const SERIES_RE = /^[a-z0-9-]{1,40}$/;
 const EP_RE = /^[a-z0-9]{1,8}$/;
 const KEEP_SECONDS = 400 * 86400;
@@ -38,7 +40,7 @@ export async function POST(req: Request) {
     jobs.push(r.hincrby(key, `${e}:${s}:${ep}`, 1));
     const f = RANK_EVENTS[e];
     // Episode 1 events judge the series' hook; later-episode "start" means the viewer continued.
-    if (f) jobs.push(r.hincrby(`fs:${s}`, ep === "1" ? f : f === "impr" ? "cont" : f + "_later", 1));
+    if (f) jobs.push(r.hincrby(`fs:${s}`, STORY_LEVEL.has(f) || ep === "1" ? f : f === "impr" ? "cont" : f + "_later", 1));
   }
   const ttff = Number(body.ttff);
   if (e === "start" && Number.isFinite(ttff) && ttff > 0) {
