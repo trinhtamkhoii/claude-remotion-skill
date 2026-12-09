@@ -12,7 +12,8 @@ W, H, FPS = 1080, 1920, 30
 D = os.path.dirname(os.path.abspath(__file__))
 TF = {k: skia.Typeface.MakeFromFile(os.path.join(D, "fonts", f)) for k, f in
       [("bold", "Poppins-ExtraBold.ttf"), ("black", "Poppins-Black.ttf"), ("anton", "Anton-Regular.ttf")]}
-EMO = skia.Typeface("Apple Color Emoji")
+EMO = next((t for t in (skia.Typeface(n) for n in ("Apple Color Emoji", "Noto Color Emoji"))
+            if t and "Emoji" in t.getFamilyName()), skia.Typeface("Apple Color Emoji"))  # Mac or Linux
 INK = (22, 22, 28)
 LIME = (190, 242, 40)
 RED = (255, 64, 72)
