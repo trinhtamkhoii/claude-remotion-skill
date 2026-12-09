@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * Counts only: no device id, IP or user agent is stored.
  */
 const EVENTS = new Set(["start", "complete", "swipe", "vote", "share", "install", "ref", "fastskip", "unlock", "unlock_try", "shop_open",
-  "checkout", "paid", "signup", "login", "ai_open", "ai_ok", "google_start", "google_ok", "like", "comment", "decide_open", "soon_view", "tab_entertain", "tab_learn", "seek", "skip_end", "story_next", "story_prev", "save", "hold_2x", "speed_0.75", "speed_1", "speed_1.25", "speed_1.5", "speed_2"]);
+  "checkout", "paid", "signup", "login", "ai_open", "ai_ok", "google_start", "google_ok", "like", "comment", "decide_open", "soon_view", "tab_entertain", "tab_learn", "seek", "skip_end", "story_next", "story_prev", "save", "hold_2x", "flip_ending", "speed_0.75", "speed_1", "speed_1.25", "speed_1.5", "speed_2"]);
 // All-time per-series counters feed the ranking in /api/feed.
 const RANK_EVENTS: Record<string, string> = { start: "impr", complete: "complete", vote: "vote", share: "share", unlock: "unlock", fastskip: "fastskip", like: "like" };
 const SERIES_RE = /^[a-z0-9-]{1,40}$/;
