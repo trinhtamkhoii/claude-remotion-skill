@@ -32,8 +32,7 @@ async function capped(key: string, max: number) {
   if (n === 1) await r.expire(k, 86400);
   return n <= max;
 }
-const PROMPT_URL =
-  "https://raw.githubusercontent.com/trinhtamkhoii/claude-remotion-skill/claude/million-daily-profit-strategy-cekpma/studio/writer_prompt.txt";
+const RAW = "https://raw.githubusercontent.com/trinhtamkhoii/claude-remotion-skill/claude/million-daily-profit-strategy-cekpma/studio/";
 const DAILY_MAX = 12;
 let client: Anthropic | null = null;
 
@@ -42,8 +41,10 @@ export async function POST(req: Request) {
   const raw = await req.text();
   if (raw.length > 80_000) return NextResponse.json({ error: "too big" }, { status: 413 });
   let msgs: { role: "user" | "assistant"; content: string }[];
+  let promptUrl = RAW + "writer_prompt.txt";
   try {
     const j = JSON.parse(raw);
+    if (j.side === "learn") promptUrl = RAW + "learn_prompt.txt";
     if (j.task === "translate") return translate(j);
     msgs = (j.messages || []).slice(0, 8).map((m: { role: string; content: unknown }) => ({
       role: m.role === "assistant" ? "assistant" : "user",
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
 
   if (!(await capped("studio", DAILY_MAX))) return NextResponse.json({ error: "daily limit" }, { status: 429 });
 
-  const system = await fetch(PROMPT_URL, { cache: "no-store" }).then((x) => (x.ok ? x.text() : ""));
+  const system = await fetch(promptUrl, { cache: "no-store" }).then((x) => (x.ok ? x.text() : ""));
   if (!system) return NextResponse.json({ error: "prompt missing" }, { status: 502 });
 
   client ??= new Anthropic();
