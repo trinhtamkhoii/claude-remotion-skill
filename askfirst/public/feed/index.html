@@ -733,6 +733,9 @@ const catalogP=fetch("/feed/catalog.json",{cache:"no-cache"}).then(r=>{if(!r.ok)
 async function start(){if(started)return;started=true;
   try{CAT=await catalogP}catch(e){$("#err").style.display="flex";return}
   await Promise.race([loadWallet(),new Promise(r=>setTimeout(r,1500))]);
+  {const ql=new URL(location.href).searchParams.get("lang");if(ql&&/^[a-z]{2}$/.test(ql)){store.lang=ql;save()}
+   const lg=store.lang||(navigator.language||"en").slice(0,2).toLowerCase(),hm=decodeURIComponent(location.hash.slice(1)).match(/^(.+)-\d+$/),all=CAT.series||[];
+   const mine=all.filter(x=>(x.lang||"en")===lg||(hm&&x.id===hm[1]));CAT.series=mine.length?mine:all.filter(x=>(x.lang||"en")==="en");document.documentElement.lang=lg}
   if(!(CAT.series||[]).length){showSoon();return}
   try{const r=await Promise.race([fetch("/api/feed").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,1200))]);(r.ranked||[]).forEach(x=>RANK[x.id]=x.score)}catch(e){}
   build();renderInvites();pts();coins();claimPaid();afterGoogle();setTimeout(checkin,2500);renderStreak();tick();setInterval(tick,1000);
