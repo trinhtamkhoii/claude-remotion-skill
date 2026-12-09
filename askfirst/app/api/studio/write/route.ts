@@ -45,9 +45,16 @@ export async function POST(req: Request) {
   if (!system) return NextResponse.json({ error: "prompt missing" }, { status: 502 });
 
   client ??= new Anthropic();
-  const msg = await client.messages
-    .stream({ model: "claude-opus-5-5", max_tokens: 32000, system, output_config: { effort: "high" }, messages: msgs })
-    .finalMessage();
+  let msg: Anthropic.Message;
+  try {
+    msg = await client.messages
+      .stream({ model: "claude-opus-5-5", max_tokens: 32000, system, output_config: { effort: "high" }, messages: msgs })
+      .finalMessage();
+  } catch (e) {
+    // Report the reason (status + API message; never contains the key) so the daily job's log shows it.
+    const err = e as { status?: number; message?: string };
+    return NextResponse.json({ error: "claude", status: err.status ?? null, detail: String(err.message ?? e).slice(0, 500) }, { status: 502 });
+  }
   if (msg.stop_reason === "refusal") return NextResponse.json({ error: "refused" }, { status: 422 });
   const text = msg.content.map((b) => (b.type === "text" ? b.text : "")).join("");
   return NextResponse.json({ text });
