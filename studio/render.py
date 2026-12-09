@@ -77,6 +77,7 @@ class Episode:
         self.s = json.load(open(path))
         LANG = self.s.get("lang", "en")
         UI.update(self.s.get("ui", {}))
+        self.reel = bool(self.s.get("reel"))  # social-first layout: safe zones, minimal HUD, comment CTA
         self.cast = {}
         for name, c in self.s["cast"].items():
             self.cast[name] = Char(c["look"])
@@ -112,7 +113,7 @@ class Episode:
             t += sg["dur"]
         self.vote_t0 = t
         self.vote_wav = A.voice(s["vote"]["say"], s["cast"][s["vote"].get("who", "NARRATOR")]["voice"]) if s.get("vote") else None
-        self.total = t + (max(4.5, len(self.vote_wav) / A.SR + 1.6) if s.get("vote") else 0.5)
+        self.total = t + (max(6.0 if self.reel else 4.5, len(self.vote_wav) / A.SR + 2.2) if s.get("vote") else 0.5)
         self.segs = segs
         # last expression change per char for squash
         self.face_change = {}
@@ -180,6 +181,8 @@ class Episode:
         ln = sg["ln"]
         z = 1.12 + 0.07 * ease(lt / max(sg["dur"], 0.1))
         cx, cy = W / 2, 1260
+        if self.reel and ln.get("hook"):
+            cy = 1090  # drop the cast below the headline band so faces stay visible
         foc = ln.get("focus")
         if foc and foc in sg["stage"]:
             k = ease(lt / 0.5)
@@ -237,7 +240,7 @@ class Episode:
         cv.save()
         cv.translate(0, (1 - k) * 1400)
         cv.drawRect(skia.Rect(0, 0, W, H), P((0, 0, 0), alpha=int(140 * k)))
-        x0, y0, x1, y1 = 150, 300, 930, 1650
+        x0, y0, x1, y1 = (110, 300, 900, 1480) if self.reel else (150, 300, 930, 1650)
         body = skia.RRect.MakeRectXY(skia.Rect(x0, y0, x1, y1), 70, 70)
         cv.drawRRect(body, P((22, 20, 30))); cv.drawRRect(body, P(GOLD, 5, alpha=120))
         scr = skia.RRect.MakeRectXY(skia.Rect(x0 + 24, y0 + 24, x1 - 24, y1 - 24), 52, 52)
@@ -249,7 +252,8 @@ class Episode:
         text(cv, ph["from"][0], W / 2, y0 + 118, font("black", 48), stroke=0)
         text(cv, ph["from"], W / 2, y0 + 190, font("xb", 34), fill=(30, 30, 40), stroke=0)
         y = y0 + 260
-        f = font("semi", 46)
+        f = font("xb" if self.reel else "semi", 54 if self.reel else 46)
+        lh = 70 if self.reel else 62
         for i, m in enumerate(ph["msgs"]):
             ts = 0.9 + i * 1.1
             if lt < ts - 0.6:
@@ -266,20 +270,20 @@ class Episode:
                 break
             words = m["t"].split(); lines = []; cur = ""
             for w_ in words:
-                if MT(f, cur + " " + w_) > 520 and cur:
+                if MT(f, cur + " " + w_) > 560 and cur:
                     lines.append(cur); cur = w_
                 else:
                     cur = (cur + " " + w_).strip()
             lines.append(cur)
             bw = max(MT(f, l) for l in lines) + 64
-            bh = len(lines) * 62 + 40
+            bh = len(lines) * lh + 40
             pk = overshoot((lt - ts) / 0.25)
             bx = x1 - 60 - bw if me else x0 + 60
             cv.save(); cv.translate(bx + (bw if me else 0), y + bh); cv.scale(pk, pk); cv.translate(-(bx + (bw if me else 0)), -(y + bh))
             col = (10, 132, 255) if me else (228, 228, 236)
             cv.drawRRect(skia.RRect.MakeRectXY(skia.Rect(bx, y, bx + bw, y + bh), 38, 38), P(col))
             for j, l in enumerate(lines):
-                ds(cv, l, bx + 32, y + 66 + j * 62, f, P((255, 255, 255) if me else (20, 20, 28)))
+                ds(cv, l, bx + 32, y + 66 + j * lh, f, P((255, 255, 255) if me else (20, 20, 28)))
             cv.restore()
             y += bh + 26
         cv.restore()
@@ -298,18 +302,21 @@ class Episode:
         words = ch[i]
         k = (lt - bounds[i]) / 0.2
         sc = overshoot(k) if k < 1 else 1
-        f = font("black", 104)
+        CX = 490 if self.reel else W / 2  # reel: keep clear of the right-side like/comment rail
+        maxw = 840 if self.reel else 980
+        base = 112 if self.reel else 104
+        f = font("black", base)
         disp = [w.replace("*", "").upper() for w in words]
         hls = ["*" in w for w in words]
         spaces = 0 if LANG in NOSPACE else MT(f, " ")
         widths = [MT(f, w) for w in disp]
         total = sum(widths) + spaces * (len(disp) - 1)
-        y = 1500
-        fs = 104
-        if total > 980:
-            fs = int(104 * 980 / total); f = font("black", fs); widths = [MT(f, w) for w in disp]; spaces = 0 if LANG in NOSPACE else MT(f, " "); total = sum(widths) + spaces * (len(disp) - 1)
-        cv.save(); cv.translate(W / 2, y - fs / 3); cv.scale(sc, sc); cv.translate(-W / 2, -(y - fs / 3))
-        x = W / 2 - total / 2
+        y = 1330 if self.reel else 1500  # reel: above the caption/username zone (bottom ~20%)
+        fs = base
+        if total > maxw:
+            fs = int(base * maxw / total); f = font("black", fs); widths = [MT(f, w) for w in disp]; spaces = 0 if LANG in NOSPACE else MT(f, " "); total = sum(widths) + spaces * (len(disp) - 1)
+        cv.save(); cv.translate(CX, y - fs / 3); cv.scale(sc, sc); cv.translate(-CX, -(y - fs / 3))
+        x = CX - total / 2
         for w, raw, wd in zip(disp, words, widths):
             hl = "*" in raw
             text(cv, w, x, y, f, fill=YELLOW if hl else (255, 255, 255), stroke=18, align="left")
@@ -323,11 +330,19 @@ class Episode:
             tag = self.s["cast"][name].get("label", name) + (" " + UI["thinking"] if who.endswith("_VO") else "")
             ft = font("xb", 40)
             tw = MT(ft, tag)
-            r = skia.RRect.MakeRectXY(skia.Rect(W / 2 - tw / 2 - 26, y - fs - 70, W / 2 + tw / 2 + 26, y - fs - 10), 30, 30)
+            r = skia.RRect.MakeRectXY(skia.Rect(CX - tw / 2 - 26, y - fs - 70, CX + tw / 2 + 26, y - fs - 10), 30, 30)
             cv.drawRRect(r, P(col)); cv.drawRRect(r, P(INK, 6))
-            text(cv, tag, W / 2, y - fs - 25, ft, fill=(255, 255, 255), stroke=0)
+            text(cv, tag, CX, y - fs - 25, ft, fill=(255, 255, 255), stroke=0)
 
     def hud(self, cv, T):
+        if self.reel:  # the app draws its own UI: just a small watermark below the top tabs
+            if self.segs[0]["ln"].get("hook") and T < self.segs[0]["dur"]:
+                return
+            f = font("xb", 34)
+            brand = self.s.get("brand", "askfirst.now")
+            ds(cv, brand, 48, 262, f, P(INK, 8, alpha=150))
+            ds(cv, brand, 48, 262, f, P((255, 255, 255), alpha=200))
+            return
         cv.drawRect(skia.Rect(0, 0, W * min(1, T / self.total), 12), P((255, 77, 109)))
         brand = self.s.get("brand", "askfirst.now")
         f = font("xb", 36)
@@ -343,10 +358,11 @@ class Episode:
 
     def hook_overlay(self, cv, sg, lt):
         h = sg["ln"]
-        cv.drawRect(skia.Rect(0, 0, W, 760), P((0, 0, 0), alpha=150))
-        y = 330
+        cv.drawRect(skia.Rect(0, 0, W, 800), P((0, 0, 0), alpha=150))
+        y = 360 if self.reel else 330
+        gap = 0.12 if self.reel else 0.25
         for i, row in enumerate(h["headline"]):
-            k = overshoot((lt - i * 0.25) / 0.25)
+            k = overshoot((lt - i * gap) / 0.2)
             if k <= 0:
                 continue
             f = font("black", 112 if len(row) < 14 else int(112 * 14 / len(row)))
@@ -354,12 +370,22 @@ class Episode:
             text(cv, row.replace("*", ""), W / 2, y, f, fill=YELLOW if "*" in row else (255, 255, 255), stroke=20)
             cv.restore()
             y += 130
+        if self.reel and self.s.get("part") and lt > 0.5:
+            k = overshoot((lt - 0.5) / 0.25)
+            lab = f'PART {self.s["part"]}'
+            ft = font("black", 40); tw = MT(ft, lab); py = 230
+            cv.save(); cv.translate(W / 2, py); cv.scale(k, k); cv.translate(-W / 2, -py)
+            r = skia.RRect.MakeRectXY(skia.Rect(W / 2 - tw / 2 - 28, py - 34, W / 2 + tw / 2 + 28, py + 32), 33, 33)
+            cv.drawRRect(r, P(YELLOW)); text(cv, lab, W / 2, py + 14, ft, fill=INK, stroke=0)
+            cv.restore()
         # first-person VO caption under headline
         if lt > sg["dur"] - 0.45:
             a = int(255 * (lt - (sg["dur"] - 0.45)) / 0.45)
             cv.drawRect(skia.Rect(0, 0, W, H), P((255, 255, 255), alpha=a))
 
     def vote(self, cv, T):
+        if self.reel:
+            return self.vote_reel(cv, T)
         v = self.s["vote"]; lt = T - self.vote_t0
         cv.drawRect(skia.Rect(0, 0, W, H), P((10, 8, 20), alpha=int(min(1, lt / 0.3) * 215)))
         k = overshoot(lt / 0.35)
@@ -395,6 +421,45 @@ class Episode:
             text(cv, UI["vote_at"] + " " + self.s.get("brand", "askfirst.now").upper(), W / 2, 1468, font("black", 54), fill=INK, stroke=0)
             cv.restore()
             text(cv, UI["drops"], W / 2, 1590, font("xb", 44), stroke=10)
+
+    def vote_reel(self, cv, T):
+        """End card for TikTok/Reels: 2 colours, everything inside the safe zone (x 60-900, y 300-1480)."""
+        v = self.s["vote"]; lt = T - self.vote_t0
+        cv.drawRect(skia.Rect(0, 0, W, H), P((10, 8, 20), alpha=int(min(1, lt / 0.3) * 225)))
+        CX = 480
+        k = overshoot(lt / 0.35)
+        cv.save(); cv.translate(CX, 430); cv.scale(k, k); cv.translate(-CX, -430)
+        text(cv, UI["decide"], CX, 450, font("black", 136), fill=YELLOW, stroke=22)
+        text(cv, v["q"], CX, 550, font("xb", 52), stroke=12)
+        cv.restore()
+        for i, (lab, opt, bg, fg) in enumerate((("A", v["a"], (255, 255, 255), INK), ("B", v["b"], YELLOW, INK))):
+            kk = overshoot((lt - 0.4 - i * 0.2) / 0.3)
+            if kk <= 0:
+                continue
+            y = 660 + i * 280
+            cv.save(); cv.translate(CX, y + 110); cv.scale(kk, kk); cv.translate(-CX, -(y + 110))
+            r = skia.RRect.MakeRectXY(skia.Rect(60, y, 900, y + 220), 44, 44)
+            cv.drawRRect(r, P(bg)); cv.drawRRect(r, P(INK, 8))
+            cv.drawCircle(160, y + 110, 64, P(INK))
+            text(cv, lab, 160, y + 140, font("black", 86), fill=bg, stroke=0)
+            f = font("black", 52); words = opt.split(); ls = []; cur = ""
+            for w_ in words:
+                if MT(f, cur + " " + w_) > 640 and cur:
+                    ls.append(cur); cur = w_
+                else:
+                    cur = (cur + " " + w_).strip()
+            ls.append(cur)
+            for j, l in enumerate(ls):
+                ds(cv, l, 250, y + 128 - (len(ls) - 1) * 33 + j * 66, f, P(fg))
+            cv.restore()
+        if lt > 1.0:
+            pulse = 1 + 0.05 * math.sin(lt * 8)
+            cv.save(); cv.translate(CX, 1300); cv.scale(pulse, pulse); cv.translate(-CX, -1300)
+            text(cv, "COMMENT  A  OR  B", CX, 1320, font("black", 76), fill=(255, 255, 255), stroke=16)
+            cv.restore()
+        if lt > 1.6:
+            a = int(255 * min(1, (lt - 1.6) / 0.4))
+            text(cv, "Follow for Part 2  ·  " + self.s.get("brand", "askfirst.now"), CX, 1440, font("xb", 42), fill=YELLOW, stroke=10, alpha=a)
 
     def frame(self, T):
         surf = skia.Surface(W, H)
