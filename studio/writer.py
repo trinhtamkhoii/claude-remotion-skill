@@ -16,7 +16,7 @@ FACES = ["neutral", "smile", "laugh", "sad", "cry", "shock", "angry", "smug", "s
 PROPS = ["cake", "box", "phone", "phone_r", "cup", "cup_fall", "contract"]
 FX = ["rain", "splat", "bubble", "stamp", "emoji", "money", "speed", "flash", "dark", "bank"]
 SFX = ["boom", "whoosh", "scratch", "buzz", "ping", "slap", "riser"]
-EXAMPLE = os.path.join(D, "examples", "reel_fired_birthday.json")
+EXAMPLE = os.path.join(D, "reel_example.json")
 
 TROPES = [  # must fit the sets we can draw: office, party, rainy street, office tower
     "a boss takes credit for the hero's big project, then needs the hero to save the company",
