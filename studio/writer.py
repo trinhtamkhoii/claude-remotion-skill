@@ -148,11 +148,14 @@ SITE = os.environ.get("ASKFIRST_URL", "https://askfirst.now")
 
 
 def via_site(msgs):
-    import urllib.request
+    import urllib.request, urllib.error
     body = json.dumps({"messages": msgs}).encode()
     req = urllib.request.Request(SITE + "/api/studio/write", data=body, headers={"content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=320) as r:
-        return json.loads(r.read())["text"]
+    try:
+        with urllib.request.urlopen(req, timeout=320) as r:
+            return json.loads(r.read())["text"]
+    except urllib.error.HTTPError as e:
+        sys.exit(f"askfirst.now said {e.code}: {e.read()[:600].decode(errors='replace')}")
 
 
 def write_one(client, premise, example):
