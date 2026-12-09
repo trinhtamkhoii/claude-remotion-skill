@@ -52,6 +52,10 @@ button{font-family:inherit}
 /* top: logo only */
 #top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 12px 18px;display:flex;align-items:center;justify-content:center;z-index:15;pointer-events:none;background:linear-gradient(#0008,#0000)}
 #top .chip{display:none!important}
+#tabs{display:flex;gap:22px;pointer-events:auto}
+#tabs button{background:none;border:0;color:#fff;opacity:.6;font:800 17px/1 inherit;padding:6px 2px 8px;cursor:pointer;text-shadow:0 1px 3px #0009;position:relative;min-height:36px}
+#tabs button.on{opacity:1}
+#tabs button.on::after{content:"";position:absolute;left:25%;right:25%;bottom:0;height:3px;border-radius:2px;background:#fff}
 .logo{font-weight:900;letter-spacing:.4px;font-size:17px;white-space:nowrap;text-shadow:0 1px 3px #0008}.logo b{color:var(--ac)}
 .chip{pointer-events:auto;background:#ffffff26;border:0;color:#fff;border-radius:20px;padding:7px 11px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
 /* right rail */
@@ -221,7 +225,7 @@ button{font-family:inherit}
 </defs></svg>
 <div id="app"><div id="col">
   <div id="top">
-    <div class="logo">ASK<b>FIRST</b></div>
+    <div id="tabs" role="tablist"><button data-s="entertain" class="on" role="tab">Entertain</button><button data-s="learn" role="tab">Learn</button></div>
     <button class="chip" id="cdChip" hidden></button>
     <button class="chip" id="streakChip" hidden></button>
     <button class="chip" id="ptsChip">⭐ 0</button>
@@ -262,7 +266,7 @@ button{font-family:inherit}
 </div>
 <div class="sheet" id="a2hs"><h4 id="a2hsTitle">Never miss the next episode</h4><div id="a2hsBody"></div>
   <button class="btn ghost" id="a2hsClose" style="width:100%">Not now</button></div>
-<div id="gate"><h1>ASK<b>FIRST</b></h1><p>1-minute dramas where <b>you</b> decide what happens next.<br>Some stories include betrayal and family conflict.<br><br>How old are you?</p>
+<div id="gate"><h1>ASK<b>FIRST</b></h1><p>1-minute stories where <b>you</b> decide what happens next.<br>Some stories include betrayal and family conflict.<br><br>How old are you?</p>
   <button data-age="u13">Under 13</button><button data-age="13-17">13 to 17</button><button data-age="18+">18 or older</button></div>
 <div id="toast"></div>
 <script>
@@ -424,7 +428,18 @@ async function afterGoogle(){if(!store._linkAfter)return;delete store._linkAfter
     if(j.ok){W=Object.assign(W,j);coins();refreshPaid();toast("Signed in. Your credits are saved.",2600);track("google_ok")}}catch(e){}}
 
 // ---- For You: one hook per series, ranked; engaging (vote / finish) chains the next episode right after ----
-let insertAt=null,RANK={};
+let insertAt=null,RANK={},ALL=[],SIDE="entertain";
+const sideOf=s=>s.side==="learn"?"learn":"entertain";
+function soonCard(){const d=document.createElement("section");d.className="item card about";d.dataset.key="soon-"+SIDE;
+  d.innerHTML=`<h2>New ${SIDE==="learn"?"Learn":"Entertain"} shows<br><b>drop soon</b></h2><ul><li>Only stories that 10,000+ people watched make it here.</li><li>Tap <b>${SIDE==="learn"?"Entertain":"Learn"}</b> at the top for more.</li></ul>`;
+  feed.appendChild(d);items.push({el:d,type:"about"})}
+function showSide(sd,keep){SIDE=sd;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===sd));
+  const prev=items[curIdx];if(prev){cancelUpNext(prev);closeDecide(prev)}
+  pool.forEach(v=>{v.pause();v._i=-1;v.removeAttribute("src");v.classList.remove("ready")});
+  items.forEach(i=>io.unobserve(i.el));feed.innerHTML="";items=[];curIdx=-1;
+  CAT.series=ALL.filter(s=>sideOf(s)===sd);
+  if(CAT.series.length)build();else soonCard();
+  items.forEach(i=>io.observe(i.el));if(!keep){feed.scrollTop=0;setCurrent(0)}track("tab_"+sd)}
 function place(d,it){if(insertAt===null||insertAt>=items.length){feed.appendChild(d);items.push(it)}else{feed.insertBefore(d,items[insertAt].el);items.splice(insertAt,0,it);insertAt++}}
 store.taste=store.taste||{};store.prog=store.prog||{};
 function affinity(s){let a=0;(s.tags||[]).forEach(t=>a+=store.taste[t]||0);return 1+0.8*Math.tanh(a/5)}
@@ -521,7 +536,7 @@ function renderInvites(){document.querySelectorAll("[data-inv]").forEach(el=>{co
 function addAbout(){
   const d=document.createElement("section");d.className="item card about";d.dataset.key="about";
   d.innerHTML=`<h2>You're all caught up.<br><b>Take a break.</b></h2>
-  <ul><li>1-minute dramas, free to watch.</li><li>Every episode ends on a cliffhanger. <b>You swipe to decide.</b></li><li>The winning ending drops next.</li></ul>
+  <ul><li>1-minute stories, free to watch.</li><li>Every episode ends on a cliffhanger. <b>You swipe to decide.</b></li><li>The winning ending drops next.</li></ul>
   <small>Characters and stories are fictional. Animation and voices are made with code and AI-assisted tools.</small>`;
   feed.appendChild(d);items.push({el:d,type:"about"});
 }
@@ -735,10 +750,12 @@ async function start(){if(started)return;started=true;
   await Promise.race([loadWallet(),new Promise(r=>setTimeout(r,1500))]);
   {const ql=new URL(location.href).searchParams.get("lang");if(ql&&/^[a-z]{2}$/.test(ql)){store.lang=ql;save()}
    const lg=store.lang||(navigator.language||"en").slice(0,2).toLowerCase(),hm=decodeURIComponent(location.hash.slice(1)).match(/^(.+)-\d+$/),all=CAT.series||[];
-   const mine=all.filter(x=>(x.lang||"en")===lg||(hm&&x.id===hm[1]));CAT.series=mine.length?mine:all.filter(x=>(x.lang||"en")==="en");document.documentElement.lang=lg}
-  if(!(CAT.series||[]).length){showSoon();return}
+   const mine=all.filter(x=>(x.lang||"en")===lg||(hm&&x.id===hm[1]));ALL=mine.length?mine:all.filter(x=>(x.lang||"en")==="en");document.documentElement.lang=lg;
+   const hs=hm&&ALL.find(x=>x.id===hm[1]);SIDE=hs?sideOf(hs):"entertain";CAT.series=ALL.filter(x=>sideOf(x)===SIDE);
+   document.querySelectorAll("#tabs button").forEach(b=>{b.classList.toggle("on",b.dataset.s===SIDE);b.onclick=()=>{if(b.dataset.s!==SIDE)showSide(b.dataset.s)}})}
+  if(!ALL.length){showSoon();return}
   try{const r=await Promise.race([fetch("/api/feed").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,1200))]);(r.ranked||[]).forEach(x=>RANK[x.id]=x.score)}catch(e){}
-  build();renderInvites();pts();coins();claimPaid();afterGoogle();setTimeout(checkin,2500);renderStreak();tick();setInterval(tick,1000);
+  if(CAT.series.length)build();else soonCard();renderInvites();pts();coins();claimPaid();afterGoogle();setTimeout(checkin,2500);renderStreak();tick();setInterval(tick,1000);
   items.forEach(i=>io.observe(i.el));
   const h=decodeURIComponent(location.hash.slice(1));{const m=h.match(/^(.+)-(\d+)$/),hs=m&&CAT.series.find(x=>x.id===m[1]);if(hs){if(!hasEp(hs,+m[2])&&!items.some(x=>x.s===hs)){}for(let k=2;k<=+m[2];k++)chain(hs,k)}}const t=h&&items.findIndex(i=>i.el.dataset.key===h);
   if(new URL(location.href).searchParams.get("at")==="decide"){const ti=items[t>0?t:0];if(ti&&ti.ep&&ti.ep.poll)ti._seekEnd=true}
