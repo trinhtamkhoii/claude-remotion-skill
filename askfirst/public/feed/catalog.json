@@ -1,31 +1,244 @@
 {
-  "version": 1,
-  "updated": "2026-12-09",
-  "series": [
+ "version": 1,
+ "updated": "2026-12-09",
+ "series": [
+  {
+   "id": "password",
+   "title": "The Password Only I Knew",
+   "blurb": "He stole her app and fired her at the party. He forgot one thing: only she knows the password.",
+   "rating": "13+",
+   "tags": [
+    "revenge",
+    "office",
+    "karma"
+   ],
+   "poster": "/feed/p/pw-ep1.jpg",
+   "episodes": [
     {
-      "id": "password",
-      "title": "The Password Only I Knew",
-      "blurb": "He stole her app and fired her at the party. He forgot one thing: only she knows the password.",
-      "rating": "13+",
-      "tags": ["revenge", "office", "karma"],
-      "poster": "/feed/p/pw-ep1.jpg",
-      "episodes": [
-        {
-          "n": 1,
-          "title": "The Party",
-          "src": "/feed/v/pw-ep1.mp4",
-          "poster": "/feed/p/pw-ep1.jpg",
-          "poll": { "id": "password-1", "q": "What should she do?", "a": "Make him confess on stage", "b": "Walk away. Let it sink" }
-        },
-        {
-          "n": 2,
-          "title": "Your ending",
-          "br": {
-            "a": { "src": "/feed/v/pw-a.mp4", "poster": "/feed/p/pw-a.jpg" },
-            "b": { "src": "/feed/v/pw-b.mp4", "poster": "/feed/p/pw-b.jpg" }
-          }
-        }
-      ]
+     "n": 1,
+     "title": "The Party",
+     "src": "/feed/v/pw-ep1.mp4",
+     "poster": "/feed/p/pw-ep1.jpg",
+     "poll": {
+      "id": "password-1",
+      "q": "What should she do?",
+      "a": "Make him confess on stage",
+      "b": "Walk away. Let it sink"
+     }
+    },
+    {
+     "n": 2,
+     "title": "Your ending",
+     "br": {
+      "a": {
+       "src": "/feed/v/pw-a.mp4",
+       "poster": "/feed/p/pw-a.jpg"
+      },
+      "b": {
+       "src": "/feed/v/pw-b.mp4",
+       "poster": "/feed/p/pw-b.jpg"
+      }
+     }
     }
-  ]
+   ]
+  },
+  {
+   "id": "owner",
+   "title": "The Cleaner's Test",
+   "blurb": "Yesterday he fired me. Today he's begging me. I'm the cleaner.",
+   "rating": "13+",
+   "tags": [
+    "revenge",
+    "drama"
+   ],
+   "poster": "/feed/p/owner-ep1.jpg",
+   "episodes": [
+    {
+     "n": 1,
+     "title": "The Test",
+     "src": "/feed/v/owner-ep1.mp4",
+     "poster": "/feed/p/owner-ep1.jpg",
+     "poll": {
+      "id": "owner-1",
+      "q": "What should she do?",
+      "a": "Take the job, he cleans",
+      "b": "Refuse and expose the owner"
+     }
+    },
+    {
+     "n": 2,
+     "title": "Your ending",
+     "br": {
+      "a": {
+       "src": "/feed/v/owner-a.mp4",
+       "poster": "/feed/p/owner-a.jpg"
+      },
+      "b": {
+       "src": "/feed/v/owner-b.mp4",
+       "poster": "/feed/p/owner-b.jpg"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "toast",
+   "title": "The Toast",
+   "blurb": "One hour ago, I destroyed my best friend's wedding. With one toast.",
+   "rating": "13+",
+   "tags": [
+    "revenge",
+    "drama"
+   ],
+   "poster": "/feed/p/toast-ep1.jpg",
+   "episodes": [
+    {
+     "n": 1,
+     "title": "The Toast",
+     "src": "/feed/v/toast-ep1.mp4",
+     "poster": "/feed/p/toast-ep1.jpg",
+     "poll": {
+      "id": "toast-1",
+      "q": "What should I do?",
+      "a": "Tell everyone the truth",
+      "b": "Stay silent, keep her secret"
+     }
+    },
+    {
+     "n": 2,
+     "title": "Your ending",
+     "br": {
+      "a": {
+       "src": "/feed/v/toast-a.mp4",
+       "poster": "/feed/p/toast-a.jpg"
+      },
+      "b": {
+       "src": "/feed/v/toast-b.mp4",
+       "poster": "/feed/p/toast-b.jpg"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "glowup",
+   "side": "learn",
+   "title": "30-Day Glow Up",
+   "blurb": "Leo has 30 days until his reunion. Right now he's a 2 out of 10. You pick his habits.",
+   "rating": "13+",
+   "tags": [
+    "learn",
+    "glowup"
+   ],
+   "poster": "/feed/p/glowup-ep1.jpg",
+   "episodes": [
+    {
+     "n": 1,
+     "title": "Day 1",
+     "src": "/feed/v/glowup-ep1.mp4",
+     "poster": "/feed/p/glowup-ep1.jpg",
+     "poll": {
+      "id": "glowup-1",
+      "q": "Leo's Day 2 habit?",
+      "a": "Sleep 8h, skip squad nights",
+      "b": "Fix posture, keep gaming"
+     }
+    },
+    {
+     "n": 2,
+     "title": "Your ending",
+     "br": {
+      "a": {
+       "src": "/feed/v/glowup-a.mp4",
+       "poster": "/feed/p/glowup-a.jpg"
+      },
+      "b": {
+       "src": "/feed/v/glowup-b.mp4",
+       "poster": "/feed/p/glowup-b.jpg"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "body",
+   "side": "learn",
+   "title": "What Happens To Your Body",
+   "blurb": "What really happens to your body if you quit sugary drinks for 30 days? You pick, Max tries it.",
+   "rating": "13+",
+   "tags": [
+    "learn",
+    "body"
+   ],
+   "poster": "/feed/p/body-ep1.jpg",
+   "episodes": [
+    {
+     "n": 1,
+     "title": "Day 1",
+     "src": "/feed/v/body-ep1.mp4",
+     "poster": "/feed/p/body-ep1.jpg",
+     "poll": {
+      "id": "body-1",
+      "q": "What should Max drink?",
+      "a": "Black coffee",
+      "b": "Water only, ride it out"
+     }
+    },
+    {
+     "n": 2,
+     "title": "Your ending",
+     "br": {
+      "a": {
+       "src": "/feed/v/body-a.mp4",
+       "poster": "/feed/p/body-a.jpg"
+      },
+      "b": {
+       "src": "/feed/v/body-b.mp4",
+       "poster": "/feed/p/body-b.jpg"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "money",
+   "side": "learn",
+   "title": "Mia's $10K Challenge",
+   "blurb": "Mia has $1,000. Rent is $800 and due in 3 days. You make her money moves.",
+   "rating": "13+",
+   "tags": [
+    "learn",
+    "money"
+   ],
+   "poster": "/feed/p/money-ep1.jpg",
+   "episodes": [
+    {
+     "n": 1,
+     "title": "Day 1",
+     "src": "/feed/v/money-ep1.mp4",
+     "poster": "/feed/p/money-ep1.jpg",
+     "poll": {
+      "id": "money-1",
+      "q": "Pay the card or keep cash?",
+      "a": "Pay off the $600 card",
+      "b": "Keep the $1,405 cushion"
+     }
+    },
+    {
+     "n": 2,
+     "title": "Your ending",
+     "br": {
+      "a": {
+       "src": "/feed/v/money-a.mp4",
+       "poster": "/feed/p/money-a.jpg"
+      },
+      "b": {
+       "src": "/feed/v/money-b.mp4",
+       "poster": "/feed/p/money-b.jpg"
+      }
+     }
+    }
+   ]
+  }
+ ]
 }
