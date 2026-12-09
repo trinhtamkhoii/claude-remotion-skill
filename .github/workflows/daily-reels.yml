@@ -1,5 +1,5 @@
 # Every morning: Claude writes a new story (social reel + free episode + both endings), Haiku translates it into
-# 9 languages, and 10 machines render one language each. Results are DRAFTS (Actions run -> Artifacts):
+# Spanish, Portuguese and French (free voices), and 4 machines render one language each. Results are DRAFTS (Actions run -> Artifacts):
 # the founder approves each reel before anything is posted. Cost: ~$0.30 story + ~$0.02 translations + voices.
 name: Daily reels (drafts for approval)
 
@@ -16,7 +16,7 @@ on:
         default: ""
       langs:
         description: "Languages to translate (en is always made)"
-        default: "es,pt,ja,ko,de,fr,th,id,vi"
+        default: "es,pt,fr"
 
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: empty = use askfirst.now's key
           N: ${{ inputs.n || '1' }}
           PREMISE: ${{ inputs.premise }}
-          LANGS: ${{ inputs.langs || 'es,pt,ja,ko,de,fr,th,id,vi' }}
+          LANGS: ${{ inputs.langs || 'es,pt,fr' }}
         run: |
           if [ -n "$PREMISE" ]; then python writer.py ../drafts --n "$N" --premise "$PREMISE"
           else python writer.py ../drafts --n "$N"; fi
@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        l: [en, es, pt, ja, ko, de, fr, th, id, vi]
+        l: [en, es, pt, fr]   # free voices first; add ja, ko, de, th, id, vi later (need GEMINI_API_KEY)
     steps:
       - uses: actions/checkout@v4
         with:
