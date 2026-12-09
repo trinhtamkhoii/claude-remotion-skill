@@ -36,6 +36,7 @@ export async function POST(req: Request) {
       "line_items[0][price_data][unit_amount]": pack.cents,
       "line_items[0][price_data][product_data][name]": `AskFirst ${pack.label}`,
       "line_items[0][price_data][product_data][description]": desc,
+      "line_items[0][price_data][product_data][tax_code]": "txcd_10000000", // Stripe: electronically supplied services
       "metadata[kind]": "credits",
       "metadata[device]": device,
       "metadata[pack]": pack.id,
