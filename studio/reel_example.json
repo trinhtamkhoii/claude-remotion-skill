@@ -1,0 +1,696 @@
+{
+ "voice": "af_heart",
+ "speed": 1.15,
+ "mood": "tense",
+ "icons": [
+  "🎂",
+  "😂",
+  "🪑",
+  "💸",
+  "📱",
+  "🏢",
+  "👮"
+ ],
+ "shots": [
+  {
+   "bg": "office",
+   "line": "24 hours ago, this man *fired* me.",
+   "step": 0,
+   "cam": {
+    "z0": 1.12,
+    "z1": 1.0
+   },
+   "shake": [
+    [
+     0,
+     0.3,
+     10
+    ]
+   ],
+   "sfx": [
+    "boom"
+   ],
+   "actors": [
+    {
+     "who": "boss",
+     "x": 400,
+     "pose": "beg",
+     "face": "cry",
+     "trem": 3,
+     "s": 1.1
+    },
+    {
+     "who": "me_suit",
+     "x": 820,
+     "pose": "cross",
+     "face": "smug",
+     "s": 1.0
+    }
+   ],
+   "fx": [
+    {
+     "k": "emoji",
+     "ch": "😭",
+     "t": 0.2,
+     "x": 220,
+     "y": 600,
+     "size": 130
+    }
+   ]
+  },
+  {
+   "bg": "party",
+   "line": "On my *birthday*. With *cake* in my face.",
+   "step": 1,
+   "shake": [
+    [
+     0.45,
+     0.8,
+     16
+    ]
+   ],
+   "sfx": [
+    "whoosh",
+    [
+     "slap",
+     0.45
+    ]
+   ],
+   "actors": [
+    {
+     "who": "me",
+     "x": 330,
+     "pose": "stand",
+     "face": "smile",
+     "keys": [
+      [
+       0.45,
+       "cheeks",
+       "cry"
+      ]
+     ]
+    },
+    {
+     "who": "boss",
+     "x": 780,
+     "pose": "hold",
+     "face": "angry",
+     "prop": [
+      [
+       0,
+       "cake"
+      ],
+      [
+       0.45,
+       null
+      ]
+     ],
+     "keys": [
+      [
+       0.3,
+       "shove_r",
+       null
+      ],
+      [
+       0.6,
+       "point_l",
+       "evil"
+      ]
+     ],
+     "flip": true,
+     "talks": true
+    }
+   ],
+   "fx": [
+    {
+     "k": "splat",
+     "t": 0.45,
+     "x": 330,
+     "y": 830,
+     "col": [
+      255,
+      170,
+      205
+     ]
+    },
+    {
+     "k": "bubble",
+     "txt": "YOU'RE FIRED!",
+     "t": 0.75,
+     "x": 760,
+     "y": 520,
+     "tail": [
+      760,
+      700
+     ],
+     "col": [
+      255,
+      70,
+      80
+     ],
+     "tcol": [
+      255,
+      255,
+      255
+     ],
+     "size": 72
+    }
+   ]
+  },
+  {
+   "bg": "party",
+   "line": "And everyone *laughed*.",
+   "step": 2,
+   "sfx": [
+    "whoosh"
+   ],
+   "actors": [
+    {
+     "who": "cw_blue",
+     "x": 190,
+     "pose": "film",
+     "face": "laugh",
+     "laughbob": 1,
+     "prop": "phone_r",
+     "s": 0.9
+    },
+    {
+     "who": "cw_red",
+     "x": 540,
+     "pose": "laugh",
+     "face": "laugh",
+     "laughbob": 1,
+     "s": 0.95
+    },
+    {
+     "who": "cw_beard",
+     "x": 890,
+     "pose": "point_l",
+     "face": "laugh",
+     "laughbob": 1,
+     "s": 0.9
+    }
+   ],
+   "fx": [
+    {
+     "k": "emoji",
+     "ch": "😂",
+     "t": 0.1,
+     "x": 190,
+     "y": 560
+    },
+    {
+     "k": "emoji",
+     "ch": "🤣",
+     "t": 0.3,
+     "x": 880,
+     "y": 540
+    },
+    {
+     "k": "emoji",
+     "ch": "😂",
+     "t": 0.5,
+     "x": 560,
+     "y": 450,
+     "size": 100
+    }
+   ]
+  },
+  {
+   "bg": "office",
+   "line": "He gave my job to his *lazy nephew*.",
+   "step": 3,
+   "sfx": [
+    "scratch"
+   ],
+   "actors": [
+    {
+     "who": "nephew",
+     "x": 420,
+     "pose": "sit_feet",
+     "face": "smug",
+     "in": "right",
+     "in_d": 0.3
+    }
+   ],
+   "fx": [
+    {
+     "k": "bubble",
+     "txt": "MY DESK NOW",
+     "t": 0.6,
+     "x": 700,
+     "y": 560,
+     "tail": [
+      520,
+      760
+     ],
+     "size": 60
+    }
+   ]
+  },
+  {
+   "bg": "street",
+   "line": "Fired, soaked, *$43* left.",
+   "step": 4,
+   "sfx": [
+    "buzz"
+   ],
+   "cam": {
+    "z0": 1.08,
+    "z1": 1.0
+   },
+   "actors": [
+    {
+     "who": "me",
+     "x": 540,
+     "pose": "carry",
+     "face": "cry",
+     "prop": "box",
+     "walk": [
+      0,
+      0.9
+     ],
+     "move": [
+      [
+       0,
+       0.9,
+       380,
+       540
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "k": "rain"
+    },
+    {
+     "k": "bank",
+     "from": 43,
+     "to": 43,
+     "red": true
+    }
+   ]
+  },
+  {
+   "bg": "street",
+   "line": "Then my phone buzzed. ~LOTTERY~. *Ten million dollars.*",
+   "step": 5,
+   "min": 3.2,
+   "cam": {
+    "z0": 1.0,
+    "z1": 1.2
+   },
+   "shake": [
+    [
+     1.3,
+     3.2,
+     8
+    ]
+   ],
+   "sfx": [
+    "riser",
+    [
+     "boom",
+     1.3
+    ]
+   ],
+   "actors": [
+    {
+     "who": "me",
+     "x": 540,
+     "pose": "phone",
+     "face": "shock",
+     "prop": "phone",
+     "trem": 2,
+     "keys": [
+      [
+       1.3,
+       "arms_up",
+       "laugh"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "k": "rain"
+    },
+    {
+     "k": "speed",
+     "t": 1.3
+    },
+    {
+     "k": "flash",
+     "t": 1.3
+    },
+    {
+     "k": "money",
+     "t": 1.3
+    },
+    {
+     "k": "bank",
+     "from": 43,
+     "to": 10000000,
+     "t0": 0.6,
+     "t1": 1.4
+    }
+   ]
+  },
+  {
+   "bg": "tower",
+   "line": "Next morning his company was for sale. So I *bought it.*",
+   "step": 6,
+   "sfx": [
+    "whoosh",
+    [
+     "slap",
+     1.6
+    ]
+   ],
+   "actors": [
+    {
+     "who": "me_suit",
+     "x": 820,
+     "g": 1450,
+     "pose": "contract",
+     "face": "smug",
+     "prop": "contract",
+     "in": "right",
+     "in_t": 0.2
+    }
+   ],
+   "fx": [
+    {
+     "k": "stamp",
+     "txt": "FOR SALE",
+     "t": 0.05,
+     "x": 540,
+     "y": 700,
+     "rot": -8
+    },
+    {
+     "k": "stamp",
+     "txt": "SOLD",
+     "t": 1.6,
+     "x": 520,
+     "y": 900,
+     "rot": -14,
+     "col": [
+      30,
+      170,
+      80
+     ]
+    }
+   ]
+  },
+  {
+   "bg": "office",
+   "line": "I walked in. He screamed for *security*.",
+   "step": 6,
+   "shake": [
+    [
+     0.5,
+     1.0,
+     12
+    ]
+   ],
+   "sfx": [
+    [
+     "boom",
+     0.5
+    ]
+   ],
+   "actors": [
+    {
+     "who": "me_suit",
+     "x": 300,
+     "pose": "stand",
+     "face": "smug",
+     "walk": [
+      0,
+      0.5
+     ],
+     "move": [
+      [
+       0,
+       0.5,
+       -100,
+       300
+      ]
+     ]
+    },
+    {
+     "who": "boss",
+     "x": 790,
+     "pose": "stand",
+     "face": "neutral",
+     "prop": [
+      [
+       0,
+       "cup"
+      ],
+      [
+       0.5,
+       "cup_fall"
+      ]
+     ],
+     "keys": [
+      [
+       0.5,
+       "drop_cup",
+       "shock"
+      ]
+     ],
+     "talks": true
+    }
+   ],
+   "fx": [
+    {
+     "k": "bubble",
+     "txt": "SECURITY!!",
+     "t": 0.7,
+     "x": 780,
+     "y": 470,
+     "tail": [
+      790,
+      640
+     ],
+     "size": 76
+    }
+   ]
+  },
+  {
+   "bg": "office",
+   "line": "But security works for *me* now.",
+   "step": 7,
+   "sfx": [
+    "ping"
+   ],
+   "actors": [
+    {
+     "who": "guard",
+     "x": 330,
+     "pose": "grab_r",
+     "face": "angry",
+     "in": "left",
+     "in_d": 0.3
+    },
+    {
+     "who": "boss",
+     "x": 640,
+     "pose": "dragged",
+     "face": "scared",
+     "trem": 3
+    },
+    {
+     "who": "me_suit",
+     "x": 930,
+     "pose": "cross",
+     "face": "smug",
+     "s": 0.85
+    }
+   ],
+   "fx": [
+    {
+     "k": "emoji",
+     "ch": "😎",
+     "t": 0.5,
+     "x": 930,
+     "y": 560,
+     "size": 110
+    }
+   ]
+  },
+  {
+   "bg": "office",
+   "line": "Now he's ~begging~ for his job back.",
+   "step": 7,
+   "cam": {
+    "z0": 1.0,
+    "z1": 1.15
+   },
+   "actors": [
+    {
+     "who": "boss",
+     "x": 540,
+     "pose": "beg",
+     "face": "cry",
+     "trem": 3,
+     "s": 1.15
+    }
+   ],
+   "fx": [
+    {
+     "k": "bubble",
+     "txt": "PLEASE!|I'LL DO ANYTHING!",
+     "t": 0.3,
+     "x": 540,
+     "y": 470,
+     "tail": [
+      540,
+      640
+     ],
+     "size": 58
+    }
+   ]
+  },
+  {
+   "bg": "party",
+   "line": "Option ~A~: I fire him on *his* birthday. Cake in *his* face this time.",
+   "step": 7,
+   "sfx": [
+    "whoosh",
+    [
+     "slap",
+     0.9
+    ]
+   ],
+   "opt": {
+    "lab": "A",
+    "txt": "Fire him on|HIS birthday"
+   },
+   "actors": [
+    {
+     "who": "me_suit",
+     "x": 300,
+     "pose": "point_r",
+     "face": "smug",
+     "talks": true
+    },
+    {
+     "who": "boss",
+     "x": 780,
+     "pose": "stand",
+     "face": "shock",
+     "keys": [
+      [
+       0.9,
+       "cheeks",
+       "cry"
+      ]
+     ],
+     "flip": true
+    }
+   ],
+   "fx": [
+    {
+     "k": "splat",
+     "t": 0.9,
+     "x": 780,
+     "y": 830,
+     "col": [
+      255,
+      170,
+      205
+     ]
+    },
+    {
+     "k": "bubble",
+     "txt": "YOU'RE FIRED!",
+     "t": 1.2,
+     "x": 360,
+     "y": 660,
+     "tail": [
+      330,
+      745
+     ],
+     "col": [
+      255,
+      70,
+      80
+     ],
+     "tcol": [
+      255,
+      255,
+      255
+     ],
+     "size": 54
+    }
+   ]
+  },
+  {
+   "bg": "office",
+   "line": "Option *B*: he becomes his lazy nephew's *assistant*. Forever.",
+   "step": 7,
+   "sfx": [
+    "scratch"
+   ],
+   "opt": {
+    "lab": "B",
+    "txt": "He becomes his|nephew's assistant"
+   },
+   "actors": [
+    {
+     "who": "nephew",
+     "x": 330,
+     "pose": "sit_feet",
+     "face": "smug"
+    },
+    {
+     "who": "boss",
+     "x": 800,
+     "pose": "hold",
+     "face": "sad",
+     "prop": "cup",
+     "trem": 2,
+     "in": "right",
+     "in_d": 0.35
+    }
+   ],
+   "fx": [
+    {
+     "k": "bubble",
+     "txt": "COFFEE. NOW.",
+     "t": 0.8,
+     "x": 360,
+     "y": 720,
+     "tail": [
+      360,
+      880
+     ],
+     "size": 56
+    }
+   ]
+  },
+  {
+   "bg": "office",
+   "line": "Both endings are ready.",
+   "say": "I animated both endings. Pick yours at ask first dot now. Link in bio.",
+   "step": 7,
+   "nocap": true,
+   "hold": 0.9,
+   "sfx": [
+    "ping"
+   ],
+   "cta": {
+    "a": "Fire him on|his birthday",
+    "b": "Nephew's|assistant",
+    "q": "Pick your ending",
+    "top": "BOTH ENDINGS ARE READY",
+    "url": "askfirst.now",
+    "sub": "link in bio"
+   }
+  }
+ ]
+}
