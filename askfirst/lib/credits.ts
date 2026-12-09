@@ -35,7 +35,7 @@ export async function claimSession(id: string): Promise<{ ok: boolean; wallet?: 
   const paid = s.currency_conversion?.amount_total ?? s.amount_total ?? 0;
   if (paid < localCents(pack.cents, multOf((m.country || "US").toUpperCase()))) return { ok: false };
   const w = m.wallet && WALLET_RE.test(m.wallet) ? m.wallet : "d:" + m.device;
-  await grant(w, pack, s.id);
+  await grant(w, pack, s.id, paid);
   return { ok: true, wallet: w, pack: pack.id };
 }
 

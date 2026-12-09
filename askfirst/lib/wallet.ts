@@ -92,7 +92,7 @@ export async function unlock(w: string, key: string): Promise<UnlockResult> {
 }
 
 /** Credit a paid Checkout session exactly once. */
-export async function grant(w: string, pack: Pack, sessionId: string): Promise<boolean> {
+export async function grant(w: string, pack: Pack, sessionId: string, paidCents = pack.cents): Promise<boolean> {
   const r = getRedis();
   if (!r) return false;
   const first = await r.set(`paid:${sessionId}`, w, { nx: true });
@@ -106,7 +106,7 @@ export async function grant(w: string, pack: Pack, sessionId: string): Promise<b
     await r.incrby(K.bal, pack.credits + pack.bonus);
   }
   await r.set(K.bought, 1);
-  await r.incrby(`stat:revenue_cents`, pack.cents);
+  await r.incrby(`stat:revenue_cents`, paidCents); // what was actually paid (regional price), in USD cents
   return true;
 }
 
