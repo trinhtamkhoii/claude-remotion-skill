@@ -6,6 +6,13 @@ A TikTok-style feed of 1-minute animated dramas where viewers vote on what happe
 - `app/api/`: wallet and credits (`wallet`, `unlock`, `play`, `credits/*`, `billing/webhook`), accounts (`viewer/*`, `auth/google`), daily check-in, invites (`ref`), votes, stats (`event`), ranking (`feed`), AI endings (`ai/ending`).
 - `lib/`: `wallet.ts` (prices and packs), `redis.ts` (Upstash), `viewer.ts` (accounts), `credits.ts` + `stripe.ts` (Stripe Checkout), `aiEnding.ts` (Claude).
 
+## Swipe to Decide (hard rule for every episode)
+- The last **5 seconds** of an episode with a `poll` are the decision: the question and two labels appear, the video freezes on its last frame, and the viewer swipes **left = A**, **right = B** (or taps a label, or presses ← / →). It never auto-picks. Up/down always means another video.
+- After the swipe: real vote % flash, then the chosen branch of the next episode plays (`br.a` / `br.b`). If there's no next episode yet, a panel shows the countdown, share, comments and "write your own ending".
+- Instagram "link in bio": `https://askfirst.now/?at=decide#<series>-<ep>` opens that episode 5 seconds before the end.
+- Catalog fields per episode: `poll {id: "<series>-<n>", q, a, b}`, `br {a:{src,poster}, b:{src,poster}}`, optional `pinned [{by, kind: "team"|"character", t}]` (shown labelled at the top of comments).
+- Comments (`/api/comments`): real viewers only, ⬅/➡ badge from their real vote, no links/emails/phones/swearing, 1 per 20 s and 30 per day, hidden after 3 reports.
+
 ## Switches (Vercel → Settings → Environment Variables; the owner pastes secrets)
 
 | Variable | Turns on |
