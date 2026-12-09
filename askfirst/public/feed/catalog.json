@@ -1,5 +1,31 @@
 {
   "version": 1,
   "updated": "2026-12-09",
-  "series": []
+  "series": [
+    {
+      "id": "password",
+      "title": "The Password Only I Knew",
+      "blurb": "He stole her app and fired her at the party. He forgot one thing: only she knows the password.",
+      "rating": "13+",
+      "tags": ["revenge", "office", "karma"],
+      "poster": "/feed/p/pw-ep1.jpg",
+      "episodes": [
+        {
+          "n": 1,
+          "title": "The Party",
+          "src": "/feed/v/pw-ep1.mp4",
+          "poster": "/feed/p/pw-ep1.jpg",
+          "poll": { "id": "password-1", "q": "What should she do?", "a": "Make him confess on stage", "b": "Walk away. Let it sink" }
+        },
+        {
+          "n": 2,
+          "title": "Your ending",
+          "br": {
+            "a": { "src": "/feed/v/pw-a.mp4", "poster": "/feed/p/pw-a.jpg" },
+            "b": { "src": "/feed/v/pw-b.mp4", "poster": "/feed/p/pw-b.jpg" }
+          }
+        }
+      ]
+    }
+  ]
 }
