@@ -2,7 +2,7 @@
 
 python writer.py out_dir [--premise "..."] [--n 1]
 
-Needs ANTHROPIC_API_KEY (or an `ant auth login` profile). Each script costs roughly $0.10-0.30.
+Uses ANTHROPIC_API_KEY if set; otherwise asks askfirst.now/api/studio/write (the site's own key, max 12/day). Each script costs roughly $0.10-0.30.
 Output per reel: out_dir/<slug>/reel.json + post.txt. Render with: python stick.py render reel.json reel.mp4
 """
 import os, sys, json, re, random, datetime, argparse
@@ -144,10 +144,33 @@ def parse(text):
     return json.loads(m.group(0))
 
 
+SITE = os.environ.get("ASKFIRST_URL", "https://askfirst.now")
+
+
+def via_site(msgs):
+    import urllib.request
+    body = json.dumps({"messages": msgs}).encode()
+    req = urllib.request.Request(SITE + "/api/studio/write", data=body, headers={"content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=320) as r:
+        return json.loads(r.read())["text"]
+
+
 def write_one(client, premise, example):
     msgs = [{"role": "user", "content": f"EXAMPLE SCRIPT (approved by the founder, copy its structure and pacing, NOT its story):\n{example}\n\n"
                                         f"Write a brand-new story. Premise: {premise}"}]
     for attempt in range(3):
+        if client is None:  # no key here: ask askfirst.now, which uses the site's own Claude key
+            text = via_site(msgs)
+            try:
+                j = parse(text); errs = check(j)
+            except (ValueError, json.JSONDecodeError) as ex:
+                j, errs = None, [f"invalid JSON: {ex}"]
+            if not errs:
+                return j
+            print(f"  attempt {attempt + 1}: {len(errs)} problems, asking for a fix", file=sys.stderr)
+            msgs += [{"role": "assistant", "content": text},
+                     {"role": "user", "content": "Fix these problems and reply with the full corrected JSON only:\n- " + "\n- ".join(errs[:40])}]
+            continue
         with client.beta.messages.stream(
             model=os.environ.get("WRITER_MODEL", "claude-opus-5-5"),
             max_tokens=32000,
@@ -176,8 +199,11 @@ def write_one(client, premise, example):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out"); ap.add_argument("--premise"); ap.add_argument("--n", type=int, default=1)
+    ap.add_argument("--prompt-file", help="only write the system prompt to this file (for the site endpoint)")
     a = ap.parse_args()
-    client = anthropic.Anthropic()
+    if a.prompt_file:
+        open(a.prompt_file, "w").write(vocab_rules()); print("wrote", a.prompt_file); return
+    client = anthropic.Anthropic() if os.environ.get("ANTHROPIC_API_KEY") else None
     example = open(EXAMPLE).read()
     rnd = random.Random(datetime.date.today().toordinal())
     picks = [a.premise] * a.n if a.premise else rnd.sample(TROPES, a.n)
