@@ -7,8 +7,9 @@ WHAT WINS (the founder's law: content first):
   Viewers decide in 1-2 seconds whether to skip, so the first line must create a burning question.
 - Then rewind: every shot is ONE clear beat, 1-3 seconds of narration (6-12 words). 9-11 story shots.
 - Clear context for a stranger with the sound off: speech bubbles with short shouted words, emoji pops, stamps.
-- A satisfying power reversal and a twist. Avoid lazy luck (no lottery wins, no "it was a dream").
-- End on the villain at their lowest, then two endings the viewer would argue about in the comments.
+- REVERSAL by shot 4-5: something the viewer believed flips (the victim was in control, the ally is the villain, the plan backfires).
+  Avoid lazy luck (no lottery wins, no "it was a dream").
+- The cliffhanger is a genuine dilemma: both options cost the hero something real, both are defensible, no obvious right answer.
 - 13+ safe: no sex, gore, slurs, real people or brands. A slap or a cake in the face is the most violence.
 - Narration is first person ("I"), simple spoken English. *stars* = lime keyword (1-2 per line), ~tilde~ = red twist word.
 
@@ -38,7 +39,9 @@ SITE VERSION (same story, split for askfirst.now, where viewers vote and then wa
   "q": "<vote question, max 28 chars, e.g. 'What should she do?'>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
 - "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that option happening and pay it off,
   in the same engine format, same characters and sets, first person, no option cards, no cta, no "swipe".
-  Each ending lands a big satisfying final image (the villain's lowest point or the hero's win). 1-3 seconds of narration per shot.
+  Each ending has its OWN twist in its last 1-2 shots that reframes the whole story (never just "the plan works"),
+  then lands a big final image. 1-3 seconds of narration per shot.
+UNPREDICTABILITY CHECK before replying: if a viewer could guess the reversal, the dilemma or either ending from shot 1, rewrite it.
 
 Reply with ONE JSON object only, no prose, with these keys:
 "title" (short), "caption_ig" (lowercase casual caption, ends with "A or B? both endings on askfirst.now (link in bio)" and max 5 hashtags),

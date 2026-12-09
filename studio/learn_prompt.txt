@@ -6,7 +6,8 @@ WHAT WINS:
 - Every shot is ONE clear beat, 1-3 seconds of narration (6-12 words), 8-10 story shots, third person about the hero ("Leo..."), simple spoken English.
 - Teach ONE real, useful, TRUE fact or habit per episode (sleep, skin, money, psychology...). No medical claims beyond common knowledge, no brands, no diets for minors.
 - Show the counter HUD on most shots with fx {"k": "meter", "items": [[LABEL, VALUE], ...]} and update the values as things change.
-- End on a choice the viewer genuinely argues about (two good options, not right vs stupid).
+- REVERSAL by shot 4-5: the obvious fix backfires, or a surprising TRUE fact flips what everyone believes.
+- The choice is a genuine dilemma: both options are good and both cost something real; no "right answer".
 - Each episode stands alone: a new viewer gets it without earlier episodes. Say "Day N", never "Part N".
 - 13+ safe and kind: no body shaming words, humor about habits, never about looks people can't change.
 *stars* = lime keyword (1-2 per line), ~tilde~ = red word.
@@ -35,7 +36,9 @@ SITE VERSION (same episode, split for askfirst.now, where viewers vote and then 
 - "decide": {"line": "<spoken question that ends the free part, e.g. 'So what should Leo fix first: his *skin*, or his ~hair~?'>",
   "q": "<vote question, max 28 chars>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
 - "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that choice playing out over the day
-  with the counters changing, and end with the real lesson in one line (e.g. "Dermatologists say: *sleep* fixes skin faster than any cream.").
+  with the counters changing. Each ending has its OWN twist (a counterintuitive but true result) that reframes the episode,
+  then the real lesson in one line (e.g. "Dermatologists say: *sleep* fixes skin faster than any cream.").
+UNPREDICTABILITY CHECK before replying: if a viewer could guess the reversal or either ending's result from shot 1, rewrite it.
 
 Reply with ONE JSON object only, no prose, with these keys:
 "title" (series title), "caption_ig" (lowercase casual caption, ends with "A or B? see both on askfirst.now (link in bio)" and max 5 hashtags),

@@ -635,8 +635,8 @@ def stamp(cv, txt, x, y, k, rot=-12, col=RED):
     if k <= 0:
         return
     s = lerp(2.4, 1.0, ease(min(1, k / 0.18)))
+    f = F("anton", 150); w = f.measureText(txt); s *= min(1, 900 / (w + 72))  # long stamps shrink to fit the screen
     cv.save(); cv.translate(x, y); cv.rotate(rot); cv.scale(s, s)
-    f = F("anton", 150); w = f.measureText(txt)
     rr(cv, -w / 2 - 36, -120, w + 72, 160, 18, P((255, 255, 255), 0, 230))
     rr(cv, -w / 2 - 36, -120, w + 72, 160, 18, P(col, 14))
     cv.drawString(txt, -w / 2, 18, f, P(col)); cv.restore()

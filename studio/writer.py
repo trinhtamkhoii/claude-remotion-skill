@@ -41,7 +41,8 @@ WHAT WINS:
 - Every shot is ONE clear beat, 1-3 seconds of narration (6-12 words), 8-10 story shots, third person about the hero ("Leo..."), simple spoken English.
 - Teach ONE real, useful, TRUE fact or habit per episode (sleep, skin, money, psychology...). No medical claims beyond common knowledge, no brands, no diets for minors.
 - Show the counter HUD on most shots with fx {"k": "meter", "items": [[LABEL, VALUE], ...]} and update the values as things change.
-- End on a choice the viewer genuinely argues about (two good options, not right vs stupid).
+- REVERSAL by shot 4-5: the obvious fix backfires, or a surprising TRUE fact flips what everyone believes.
+- The choice is a genuine dilemma: both options are good and both cost something real; no "right answer".
 - Each episode stands alone: a new viewer gets it without earlier episodes. Say "Day N", never "Part N".
 - 13+ safe and kind: no body shaming words, humor about habits, never about looks people can't change.
 *stars* = lime keyword (1-2 per line), ~tilde~ = red word.
@@ -70,7 +71,9 @@ SITE VERSION (same episode, split for askfirst.now, where viewers vote and then 
 - "decide": {"line": "<spoken question that ends the free part, e.g. 'So what should Leo fix first: his *skin*, or his ~hair~?'>",
   "q": "<vote question, max 28 chars>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
 - "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that choice playing out over the day
-  with the counters changing, and end with the real lesson in one line (e.g. "Dermatologists say: *sleep* fixes skin faster than any cream.").
+  with the counters changing. Each ending has its OWN twist (a counterintuitive but true result) that reframes the episode,
+  then the real lesson in one line (e.g. "Dermatologists say: *sleep* fixes skin faster than any cream.").
+UNPREDICTABILITY CHECK before replying: if a viewer could guess the reversal or either ending's result from shot 1, rewrite it.
 
 Reply with ONE JSON object only, no prose, with these keys:
 "title" (series title), "caption_ig" (lowercase casual caption, ends with "A or B? see both on askfirst.now (link in bio)" and max 5 hashtags),
@@ -102,8 +105,9 @@ WHAT WINS (the founder's law: content first):
   Viewers decide in 1-2 seconds whether to skip, so the first line must create a burning question.
 - Then rewind: every shot is ONE clear beat, 1-3 seconds of narration (6-12 words). 9-11 story shots.
 - Clear context for a stranger with the sound off: speech bubbles with short shouted words, emoji pops, stamps.
-- A satisfying power reversal and a twist. Avoid lazy luck (no lottery wins, no "it was a dream").
-- End on the villain at their lowest, then two endings the viewer would argue about in the comments.
+- REVERSAL by shot 4-5: something the viewer believed flips (the victim was in control, the ally is the villain, the plan backfires).
+  Avoid lazy luck (no lottery wins, no "it was a dream").
+- The cliffhanger is a genuine dilemma: both options cost the hero something real, both are defensible, no obvious right answer.
 - 13+ safe: no sex, gore, slurs, real people or brands. A slap or a cake in the face is the most violence.
 - Narration is first person ("I"), simple spoken English. *stars* = lime keyword (1-2 per line), ~tilde~ = red twist word.
 
@@ -133,7 +137,9 @@ SITE VERSION (same story, split for askfirst.now, where viewers vote and then wa
   "q": "<vote question, max 28 chars, e.g. 'What should she do?'>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
 - "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that option happening and pay it off,
   in the same engine format, same characters and sets, first person, no option cards, no cta, no "swipe".
-  Each ending lands a big satisfying final image (the villain's lowest point or the hero's win). 1-3 seconds of narration per shot.
+  Each ending has its OWN twist in its last 1-2 shots that reframes the whole story (never just "the plan works"),
+  then lands a big final image. 1-3 seconds of narration per shot.
+UNPREDICTABILITY CHECK before replying: if a viewer could guess the reversal, the dilemma or either ending from shot 1, rewrite it.
 
 Reply with ONE JSON object only, no prose, with these keys:
 "title" (short), "caption_ig" (lowercase casual caption, ends with "A or B? both endings on askfirst.now (link in bio)" and max 5 hashtags),
@@ -221,7 +227,7 @@ def check(j):
 
 def split(j):
     """Social reel + the site's free episode (story, then the vote question) + the two endings."""
-    base = {k: j[k] for k in ("voice", "speed", "scale", "mood") if k in j}
+    base = {k: j[k] for k in ("voice", "speed", "scale", "mood", "ui") if k in j}  # ui: per-story overrides, e.g. {"bday": "JUST MARRIED"}
     story = j["shots"][:-3]; last = story[-1]
     ask = {"bg": last["bg"], "line": j["decide"]["line"], "step": last.get("step", 0), "hold": 3.0,
            "actors": [{k: v for k, v in a.items() if k not in ("keys", "move")} for a in last.get("actors", [])],
