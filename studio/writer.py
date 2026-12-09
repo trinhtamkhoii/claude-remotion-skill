@@ -55,6 +55,8 @@ ENDING (always these 3 shots, last):
    "q": "Pick one", "top": "SEE WHAT HAPPENS", "url": "askfirst.now", "sub": "link in bio"}}
 Never say "swipe" anywhere.
 
+ON-SCREEN TEXT (viral style, never cover the picture): the narration is shown automatically as 3-4 word captions, so never repeat it in bubbles.
+Speech bubbles and stamps: max 4 words, one line, at most 2 text items per shot.
 ENGINE VOCABULARY (use ONLY these names):
 - bg: {bgs}
 - who (characters): {looks}
@@ -70,7 +72,7 @@ Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot s
 SITE VERSION (same episode, split for askfirst.now, where viewers vote and then watch the result they picked):
 - "decide": {"line": "<spoken question that ends the free part, e.g. 'So what should Leo fix first: his *skin*, or his ~hair~?'>",
   "q": "<vote question, max 28 chars>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
-- "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that choice playing out over the day
+- "ending_a" and "ending_b": each {"icons": [4-5 emoji], "shots": [9-11 shots]}, AS LONG AS the free episode, that SHOW that choice playing out over the day
   with the counters changing. Each ending has its OWN twist (a counterintuitive but true result) that reframes the episode,
   then the real lesson in one line (e.g. "Dermatologists say: *sleep* fixes skin faster than any cream.").
 UNPREDICTABILITY CHECK before replying: if a viewer could guess the reversal or either ending's result from shot 1, rewrite it.
@@ -120,6 +122,8 @@ ENDING (always these 3 shots, last):
    "q": "Pick your ending", "top": "BOTH ENDINGS ARE READY", "url": "askfirst.now", "sub": "link in bio"}}
 Never say "swipe" anywhere.
 
+ON-SCREEN TEXT (viral style, never cover the picture): the narration is shown automatically as 3-4 word captions, so never repeat it in bubbles.
+Speech bubbles and stamps: max 4 words, one line, at most 2 text items per shot.
 ENGINE VOCABULARY (use ONLY these names):
 - bg: {bgs}
 - who (characters): {looks}
@@ -135,7 +139,7 @@ Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot s
 SITE VERSION (same story, split for askfirst.now, where viewers vote and then watch the ending they picked):
 - "decide": {"line": "<spoken question that ends the free episode, first person, e.g. 'So what do I do? Make him *confess*, or ~walk away~?'>",
   "q": "<vote question, max 28 chars, e.g. 'What should she do?'>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
-- "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that option happening and pay it off,
+- "ending_a" and "ending_b": each {"icons": [4-5 emoji], "shots": [9-11 shots]}, AS LONG AS the free episode (viewers paid for it), that SHOW that option happening and pay it off,
   in the same engine format, same characters and sets, first person, no option cards, no cta, no "swipe".
   Each ending has its OWN twist in its last 1-2 shots that reframes the whole story (never just "the plan works"),
   then lands a big final image. 1-3 seconds of narration per shot.
@@ -192,6 +196,8 @@ def check_shots(shots, n_icons, tag=""):
             for k in need:
                 if k not in fx:
                     e.append(f"{w} fx {fx.get('k')} needs {k}")
+            if fx.get("k") in ("bubble", "stamp") and len(str(fx.get("txt", "")).replace("|", " ").split()) > 4:
+                e.append(f"{w} {fx['k']} text max 4 words: {fx.get('txt')}")
         for s in sh.get("sfx", []):
             nm = s if isinstance(s, str) else s[0]
             if nm not in SFX:
@@ -219,8 +225,8 @@ def check(j):
             e.append(f"decide needs {k}")
     for lab in ("a", "b"):
         en = j.get("ending_" + lab, {})
-        if not 4 <= len(en.get("shots", [])) <= 6:
-            e.append(f"ending_{lab} needs 4-6 shots")
+        if not 9 <= len(en.get("shots", [])) <= 12:
+            e.append(f"ending_{lab} needs 9-12 shots (as long as the free episode)")
         e += check_shots(en.get("shots", []), len(en.get("icons", [])), f"ending_{lab} ")
     return e
 

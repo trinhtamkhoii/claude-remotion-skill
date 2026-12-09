@@ -20,6 +20,8 @@ ENDING (always these 3 shots, last):
    "q": "Pick one", "top": "SEE WHAT HAPPENS", "url": "askfirst.now", "sub": "link in bio"}}
 Never say "swipe" anywhere.
 
+ON-SCREEN TEXT (viral style, never cover the picture): the narration is shown automatically as 3-4 word captions, so never repeat it in bubbles.
+Speech bubbles and stamps: max 4 words, one line, at most 2 text items per shot.
 ENGINE VOCABULARY (use ONLY these names):
 - bg: office, party, street, tower, bedroom, gym, kitchen, park
 - who (characters): me, me_suit, boss, nephew, cw_red, cw_beard, cw_blue, guard, leo, mia, sam, dan, max
@@ -35,7 +37,7 @@ Times inside a shot (keys, fx "t", prop lists, move) are seconds from the shot s
 SITE VERSION (same episode, split for askfirst.now, where viewers vote and then watch the result they picked):
 - "decide": {"line": "<spoken question that ends the free part, e.g. 'So what should Leo fix first: his *skin*, or his ~hair~?'>",
   "q": "<vote question, max 28 chars>", "a": "<option A label, max 28 chars>", "b": "<option B label, max 28 chars>"}
-- "ending_a" and "ending_b": each {"icons": [3-4 emoji], "shots": [4-6 shots]} that SHOW that choice playing out over the day
+- "ending_a" and "ending_b": each {"icons": [4-5 emoji], "shots": [9-11 shots]}, AS LONG AS the free episode, that SHOW that choice playing out over the day
   with the counters changing. Each ending has its OWN twist (a counterintuitive but true result) that reframes the episode,
   then the real lesson in one line (e.g. "Dermatologists say: *sleep* fixes skin faster than any cream.").
 UNPREDICTABILITY CHECK before replying: if a viewer could guess the reversal or either ending's result from shot 1, rewrite it.

@@ -663,6 +663,24 @@ def money_rain(cv, t):
         text_c(cv, "$", 0, 16, F("anton", 44), (40, 110, 50)); cv.restore()
 
 
+
+PINK = (255, 45, 85)
+
+
+def logo(cv, x, y, s=1.0, a=255):
+    """AskFirst brand sticker: pink ASKFIRST block over a black YOU DECIDE block, slanted. (x, y) = top-right corner."""
+    f1, f2 = F("anton", 92), F("black", 34)
+    t1, t2 = "ASKFIRST", T("tag", "YOU DECIDE")
+    w1 = f1.measureText(t1) + 44; w2 = f2.measureText(t2) + 36
+    cv.save(); cv.translate(x, y); cv.scale(s, s); cv.skew(-0.2, 0)
+    cv.drawRect(skia.Rect.MakeXYWH(-w1 + 8, 8, w1, 104), P(INK, 0, a * 0.55))       # drop shadow
+    cv.drawRect(skia.Rect.MakeXYWH(-w1, 0, w1, 104), P(PINK, 0, a))
+    cv.drawString(t1, -w1 + 22, 92, f1, P((255, 255, 255), 0, a))
+    cv.drawRect(skia.Rect.MakeXYWH(-w2 - 10, 100, w2, 50), P(INK, 0, a))
+    cv.drawString(t2, -w2 + 8, 137, f2, P((255, 255, 255), 0, a))
+    cv.restore()
+
+
 def speedlines(cv, t, cx=540, cy=900):
     rnd = random.Random(int(t * 12))
     for i in range(48):
@@ -670,56 +688,83 @@ def speedlines(cv, t, cx=540, cy=900):
         cv.drawLine(cx + math.cos(a) * r0, cy + math.sin(a) * r0, cx + math.cos(a) * 1500, cy + math.sin(a) * 1500, P((255, 255, 255), rnd.uniform(4, 12), 150))
 
 
-def caption(cv, txt, k):
-    """txt with *lime* and ~red~ words, drawn in a black pill."""
-    if not txt or k <= 0:
-        return
-    f = F("black", 54)
+def chunks(txt):
+    """Split a line into viral caption chunks of 3 words (4 if they are short); a chunk ends at . ? ! ,"""
     words = []
-    for wd in txt.split():
-        col = (255, 255, 255)
-        if wd.startswith("*") or wd.endswith("*") or "*" in wd:
-            col = LIME
-        if "~" in wd:
-            col = RED
-        words.append((wd.replace("*", "").replace("~", ""), col))
-    sp = f.measureText(" ")
-    lines, cur, cw = [], [], 0
-    for wd, col in words:
-        ww = f.measureText(wd)
-        if cur and cw + sp + ww > 860:
-            lines.append((cur, cw)); cur, cw = [], 0
-        cur.append((wd, col, ww)); cw += (sp if len(cur) > 1 else 0) + ww
-    lines.append((cur, cw))
-    lh = 70; h = lh * len(lines) + 44; w = max(c for _, c in lines) + 80
-    s = back(min(1, k / 0.18))
-    cv.save(); cv.translate(540, 1555); cv.scale(s, s)
-    rr(cv, -w / 2, -h / 2, w, h, 36, P((14, 14, 18), 0, 235))
-    y = -h / 2 + 22 + lh * 0.78
-    for ln, lw in lines:
-        x = -lw / 2
-        for wd, col, ww in ln:
-            cv.drawString(wd, x, y, f, P(col)); x += ww + sp
-        y += lh
+    for wd in txt.replace("|", " ").split():
+        col = RED if "~" in wd else (LIME if "*" in wd else (255, 255, 255))
+        words.append((wd.replace("*", "").replace("~", "").upper(), col))
+    out, cur = [], []
+    for i, (wd, col) in enumerate(words):
+        cur.append((wd, col))
+        n = len(cur); short = sum(len(w) for w, _ in cur) <= 13
+        nxt = words[i + 1][0] if i + 1 < len(words) else ""
+        if wd[-1:] in ".?!,:" or n >= 4 or (n == 3 and not ((short and len(nxt) <= 4) or nxt[-1:] in ".?!,:")):
+            out.append(cur); cur = []
+    if cur:
+        if out and len(cur) == 1 and len(out[-1]) < 4 and out[-1][-1][0][-1:] not in ".?!,:":
+            out[-1] += cur
+        else:
+            out.append(cur)
+    merged = []
+    for c in out:  # no orphan "DO?" / "STICK." when it fits on the chunk before
+        p = merged[-1] if merged else None
+        if p and len(c) == 1 and len(c[0][0]) <= 6 and len(p) <= 4 and p[-1][0][-1:] not in ".?!,:" \
+                and sum(len(w) + 1 for w, _ in p + c) <= 21:
+            p += c
+        else:
+            merged.append(c)
+    return merged
+
+
+def chunk_times(cs, vlen):
+    """Start time of each chunk inside the voice clip, proportional to letters (+ a pause after punctuation)."""
+    wts = [sum(len(w) + 1 for w, _ in c) + (4 if c[-1][0][-1:] in ".?!,:" else 0) for c in cs]
+    tot = sum(wts) or 1; t, out = 0.0, []
+    for w in wts:
+        out.append(t); t += vlen * w / tot
+    return out
+
+
+def caption(cv, txt, lt, vlen):
+    """Viral captions: 3-4 words at a time, big white letters, thick black outline, key words lime/red, pop-in."""
+    if not txt or lt < 0:
+        return
+    cs = chunks(txt)
+    if not cs:
+        return
+    ts = chunk_times(cs, vlen)
+    i = max(j for j, t0 in enumerate(ts) if lt >= t0 - 0.05) if lt >= ts[0] - 0.05 else 0
+    words = cs[i]; k = lt - ts[i] + 0.05
+    f = F("black", 92); sp = f.measureText(" ") * 1.7
+    tw = sum(f.measureText(w) for w, _ in words) + sp * (len(words) - 1)
+    s = min(1.0, 980 / tw) * (0.75 + 0.25 * back(min(1, k / 0.12)))
+    cv.save(); cv.translate(540, 1440); cv.scale(s, s)
+    x = -tw / 2
+    for w, col in words:
+        ww = f.measureText(w)
+        cv.drawString(w, x + 6, 8, f, P((0, 0, 0), 0, 120))          # soft shadow
+        cv.drawString(w, x, 0, f, P((0, 0, 0), 18))                  # thick outline
+        cv.drawString(w, x, 0, f, P(col)); x += ww + sp
     cv.restore()
 
 
 def top_row(cv, icons, done, t_since):
-    n = len(icons); gap = 120; x0 = 540 - gap * (n - 1) / 2; y = 120
+    n = len(icons); gap = 78; x0 = 430 - gap * (n - 1) / 2; y = 112; R = 32
     for i, ch in enumerate(icons):
         x = x0 + gap * i
         if i < done:
             pop = back(min(1, t_since / 0.3)) if i == done - 1 else 1
-            cv.save(); cv.translate(x, y); cv.scale(pop, pop)
+            cv.save(); cv.translate(x, y); cv.scale(pop * R / 48, pop * R / 48)
             cv.drawCircle(0, 0, 48, P((255, 255, 255))); cv.drawCircle(0, 0, 48, P(INK, 6))
             emoji(cv, ch, 0, 0, 52)
             cv.drawCircle(32, 32, 19, P((40, 200, 90))); cv.drawCircle(32, 32, 19, P((255, 255, 255), 4))
             pth = skia.Path(); pth.moveTo(23, 32); pth.lineTo(30, 40); pth.lineTo(42, 24); cv.drawPath(pth, P((255, 255, 255), 5))
             cv.restore()
         else:
-            p = P((255, 255, 255), 4, 170)
-            p.setPathEffect(skia.DashPathEffect.Make([12, 10], 0))
-            cv.drawCircle(x, y, 44, P((0, 0, 0), 0, 50)); cv.drawCircle(x, y, 44, p)
+            p = P((255, 255, 255), 3, 170)
+            p.setPathEffect(skia.DashPathEffect.Make([9, 8], 0))
+            cv.drawCircle(x, y, R - 3, P((0, 0, 0), 0, 50)); cv.drawCircle(x, y, R - 3, p)
 
 
 def vote_card(cv, v, k):
@@ -808,7 +853,7 @@ class Reel:
             if sh.get("vote"):
                 dur += 2.6
             dur += sh.get("hold", 0)
-            sh = dict(sh); sh["t0"] = t; sh["dur"] = dur; sh["env"] = A.env(x)
+            sh = dict(sh); sh["t0"] = t; sh["dur"] = dur; sh["env"] = A.env(x); sh["vlen"] = len(x) / A.SR
             self.shots.append(sh); clips.append((t, x)); t += dur
         self.T = t; self.clips = clips
 
@@ -858,9 +903,9 @@ class Reel:
         if sh.get("vote"):
             vote_card(cv, self.j["vote"], lt - 0.15)
         elif not sh.get("nocap"):
-            caption(cv, sh["line"], lt + 0.2)
-        text_c(cv, "askfirst.now", 540, 222, F("bold", 32), (255, 255, 255), stroke=6, a=230)
-        text_c(cv, T("credit", "Animated original story · AI voice"), 540, 1890, F("bold", 26), (255, 255, 255), stroke=5, a=200)
+            caption(cv, sh["line"], lt, sh["vlen"])
+        logo(cv, 1050, 70, 0.62)
+        text_c(cv, T("credit", "Animated original story · AI voice"), 540, 1900, F("bold", 20), (255, 255, 255), stroke=4, a=150)
         # cut flash
         if lt < 0.08 and i > 0:
             cv.drawRect(skia.Rect.MakeWH(W, H), P((255, 255, 255), 0, int(200 * (1 - lt / 0.08))))
