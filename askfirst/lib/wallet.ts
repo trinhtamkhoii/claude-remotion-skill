@@ -17,14 +17,14 @@ export const PACKS: Pack[] = [
   { id: "c100", label: "120 credits", cents: 499, credits: 120, bonus: 0 },
   { id: "c200", label: "200 credits", cents: 999, credits: 200, bonus: 60, tag: "Most popular" },
   { id: "c500", label: "500 credits", cents: 1999, credits: 500, bonus: 100, tag: "Best value" },
-  { id: "week", label: "Unlimited · 7 days", cents: 699, credits: 0, bonus: 0, days: 7 },
+  { id: "week", label: "Unlimited · 7 days", cents: 499, credits: 0, bonus: 0, days: 7 },
   { id: "month", label: "Unlimited · 30 days", cents: 1999, credits: 0, bonus: 0, days: 30, tag: "Binge" },
 ];
 export const packById = (id: unknown) => PACKS.find((p) => p.id === id);
 
 export type Sub = { id: string; label: string; cents: number; interval: "week" | "month"; save: number; tag?: string };
 export const SUBS: Sub[] = [
-  { id: "sub_week", label: "Weekly", cents: 489, interval: "week", save: 30 },
+  { id: "sub_week", label: "Weekly", cents: 489, interval: "week", save: 2 },
   { id: "sub_month", label: "Monthly", cents: 1399, interval: "month", save: 30, tag: "Best value" },
 ];
 export const subById = (id: unknown) => SUBS.find((s) => s.id === id);
