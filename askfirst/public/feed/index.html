@@ -3,890 +3,255 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AskFirst: 1-minute dramas where you decide what happens next</title>
-<meta name="description" content="Binge 1-minute revenge and romance dramas. At every cliffhanger you vote on what happens next. First 3 episodes free.">
+<title>AskFirst: Can You Survive? 10 choices. One wrong move and it's over.</title>
+<meta name="description" content="30-second survival games. Swipe left or right to choose. Survive a first date, a scam call, a new puppy. Learn by playing. Free to play.">
 <link rel="canonical" href="https://askfirst.now/">
-<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AskFirst">
-<meta property="og:site_name" content="AskFirst">
-<meta property="og:url" content="https://askfirst.now/">
-<meta property="og:title" content="AskFirst: you decide what happens next">
-<meta property="og:description" content="1-minute dramas. Vote on every cliffhanger. First 3 episodes free.">
-<meta property="og:image" content="https://askfirst.now/feed/og.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://askfirst.now/feed/og.png">
-<link rel="icon" href="/feed/icon.png" type="image/png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AskFirst","url":"https://askfirst.now/","description":"1-minute interactive dramas where viewers vote on what happens next."}</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="AskFirst">
+<meta property="og:site_name" content="AskFirst"><meta property="og:url" content="https://askfirst.now/">
+<meta property="og:title" content="Can You Survive? 10 choices. One wrong move and it's over.">
+<meta property="og:description" content="30-second survival games. Swipe left or right. Free to play.">
+<meta property="og:image" content="https://askfirst.now/feed/og.png"><meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://askfirst.now/feed/og.png">
+<link rel="icon" href="/feed/icon.png" type="image/png"><link rel="apple-touch-icon" href="/feed/icon.png">
 <link rel="manifest" href="/feed/manifest.json">
-<link rel="apple-touch-icon" href="/feed/icon.png">
-<link rel="preload" href="/feed/catalog.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/feed/games.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/feed/stick.js" as="script">
 <style>
-:root{--ac:#FF2D55;--s1:#161618;--s2:#26262a;--ln:#ffffff14}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
-button{font-family:inherit}
-[hidden]{display:none!important}
-.ic{width:1em;height:1em;fill:currentColor;flex:none;display:block}
-.ic.m{background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
-.like.on .ic.m{-webkit-mask-image:url(/feed/ic/heart-fill.png)!important;mask-image:url(/feed/ic/heart-fill.png)!important}
-#app{position:fixed;inset:0;display:flex;justify-content:center;background:#000}
-#col{position:relative;height:100%;width:100%;max-width:min(100vw,calc(100vh*9/16 + 1px))}
-#feed{position:absolute;top:0;left:0;right:0;bottom:calc(46px + env(safe-area-inset-bottom));width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
-#feed::-webkit-scrollbar{display:none}
-.item{height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;background:#000;contain:strict}
-.poster{position:absolute;inset:0;background:#000 center/contain no-repeat}
-.item video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;transition:opacity .12s}
-.item video.ready{opacity:1}
-.item.vid::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(#0000,#0008);pointer-events:none;z-index:1}
-.playbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:60px;height:60px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:26px;display:none;place-items:center;cursor:pointer;padding-left:5px}
-.item.blocked .playbtn,.item.paused .playbtn{display:grid}
-.spin{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border:3px solid #fff4;border-top-color:#fff;border-radius:50%;z-index:4;display:none;animation:sp .8s linear infinite}
-.item.waiting .spin{display:block}
-@keyframes sp{to{transform:rotate(360deg)}}
-/* top: logo only */
-#top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 12px 18px;display:flex;align-items:center;justify-content:center;z-index:15;pointer-events:none;background:linear-gradient(#0008,#0000)}
-#top .chip{display:none!important}
-#tabs{display:flex;gap:18px;pointer-events:auto}
-#tabs button{background:none;border:0;color:#fff;opacity:.6;font:700 15px/1 inherit;padding:8px 2px;cursor:pointer;text-shadow:0 1px 3px #0009;position:relative;min-height:36px}
-#tabs button.on{opacity:1}
-#tabs button.on::after{content:"";position:absolute;left:30%;right:30%;bottom:1px;height:2px;border-radius:2px;background:#fff}
-.logo{font-weight:900;letter-spacing:.4px;font-size:17px;white-space:nowrap;text-shadow:0 1px 3px #0008}.logo b{color:var(--ac)}
-.chip{pointer-events:auto;background:#ffffff26;border:0;color:#fff;border-radius:20px;padding:7px 11px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
-/* right rail */
-.rail{position:absolute;right:2px;bottom:64px;display:flex;flex-direction:column;gap:6px;z-index:6;align-items:center}
-.rb{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;text-shadow:0 1px 2px #000a;cursor:pointer;min-width:44px;min-height:44px;justify-content:center;padding:2px 0}
-.rb .ic{font-size:24px;filter:drop-shadow(0 1px 3px #0009)}
-.like.on .ic{color:var(--ac);animation:bump .3s}
-.saveb.on .ic{color:#ffd23f;animation:bump .3s}
-#savedBox:empty,#histBox:empty{display:none}#histBox h5{font-size:13px;opacity:.7;margin:6px 0 8px;font-weight:800;letter-spacing:.3px}#savedBox h5{font-size:13px;opacity:.7;margin:6px 0 8px;font-weight:800;letter-spacing:.3px}
-.svrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
-.svit{flex:0 0 88px;background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:0}
-.svit i{display:block;width:88px;height:132px;border-radius:10px;background:#222 center/cover;margin-bottom:5px;position:relative}
-.svit i b{position:absolute;left:5px;bottom:5px;background:var(--ac);border-radius:6px;padding:2px 5px;font-size:10px;font-style:normal}
-.svit span{font-size:12px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@keyframes bump{50%{transform:scale(1.3)}}
-.info{position:absolute;left:12px;right:60px;bottom:40px;z-index:6;text-shadow:0 1px 3px #0009;pointer-events:none}
-.info h3{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{background:#ffffff2e;border-radius:4px;font-size:10px;font-weight:800;padding:2px 6px;letter-spacing:.3px;text-shadow:none}
-.info p{font-size:12.5px;line-height:1.3;margin-top:3px;opacity:.85;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.seek{position:absolute;left:0;right:0;bottom:0;height:26px;z-index:8;touch-action:none;cursor:pointer}
-.seek .trk{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff33;transition:height .15s}
-.bar{position:absolute;left:0;bottom:0;height:100%;background:#fff;width:0}
-.bar::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .15s}
-.seek:hover .trk,.seek.on .trk{height:6px}.seek:hover .bar::after,.seek.on .bar::after{transform:scale(1)}
-.seek .tm{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#000c;border-radius:10px;padding:5px 10px;font:800 15px/1 inherit;display:none;white-space:nowrap}
-.seek.on .tm{display:block}
-.item.vid .stage.slide{transition:transform .22s ease-in}
-.epbar{position:absolute;left:0;right:0;bottom:4px;height:30px;z-index:7;display:flex;align-items:center;gap:6px;padding:0 12px;background:#0000;border:0;color:#fff;font:700 12px/1 inherit;text-align:left;cursor:pointer;text-shadow:0 1px 2px #000}
-.epbar .ic{font-size:14px}.epbar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.9}.epbar b{opacity:.7;font-weight:700}
-.pick{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#000a;padding:24px;text-align:center}
-.item.needpick .pick{display:flex}.pick h4{font-size:18px;font-weight:900}.pick p{font-size:13px;opacity:.75}
-.pick .row2{display:flex;gap:8px;width:100%}.pick button{flex:1;border:2px solid #fff;background:#0008;color:#fff;border-radius:14px;padding:12px 8px;font:800 14px/1.25 inherit;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center}
-.pick button .ic{font-size:16px}
-.alttag{background:var(--ac)!important}
-.eprow{display:flex;gap:10px;align-items:center;width:100%;background:var(--s2);border:0;border-radius:12px;color:#fff;padding:8px;margin-bottom:8px;cursor:pointer;text-align:left;font:inherit}
-.eprow i{flex:none;width:44px;height:66px;border-radius:7px;background:#333 center/cover}.eprow div{flex:1;min-width:0}.eprow b{display:block;font-size:14px}.eprow small{display:block;font-size:12px;opacity:.65;margin-top:3px}
-.eprow .ok{flex:none;font-size:12px;opacity:.8}.eprow.now{outline:2px solid var(--ac)}
-.eprow.sub{margin-left:22px;width:calc(100% - 22px);padding:6px 8px}.eprow.sub i{width:34px;height:50px}
-#sound{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 50px);z-index:20;background:#000a;color:#fff;border:0;border-radius:20px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
-#sound .ic{font-size:14px}
-.heart{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;color:var(--ac);z-index:8;pointer-events:none;animation:pop .8s ease-out forwards;filter:drop-shadow(0 4px 12px #0006)}
-.heart .ic{width:100%;height:100%;color:var(--ac);-webkit-mask-image:url(/feed/ic/heart-fill.png)!important;mask-image:url(/feed/ic/heart-fill.png)!important}
-@keyframes pop{0%{transform:scale(.3) rotate(var(--rt,0deg));opacity:0}25%{transform:scale(1.15) rotate(var(--rt,0deg));opacity:1}100%{transform:translateY(-70px) scale(1) rotate(var(--rt,0deg));opacity:0}}
-#swipeHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;display:none;flex-direction:column;align-items:center;gap:6px;background:#000a;border-radius:18px;padding:18px 22px;font-weight:800;font-size:15px;pointer-events:none}
-#swipeHint.on{display:flex}#swipeHint .ic{font-size:40px;animation:up 1.2s ease-in-out infinite}
-@keyframes up{0%{transform:translateY(14px);opacity:.3}60%{transform:translateY(-10px);opacity:1}100%{transform:translateY(-14px);opacity:0}}
-/* up next */
-.upnext{position:absolute;left:12px;right:78px;bottom:110px;z-index:9;background:var(--s1);border-radius:14px;padding:12px;display:none;align-items:center;gap:10px}
-.item.ending .upnext{display:flex}
-.upnext p{flex:1;font-size:14px;font-weight:700}
-.upnext button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer}
-.upnext .go{background:var(--ac);color:#fff}.upnext .stay{background:#ffffff1f;color:#fff}
-/* locked */
-.lock{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;background:#000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.lock .big-ic{font-size:52px}
-.lock b{font-size:21px}
-.lock .cost{font-size:14px;opacity:.7}
-.packs{display:grid;gap:10px;margin-top:10px}
-.pack{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--s2);border:1.5px solid transparent;border-radius:14px;padding:14px;color:#fff;font:inherit;text-align:left;cursor:pointer}
-.pack.hot{border-color:var(--ac)}
-.pack b{font-size:16px}.pack small{display:block;opacity:.65;font-size:12px;margin-top:3px}
-.pack .pr{background:var(--ac);color:#fff;border-radius:10px;padding:8px 13px;font-weight:900;white-space:nowrap}
-.pack .tag{display:inline-block;background:var(--ac);color:#fff;border-radius:4px;font-size:10px;padding:2px 6px;margin-left:6px;vertical-align:2px;font-weight:800}
-@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
-.fine{font-size:12px;opacity:.55;margin-top:12px;line-height:1.45}
-.fld{width:100%;background:var(--s2);border:1.5px solid transparent;border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:13px;margin-top:10px;outline:0}
-.fld:focus{border-color:#ffffff40}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#111;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:16px;margin-top:12px;cursor:pointer}
-.or{text-align:center;opacity:.45;font-size:13px;margin:14px 0 2px}
-.lnk{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
-.bonus{background:var(--s2);border-radius:12px;padding:11px 12px;margin-top:10px;font-size:14px}
-.prof{display:flex;align-items:center;gap:14px;margin:6px 0 4px}.prof .av{width:64px;height:64px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;flex:none}
-.prof .pn{display:flex;flex-direction:column;min-width:0}.prof .pn b{font-size:18px}.prof .pn span{font-size:13px;opacity:.6;overflow:hidden;text-overflow:ellipsis}
-.pst{display:flex;gap:10px;margin-top:12px}.pst div{flex:1;background:var(--s2);border-radius:12px;padding:10px;text-align:center}.pst b{display:block;font-size:22px}.pst span{font-size:12px;opacity:.6}
-/* cards */
-.card{display:flex;flex-direction:column;justify-content:center;padding:70px 24px 28px}
-.btn{margin:14px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:14px 22px;font-weight:800;font-size:16px;cursor:pointer;max-width:100%}
-.btn .ic{font-size:20px}
-.btn.ghost{background:#ffffff1f;color:#fff}
-.about{background:#000}
-.about h2{font-size:28px;font-weight:900;line-height:1.15}.about h2 b{color:var(--ac)}
-.about li{list-style:none;margin:14px 0;font-size:16px;line-height:1.4;padding-left:16px;position:relative}
-.about li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--ac)}
-.about small{opacity:.5;font-size:12px;margin-top:22px}
-.big{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;margin:10px 0 6px}
-.invite{margin-top:18px;background:var(--s1);border-radius:16px;padding:14px}
-.invite p{font-size:14px;opacity:.9;line-height:1.4}
-.invite .btn{margin:12px 0 0;width:100%}
-/* sheets */
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--s1);border-radius:16px 16px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 18px);z-index:30;transform:translateY(105%);transition:transform .25s;max-height:85vh;overflow:auto}
-.sheet::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#ffffff33}
-.sheet.open{transform:none}.sheet h4{font-size:17px;margin-bottom:12px;text-align:center}
-.sheet p{font-size:15px;line-height:1.45;opacity:.9;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.grid button{aspect-ratio:9/16;border:0;border-radius:8px;background:var(--s2) center/cover;color:#fff;font-weight:900;font-size:16px;text-shadow:0 1px 3px #000;cursor:pointer;display:flex;align-items:flex-end;justify-content:flex-start;gap:4px;padding:6px}
-.grid button .ic{font-size:14px}
-.grid button.soon{opacity:.5;font-size:12px;align-items:center;justify-content:center}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:15px}
-.row small{display:block;opacity:.55;font-size:12px;margin-top:2px}
-.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#ffffff33;position:relative;cursor:pointer;flex:none;transition:background .2s}
-.sw:checked{background:var(--ac)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.sw:checked::after{transform:translateX(20px)}
-.steps{counter-reset:s;margin:6px 0 12px}
-.steps li{list-style:none;counter-increment:s;display:flex;gap:10px;align-items:center;margin:10px 0;font-size:15px}
-.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:#000;font-weight:900;display:grid;place-items:center;font-size:14px}
-.ios-share{display:inline-block;border:2px solid #fff;border-radius:4px;width:16px;height:18px;position:relative;vertical-align:-3px;margin:0 2px}
-.ios-share::before{content:"↑";position:absolute;top:-9px;left:1px;font-size:13px;font-weight:900}
-#shade{position:fixed;inset:0;background:#0009;z-index:25;display:none}
-/* gate */
-#gate{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
-#gate h1{font-size:34px;font-weight:900}#gate h1 b{color:var(--ac)}
-#gate p{opacity:.8;margin:12px 0 26px;line-height:1.45}
-#gate button{display:block;width:260px;margin:8px auto;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;background:var(--s2);color:#fff}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);background:#fff;color:#000;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:90vw;box-shadow:0 6px 24px #0006}
-#soon{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 26px calc(env(safe-area-inset-bottom) + 80px);gap:12px}
-#soon .big-ic{font-size:56px;color:var(--ac)}
-#soon h2{font-size:30px;font-weight:900;line-height:1.15}#soon h2 b{color:var(--ac)}
-#soon p{opacity:.8;line-height:1.45;max-width:330px}
-#soon .btn{width:280px;max-width:100%}#soon .stat{font-size:13px;opacity:.6}
-/* bottom bar */
-#nav{position:absolute;left:0;right:0;bottom:0;height:calc(46px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:#000;border-top:1px solid var(--ln);z-index:16}
-#nav button{flex:1;background:none;border:0;color:#ffffff80;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-variant-numeric:tabular-nums}
-#nav button .ic{font-size:21px}#nav button.on{color:#fff}
-/* swipe to decide: the last 5 seconds of every episode */
-.item.vid{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.fast{position:absolute;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);z-index:9;background:#000b;border-radius:16px;padding:6px 12px;font:800 14px/1 inherit;display:none;pointer-events:none}
-.item.holding .fast{display:block}
-.spd{display:flex;gap:4px;flex-shrink:0}.spd button{background:#ffffff1a;border:0;color:#fff;border-radius:8px;padding:7px 7px;font:700 12px/1 inherit;cursor:pointer}.spd button.on{background:#fff;color:#000}
-.stage{position:absolute;inset:0;transition:transform .25s cubic-bezier(.2,.9,.2,1)}.dragging .stage{transition:none}
-.decide{position:absolute;inset:0;z-index:8;display:none;pointer-events:none;background:linear-gradient(#000b,#0000 38%,#0000 62%,#0009)}
-.item.deciding .decide{display:block;animation:fade .3s}
-@keyframes fade{from{opacity:0}}
-.item.deciding .rail,.item.deciding .info{opacity:0;transition:opacity .2s}
-.dq{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:16px;right:16px;text-align:center;font-weight:900;font-size:19px;line-height:1.2;text-shadow:0 2px 10px #000;animation:rise .3s}
-.dtag{display:table;margin:0 auto 10px;background:var(--ac);color:#fff;font-size:12px;letter-spacing:1.5px;padding:4px 9px;border-radius:4px;text-shadow:none}
-.side{position:absolute;top:42%;width:42%;padding:11px 8px;border-radius:14px;font-weight:800;font-size:14px;line-height:1.25;pointer-events:auto;border:2px solid #ffffffd9;color:#fff;cursor:pointer;background:#000a;background:color-mix(in srgb,var(--ac) calc(var(--g,0)*100%),#000000b3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transform:translateY(-50%) scale(calc(1 + var(--g,0)*.12));transition:transform .08s;font-family:inherit;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-.side .ic{font-size:30px}
-.side.a{left:3%}.side.b{right:3%}
-.side.mine{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
-.hint{position:absolute;left:0;right:0;bottom:70px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:13px;text-shadow:0 2px 8px #000;opacity:.9}
-.hint .ic{font-size:22px}
-.item.frozen .hint{animation:nudge 1.6s ease-in-out infinite}
-@keyframes nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
-.fly-a .stage{animation:flyA .55s ease-in forwards}.fly-b .stage{animation:flyB .55s ease-in forwards}
-@keyframes flyA{0%{transform:none}15%{transform:translateX(-26px) rotate(-3deg)}30%{transform:translateX(-8px) rotate(1deg)}45%{transform:translateX(-34px) rotate(-4deg)}100%{transform:translateX(-115%) rotate(-16deg);opacity:.2}}
-@keyframes flyB{0%{transform:none}15%{transform:translateX(26px) rotate(3deg)}30%{transform:translateX(8px) rotate(-1deg)}45%{transform:translateX(34px) rotate(4deg)}100%{transform:translateX(115%) rotate(16deg);opacity:.2}}
-.fly-a .side,.fly-b .side,.fly-a .hint,.fly-b .hint{opacity:0;transition:opacity .2s}
-.flash{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:9;background:#000d;border-radius:18px;padding:18px 24px;text-align:center;font-weight:800;font-size:17px;white-space:nowrap;animation:pop2 .35s cubic-bezier(.2,1.4,.4,1)}
-.flash b{display:block;font-size:44px;font-weight:900;color:var(--ac);line-height:1}
-.flash small{display:block;font-size:13px;opacity:.65;margin-top:6px;font-weight:600}
-@keyframes pop2{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-.after{position:absolute;left:14px;right:14px;bottom:20px;z-index:9;background:#161618f2;border-radius:18px;padding:16px;text-align:center;pointer-events:auto;animation:rise .3s}
-.after p{font-size:15px;line-height:1.4}.after b.cd{display:block;font-size:26px;font-variant-numeric:tabular-nums;margin:4px 0}
-.after .btn{width:100%;margin-top:10px;padding:12px}
-.conf{position:absolute;left:50%;top:46%;z-index:9;width:9px;height:9px;border-radius:2px;pointer-events:none;animation:conf .9s ease-out forwards}
-@keyframes conf{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r));opacity:0}}
-/* comments */
-#cmList{margin-top:6px}
-.cm{display:flex;gap:10px;padding:11px 0;font-size:14px;line-height:1.4}
-.cm .who{font-weight:700;font-size:13px;opacity:.6}.cm .t{word-wrap:break-word;overflow-wrap:anywhere;margin-top:2px}
-.cm .bd{display:inline-flex;align-items:center;border-radius:4px;font-size:11px;font-weight:800;padding:1px 5px;margin-left:6px;vertical-align:1px;background:#ffffff26;color:#fff}
-.cm .bd .ic{font-size:12px}
-.bd.team{background:var(--ac)!important}.bd.char{background:transparent!important;border:1px solid #ffffff66}
-.cm .act{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
-.cm .act button{background:none;border:0;color:#ffffffa6;font-size:12px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px}
-.cm .act .lk .ic{font-size:18px}
-.cm .act button.on{color:var(--ac)}
-.cm .act .rp{font-size:11px;opacity:.6}
-.cm.pin{background:var(--s2);border-radius:12px;padding:10px 12px;margin-bottom:6px}
-.tabs{display:flex;gap:8px;margin-bottom:4px;justify-content:center}.tabs button{background:#ffffff14;border:0;color:#fff;border-radius:8px;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer}.tabs button.on{background:#fff;color:#000}
-.cmForm{display:flex;gap:8px;position:sticky;bottom:-18px;background:var(--s1);padding:10px 0 4px}
-.cmForm .fld{margin:0;flex:1;padding:11px}.cmForm .btn{margin:0;padding:11px 16px}
-#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
+@font-face{font-family:Poppins;font-weight:800;src:url(/feed/fonts/Poppins-ExtraBold.ttf);font-display:swap}
+@font-face{font-family:Poppins;font-weight:900;src:url(/feed/fonts/Poppins-Black.ttf);font-display:swap}
+@font-face{font-family:Anton;src:url(/feed/fonts/Anton-Regular.ttf);font-display:swap}
+:root{--ac:#FF2D55;--s1:#141416;--s2:#24242a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:600 15px/1.35 Poppins,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:linear-gradient(#000a,transparent);pointer-events:none}
+#top>*{pointer-events:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#0008;border:1px solid #ffffff26;border-radius:99px;padding:6px 11px;font-weight:800;font-size:13px;backdrop-filter:blur(8px)}
+#tabs{display:flex;gap:14px;margin:0 auto}
+#tabs button{opacity:.6;font-weight:800;font-size:15px;padding:6px 0;text-shadow:0 1px 3px #000c;position:relative}
+#tabs button.on{opacity:1}#tabs button.on::after{content:"";position:absolute;left:25%;right:25%;bottom:0;height:2px;border-radius:2px;background:#fff}
+#feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}#feed::-webkit-scrollbar{display:none}
+.card{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dots{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 52px);display:none;gap:4px;z-index:5}
+.dots i{flex:1;height:5px;border-radius:3px;background:#ffffff40}.dots i.ok{background:#3ddc84}.dots i.x{background:var(--ac)}.dots i.c{background:#f5b301}.dots i.now{background:#fff;animation:pulse 1s infinite}
+.playing .dots{display:flex}
+@keyframes pulse{50%{opacity:.4}}
+.rail{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 250px);display:flex;flex-direction:column;gap:16px;z-index:9}
+.rb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
+.rb svg{width:34px;height:34px;filter:drop-shadow(0 1px 3px #0009)}.rb.on svg{fill:var(--ac);stroke:var(--ac)}
+.cover{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(env(safe-area-inset-bottom) + 34px);background:linear-gradient(180deg,transparent 35%,#000000e6 78%)}
+.cover .tag{display:flex;gap:6px;margin-bottom:8px}.tg{font-size:11px;font-weight:900;letter-spacing:.06em;padding:4px 8px;border-radius:6px;background:#ffffff26}.tg.d{background:var(--ac)}
+.cover h2{font:400 44px/1.02 Anton,Impact,sans-serif;margin:0 64px 6px 0;text-transform:uppercase;letter-spacing:.01em}
+.cover p{margin:0 0 6px;opacity:.85}.cover .st{font-size:13px;opacity:.75;margin-bottom:16px}
+.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:16px;background:var(--ac);font-weight:900;font-size:18px;box-shadow:0 6px 24px #ff2d5555}
+.big.g{background:#ffffff1f;box-shadow:none;font-size:16px}.big.y{background:#f5b301;color:#111;box-shadow:0 6px 24px #f5b30144}
+.choice{position:absolute;left:0;right:0;bottom:0;z-index:8;padding:18px 14px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,#000000f0 30%);display:none}
+.choice.on{display:block;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.choice h3{margin:0 0 12px;text-align:center;font-weight:900;font-size:21px;line-height:1.2}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;min-height:84px;padding:12px 10px;border-radius:16px;background:#ffffff1c;border:2px solid #ffffff38;font-weight:800;font-size:15px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;transition:transform .12s,background .12s}
+.opt b{font-size:22px;line-height:1}.opt.hot{background:#fff;color:#000;transform:scale(1.05)}
+.timer{height:6px;border-radius:3px;background:#ffffff26;margin-top:12px;overflow:hidden}.timer i{display:block;height:100%;width:100%;background:#fff;transform-origin:left;transition:transform linear}
+.hint{text-align:center;font-size:12px;opacity:.6;margin-top:8px}
+.flash{position:absolute;left:50%;top:42%;z-index:9;transform:translate(-50%,-50%);font:400 64px Anton,Impact,sans-serif;text-shadow:0 4px 18px #000;animation:pop .5s ease-out forwards;pointer-events:none;white-space:nowrap}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:0}}
+.res{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;justify-content:flex-end;padding:0 18px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(180deg,#0000 10%,#000000f2 55%)}
+.res.on{display:flex;animation:up .25s ease-out}
+.res .em{font-size:64px;text-align:center;line-height:1}.res h2{font:400 46px/1 Anton,Impact,sans-serif;text-align:center;margin:8px 0 4px;text-transform:uppercase}
+.res .pc{text-align:center;font-weight:800;margin-bottom:12px;opacity:.9}.res .row{text-align:center;font-size:20px;letter-spacing:2px;margin-bottom:12px}
+.why{background:#ffffff14;border-left:4px solid #3ddc84;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}.why b{display:block;font-size:11px;letter-spacing:.08em;color:#3ddc84;margin-bottom:3px}
+.res .btns{display:grid;gap:9px}.res .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.endc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(circle at 50% 30%,#ff2d5533,#000 70%)}
+.endc h2{font:400 40px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:10px 0}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--s1);border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;max-height:85dvh;overflow:auto}
+.sheet.on{transform:none}.sheet h4{margin:0 0 4px;font-size:19px;font-weight:900}.sheet .sub{opacity:.7;font-size:13px;margin:0 0 12px}
+.pk{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;border-radius:14px;background:var(--s2);margin-bottom:8px;text-align:left}
+.pk small{display:block;opacity:.65;font-size:12px}.pk .pr{font-weight:900;font-size:17px}.pk .t{font-size:10px;font-weight:900;background:var(--ac);border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.fine{font-size:11px;opacity:.55;text-align:center;margin-top:10px}.fine a{color:inherit}
+#scrim{position:fixed;inset:0;z-index:39;background:#0009;display:none}#scrim.on{display:block}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:50;background:#fff;color:#000;font-weight:800;padding:10px 16px;border-radius:99px;display:none;max-width:90vw;text-align:center}#toast.on{display:block;animation:up .2s}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-save" viewBox="0 0 24 24"><path d="M6 2.5h12a1.5 1.5 0 011.5 1.5v17.3a.7.7 0 01-1.1.6L12 17.6l-6.4 4.3a.7.7 0 01-1.1-.6V4A1.5 1.5 0 016 2.5zm.5 2v15.2l5.5-3.7 5.5 3.7V4.5z"/></symbol>
-<symbol id="i-saved" viewBox="0 0 24 24"><path d="M6 2.5h12a1.5 1.5 0 011.5 1.5v17.3a.7.7 0 01-1.1.6L12 17.6l-6.4 4.3a.7.7 0 01-1.1-.6V4A1.5 1.5 0 016 2.5z"/></symbol>
-<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.8 0 3.5.8 4.6 2.1C13.1 3.8 14.8 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z"/></symbol>
-<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 2.8c-5.6 0-10 3.8-10 8.6 0 2.5 1.2 4.7 3.2 6.3L4.4 21.6l4.6-2.3c.9.3 1.9.4 3 .4 5.6 0 10-3.8 10-8.6S17.6 2.8 12 2.8z"/><circle cx="7.6" cy="11.4" r="1.35" fill="#000" fill-opacity=".6"/><circle cx="12" cy="11.4" r="1.35" fill="#000" fill-opacity=".6"/><circle cx="16.4" cy="11.4" r="1.35" fill="#000" fill-opacity=".6"/></symbol>
-<symbol id="i-share" viewBox="0 0 24 24"><path d="M13.5 3.5l9 8-9 8v-4.7c-5.8 0-9.4 1.7-12 5.7.9-5.8 4.2-11.2 12-12.3V3.5z"/></symbol>
-<symbol id="i-eps" viewBox="0 0 24 24"><path d="M7 1.8h10a1.1 1.1 0 010 2.2H7a1.1 1.1 0 010-2.2zM4.5 5.6h15a1.1 1.1 0 010 2.2h-15a1.1 1.1 0 010-2.2zM4 9.4h16a2 2 0 012 2V20a2 2 0 01-2 2H4a2 2 0 01-2-2v-8.6a2 2 0 012-2z"/><path d="M10 12.6v6.2l5.2-3.1z" fill="#000" fill-opacity=".6"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2.6l9.6 8.3c.5.4.2 1.2-.4 1.2H19.5V20a1.5 1.5 0 01-1.5 1.5h-3.6v-6.2H9.6v6.2H6A1.5 1.5 0 014.5 20v-7.9H2.8c-.6 0-.9-.8-.4-1.2L12 2.6z"/></symbol>
-<symbol id="i-shows" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2"/><rect x="13" y="2.5" width="8.5" height="8.5" rx="2"/><rect x="2.5" y="13" width="8.5" height="8.5" rx="2"/><rect x="13" y="13" width="8.5" height="8.5" rx="2"/></symbol>
-<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.4"/><path d="M12 7.2l1.4 2.9 3.2.4-2.3 2.2.6 3.2L12 14.4l-2.9 1.5.6-3.2-2.3-2.2 3.2-.4z" fill="#000" fill-opacity=".45"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.6"/><path d="M3 21c0-4.4 4-7.4 9-7.4s9 3 9 7.4c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1z"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.3v15.4c0 .8.9 1.3 1.6.8l12-7.7c.6-.4.6-1.2 0-1.6l-12-7.7C7.9 3 7 3.5 7 4.3z"/></symbol>
-<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9.2v5.6c0 .6.4 1 1 1h3.2l4.4 4c.6.6 1.6.1 1.6-.7V4.9c0-.8-1-1.3-1.6-.7l-4.4 4H4c-.6 0-1 .4-1 1z"/><path d="M16.3 9.1l5.6 5.8M21.9 9.1l-5.6 5.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
-<symbol id="i-left" viewBox="0 0 24 24"><path d="M10.6 4.6a1.5 1.5 0 012.1 2.1L8.9 10.5H19a1.5 1.5 0 010 3H8.9l3.8 3.8a1.5 1.5 0 01-2.1 2.1l-6.4-6.4a1.5 1.5 0 010-2.1l6.4-6.3z"/></symbol>
-<symbol id="i-right" viewBox="0 0 24 24"><path d="M13.4 4.6a1.5 1.5 0 00-2.1 2.1l3.8 3.8H5a1.5 1.5 0 000 3h10.1l-3.8 3.8a1.5 1.5 0 002.1 2.1l6.4-6.4a1.5 1.5 0 000-2.1l-6.4-6.3z"/></symbol>
-<symbol id="i-up" viewBox="0 0 24 24"><path d="M4.6 13.4a1.5 1.5 0 002.1 2.1l3.8-3.8V21a1.5 1.5 0 003 0v-9.3l3.8 3.8a1.5 1.5 0 002.1-2.1L13 7a1.5 1.5 0 00-2.1 0l-6.3 6.4zM6 2.5h12a1.3 1.3 0 010 2.6H6a1.3 1.3 0 010-2.6z"/></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-2.8 8V7a2.8 2.8 0 015.6 0v3H9.2z"/></symbol>
-<symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 8.5h18v4H3zM4.5 13.5h6.5V22H6a1.5 1.5 0 01-1.5-1.5v-7zM13 13.5h6.5v7A1.5 1.5 0 0118 22h-5zM11 8.5h2V22h-2z"/><path d="M12 8.2C10.6 5 8.6 3.2 7 3.6c-1.6.4-1.7 2.6-.2 3.6 1.2.8 3.4 1 5.2 1zm0 0c1.4-3.2 3.4-5 5-4.6 1.6.4 1.7 2.6.2 3.6-1.2.8-3.4 1-5.2 1z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-<symbol id="i-send" viewBox="0 0 24 24"><path d="M3.4 20.4l17.5-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.3-1.2 1l1.9 6.4 8.4 1-8.4 1-1.9 6.4c-.2.7.5 1.3 1.2 1z"/></symbol>
-<symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 000-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 00-1.7-1L15 3.5h-4L10.6 6a7.4 7.4 0 00-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 000 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z" transform="translate(-1 0)"/></symbol>
-<symbol id="i-film" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 012 2v14a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2zm0 2v2.2h2.2V5H4zm13.8 0v2.2H20V5h-2.2zM4 10.9v2.2h2.2v-2.2H4zm13.8 0v2.2H20v-2.2h-2.2zM4 16.8V19h2.2v-2.2H4zm13.8 0V19H20v-2.2h-2.2z"/><path d="M10 9v6l5-3z" fill="#000" fill-opacity=".6"/></symbol>
-</defs></svg>
-<div id="app"><div id="col">
-  <div id="top">
-    <div id="tabs" role="tablist"><button data-s="entertain" class="on" role="tab">Entertain</button><button data-s="learn" role="tab">Learn</button></div>
-    <button class="chip" id="cdChip" hidden></button>
-    <button class="chip" id="streakChip" hidden></button>
-    <button class="chip" id="ptsChip">⭐ 0</button>
-    <button class="chip" id="gear" aria-label="Settings">⚙️</button>
-  </div>
-  <div id="feed"></div>
-  <div id="soon"><svg class="ic big-ic"><use href="#i-film"/></svg><h2>The first shows<br><b>drop soon</b></h2>
-    <p>We only put a story here after <b>10,000+ people</b> have watched it. No filler. Only proven hits.</p>
-    <button class="btn" id="soonAcct"><svg class="ic"><use href="#i-gift"/></svg>Get 20 free credits</button>
-    <button class="btn ghost" id="soonInv"><svg class="ic"><use href="#i-share"/></svg>Invite friends: +20 each</button>
-    <p class="stat" id="soonStat"></p>
-    <p class="stat"><a href="/feed/legal/help.html" style="color:#fff">Help</a> · <a href="/feed/legal/privacy.html" style="color:#fff">Privacy</a> · <a href="/feed/legal/terms.html" style="color:#fff">Terms</a></p></div>
-  <nav id="nav"><button id="navHome" class="on"><i class="ic m" style="-webkit-mask-image:url(/feed/ic/home.png);mask-image:url(/feed/ic/home.png)"></i><span>Home</span></button><button id="navShows"><i class="ic m" style="-webkit-mask-image:url(/feed/ic/explore.png);mask-image:url(/feed/ic/explore.png)"></i><span>Shows</span></button>
-    <button id="coinChip" aria-label="Credits"><i class="ic m" style="-webkit-mask-image:url(/feed/ic/coin.png);mask-image:url(/feed/ic/coin.png)"></i><span><span id="coinN">0</span> credits</span></button><button id="meChip" aria-label="Account"><i class="ic m" style="-webkit-mask-image:url(/feed/ic/user.png);mask-image:url(/feed/ic/user.png)"></i><span>Me</span></button></nav>
-  <div id="swipeHint"><svg class="ic"><use href="#i-up"/></svg>Up: next episode<small style="font-weight:600;opacity:.8">⬅ ➡ pick what happens</small></div>
-  <div id="err"><p>Couldn't load the shows. Check your connection and <a href="/" style="color:#ffe14d">try again</a>.</p></div>
-</div></div>
-<button id="sound" hidden><svg class="ic"><use href="#i-mute"/></svg>Tap for sound</button>
-<div id="shade"></div>
-<div class="sheet" id="shop"><h4>Keep watching</h4><p id="shopSub" style="margin:4px 0 0;opacity:.8"></p><div class="packs" id="packs"></div>
-  <p class="fine">Episodes 1 to 3 of every show are free. After that, each episode costs <b>10 credits</b>, once. Credits never expire. Unlimited passes are a single payment and never renew. Subscriptions renew until you cancel, in one tap from Me. Secure checkout by Stripe. Purchases are for adults 18+. Credits are saved on this device.</p></div>
-<div class="sheet" id="acct"><h4 id="acctTitle">Save your progress</h4><div id="histBox"></div><div id="savedBox"></div><div id="acctBody"></div><div class="row" style="border:0;margin-top:8px"><button class="btn ghost" id="toSettings" style="margin:0;width:100%"><svg class="ic"><use href="#i-gear"/></svg>Settings</button></div></div>
-<div class="sheet" id="ai"><h4>Write your own ending</h4><p id="aiQ" style="margin:4px 0 0;opacity:.8"></p>
-  <textarea class="fld" id="aiIdea" rows="3" maxlength="300" placeholder="e.g. She plays the secret recording at the party..."></textarea>
-  <button class="btn" id="aiGo" style="width:100%"></button><p class="fine">Our AI writers turn your idea into a scene in seconds, read aloud. AI-generated. Keep it 13+.</p></div>
-<div id="aiPlay" style="display:none;position:fixed;inset:0;z-index:40;background:#000;overflow:auto;padding:70px 18px 40px">
-  <button id="aiClose" class="chip" style="position:fixed;top:14px;right:14px">✕</button><div id="aiTitle" style="font-weight:900;font-size:22px;text-align:center;margin-bottom:14px"></div><div id="aiLines" style="max-width:520px;margin:0 auto"></div></div>
-<div class="sheet" id="cmts"><h4 id="cmTitle">Comments</h4><div class="tabs"><button data-sort="top" class="on">Top</button><button data-sort="new">New</button></div><div id="cmList"></div>
-  <div class="cmForm"><input class="fld" id="cmText" maxlength="200" placeholder="Why did you swipe that way?" enterkeyhint="send"><button class="btn" id="cmGo" aria-label="Post"><svg class="ic"><use href="#i-send"/></svg></button></div>
-  <p class="fine">Be kind. No links or personal info. Comments with 3 reports are hidden.</p></div>
-<div class="sheet" id="shows"><h4>Shows</h4><div id="showsList"></div></div>
-<div class="sheet" id="eps"><h4 id="epsTitle">Episodes</h4><div id="epsGrid"></div></div>
-<div class="sheet" id="settings"><h4>Settings</h4>
-  <div class="row"><span>Playback speed<small>Tip: press and hold any video for 2x.</small></span><div class="spd" id="setSpeed"><button data-v="0.75">0.75x</button><button data-v="1">1x</button><button data-v="1.25">1.25x</button><button data-v="1.5">1.5x</button><button data-v="2">2x</button></div></div>
-  <label class="row"><span>Autoplay next episode<small>Plays the next item when an episode ends.</small></span><input type="checkbox" class="sw" id="setAuto"></label>
-  <div class="row" id="streakRow" hidden><span>Watch streak<small id="streakInfo"></small></span><input type="checkbox" class="sw" id="setStreak"></div>
-  <div class="row"><span>Add to Home Screen<small>Open AskFirst like an app.</small></span><button class="btn" style="margin:0;padding:9px 14px;font-size:14px" id="setA2hs">How</button></div>
-  <p style="margin-top:14px;font-size:13px;opacity:.7"><a href="/feed/legal/help.html" style="color:#fff">Help</a> · <a href="/feed/legal/privacy.html" style="color:#fff">Privacy</a> · <a href="/feed/legal/terms.html" style="color:#fff">Terms</a> · <a href="/feed/legal/content-policy.html" style="color:#fff">Content policy</a></p>
+<div id="top">
+  <button class="chip" id="coins" aria-label="Credits">🪙 <span id="cn">0</span></button>
+  <nav id="tabs" role="tablist"><button data-c="all" class="on">For You</button><button data-c="drama">Drama</button><button data-c="learn">Learn</button><button data-c="pets">Pets</button></nav>
+  <button class="chip" id="mute" aria-label="Sound">🔊</button>
 </div>
-<div class="sheet" id="a2hs"><h4 id="a2hsTitle">Never miss the next episode</h4><div id="a2hsBody"></div>
-  <button class="btn ghost" id="a2hsClose" style="width:100%">Not now</button></div>
-<div id="gate"><h1>ASK<b>FIRST</b></h1><p>1-minute stories where <b>you</b> decide what happens next.<br>Some stories include betrayal and family conflict.<br><br>How old are you?</p>
-  <button data-age="u13">Under 13</button><button data-age="13-17">13 to 17</button><button data-age="18+">18 or older</button></div>
+<main id="feed"></main>
+<div id="scrim"></div>
+<div class="sheet" id="shop"><h4>Get credits</h4><p class="sub">Continue from where you died for <b id="ccost">10</b> credits. Or go unlimited.</p><div id="packs"></div>
+  <p class="fine">One-time payments, no auto-renew. Credits never expire. <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p></div>
 <div id="toast"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.4 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="#fff" stroke="#fff" stroke-width="1"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 0 1 1 1v16l-7-4.5-7 4.5v-16a1 1 0 0 1 1-1z" fill="#fff" stroke="#fff" stroke-width="1"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M13.5 4.5l7.5 7-7.5 7v-4.2c-5 0-8.4 1.6-10.5 5.2.8-5.3 3.7-10 10.5-10.8z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></symbol>
+</defs></svg>
 <script>
 "use strict";
-const $=s=>document.querySelector(s), feed=$("#feed");
-const store=(()=>{try{return JSON.parse(localStorage.getItem("cliff")||"{}")}catch(e){return{}}})();
-const save=()=>{try{localStorage.setItem("cliff",JSON.stringify(store))}catch(e){}};
-if(!store.device){store.device=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));}
-store.votes=store.votes||{};store.likes=store.likes||{};store.pts=store.pts||0;
-if(store.age==="13+")delete store.age; // old one-button gate: ask the age band once more
-const myRef=store.device.replace(/[^a-z0-9]/gi,"").toLowerCase().slice(0,10);
-save();
-let muted=true, CAT=null, items=[], curIdx=-1, started=false, deferredInstall=null;
-const isAdult=()=>store.age==="18+";
-const autoplayOn=()=>store.autoplay===undefined?isAdult():!!store.autoplay; // off by default for 13-17
-function toast(t,ms){const e=$("#toast");e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,ms||1800)}
-function pts(){$("#ptsChip").textContent="⭐ "+store.pts}
-const PNG={heart:"heart",chat:"chat",share:"share",eps:"eps",home:"home",shows:"explore",coin:"coin",user:"user"};
-const ic=n=>PNG[n]?`<i class="ic m" style="-webkit-mask-image:url(/feed/ic/${PNG[n]}.png);mask-image:url(/feed/ic/${PNG[n]}.png)"></i>`:`<svg class="ic"><use href="#i-${n}"/></svg>`;
-const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-// ---- tiny analytics: counts only, no third party ----
-function track(e,it,extra){try{const b=JSON.stringify(Object.assign({e,s:it&&it.s?it.s.id:undefined,ep:it&&it.ep?it.ep.n:undefined},extra||{}));
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// ---- local state (device id kept from the old app so bought credits stay) ----
+const store=(()=>{let s={};try{s=JSON.parse(localStorage.getItem("cliff")||"{}")}catch(e){}
+  if(!/^[a-zA-Z0-9-]{8,64}$/.test(s.device||""))s.device=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));
+  s.liked=s.liked||{};s.saved=s.saved||{};s.best=s.best||{};return s})();
+const save=()=>{try{localStorage.setItem("cliff",JSON.stringify(store))}catch(e){}};save();
+function track(e,s,ep,extra){try{const b=JSON.stringify(Object.assign({e,s,ep:ep==null?undefined:String(ep)},extra||{}));
   if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/event",b)))fetch("/api/event",{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(err){}}
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+let tT=0;function toast(t,ms=2200){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
+// ---- traffic source (?s=reelid) ----
+(function(){const u=new URL(location.href),s=(u.searchParams.get("s")||"").toLowerCase();if(!/^[a-z0-9-]{1,40}$/.test(s))return;
+  u.searchParams.delete("s");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!store.src){store.src=s;save()}track("visit",s,"0")})();
+// ---- sound: tiny synth, no files ----
+let AC=null,muted=!!store.muted;const au=()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==="suspended")AC.resume();return AC};
+function beep(f0,f1,d,type="sine",v=.18){const a=au();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+const sfx={ok:()=>{beep(660,990,.12);setTimeout(()=>beep(990,1320,.16),90)},die:()=>beep(220,55,.6,"sawtooth",.22),tick:()=>beep(1200,1150,.03,"square",.05),swish:()=>beep(400,1600,.15,"triangle",.1),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,f,.18,"triangle"),i*110))};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+$("#mute").textContent=muted?"🔇":"🔊";
+$("#mute").onclick=()=>{muted=!muted;store.muted=muted;save();$("#mute").textContent=muted?"🔇":"🔊";if(muted&&window.speechSynthesis)speechSynthesis.cancel()};
+// ---- wallet ----
+let W={credits:0,passUntil:0,cost:10,packs:[]};
+const hasPass=()=>W.passUntil>Date.now();
+function coins(){$("#cn").textContent=hasPass()?"∞":W.credits}
+async function wallet(){try{const r=await fetch("/api/wallet?device="+store.device);if(r.ok){W=Object.assign(W,await r.json());coins();$("#ccost").textContent=W.cost}}catch(e){}}
+const usd=c=>"$"+(c/100).toFixed(2);
+function openShop(back){track("shop_open");const box=$("#packs");box.innerHTML="";
+  (W.packs||[]).filter(p=>p.id!=="first"||W.firstBuy).forEach(p=>{const b=document.createElement("button");b.className="pk";
+    const what=p.days?`Unlimited continues for ${p.days} days`:`${p.credits+(p.bonus||0)} credits · ${Math.floor((p.credits+(p.bonus||0))/W.cost)} continues`;
+    b.innerHTML=`<span>${esc(p.days?(p.days===7?"Week pass":"Month pass"):p.id==="first"?"Starter pack":p.label)}${p.tag?`<span class="t">${esc(p.tag)}</span>`:""}<small>${esc(what)}</small></span><span class="pr">${usd(p.cents)}</span>`;
+    b.onclick=()=>checkout(p,back);box.appendChild(b)});
+  if(!W.payments)box.insertAdjacentHTML("beforeend",`<p class="fine">Payments aren't available here yet.</p>`);
+  $("#shop").classList.add("on");$("#scrim").classList.add("on")}
+const closeShop=()=>{$("#shop").classList.remove("on");$("#scrim").classList.remove("on")};
+$("#scrim").onclick=closeShop;$("#coins").onclick=()=>openShop();
+async function checkout(p,back){track("checkout",undefined,undefined,{pack:p.id});
+  try{const r=await post("/api/credits/checkout",{device:store.device,pack:p.id,back});const j=await r.json();if(j.url)location.href=j.url;else toast(j.error||"Couldn't open checkout.")}catch(e){toast("No connection. Try again.")}}
+async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get("paid");if(!cs)return;u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);
+  for(let i=0;i<4;i++){try{const r=await post("/api/credits/claim",{session:cs});if(r.ok){await wallet();track("paid",undefined,undefined,{s:store.src||"direct"});toast("Payment done. You're ready to continue!");return}}catch(e){}await new Promise(k=>setTimeout(k,1500))}
+  await wallet()}
+// ---- games ----
+let G=[],STATS={},CAT="all",cards=[],cur=-1,stickP=null,gestured=false;
+const dayNo=()=>Math.floor((Date.now()+7*3600e3)/86400e3); // daily game rolls at midnight Vietnam/Thailand time
+const daily=()=>G.length?G[dayNo()%G.length].id:"";
+const loadStick=()=>stickP||(stickP=Promise.all([new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick.js";s.onload=ok;s.onerror=()=>{stickP=null;no()};document.head.appendChild(s)}),
+  document.fonts?Promise.all(["800 40px Poppins","900 40px Poppins","40px Anton"].map(f=>document.fonts.load(f))).catch(()=>{}):0]));
+const FAST=+new URL(location.href).searchParams.get("fast")||0; // test only
+const UI={tag:"CAN YOU SURVIVE?",credit:"Animated original · AI voice"};
+const rate=g=>{const x=STATS[g.id]||{};return x.run>=20?Math.round(100*(x.win||0)/x.run):null};
+function order(){let list=CAT==="all"?G.slice():G.filter(g=>g.cat===CAT);const d=daily(),want=new URL(location.href).searchParams.get("g");
+  list.sort((a,b)=>(b.id===want)-(a.id===want)||(b.id===d)-(a.id===d));return list}
+function build(){if(cur>=0&&cards[cur])cards[cur].run.stop();const f=$("#feed");f.innerHTML="";cards=[];cur=-1;
+  order().forEach(g=>{const el=document.createElement("section");el.className="card";f.appendChild(el);const c={g,el};c.run=new Run(c);cards.push(c)});
+  const e=document.createElement("section");e.className="card endc";
+  e.innerHTML=`<div style="font-size:64px">🔥</div><h2>New games<br>every day</h2><p style="opacity:.8">Come back tomorrow for a new daily challenge.</p><button class="big" style="max-width:320px;margin-top:14px" onclick="document.querySelector('#feed').scrollTo({top:0,behavior:'smooth'})">Back to the top</button>`;
+  f.appendChild(e);f.scrollTop=0;observe()}
+let io=null;function observe(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const i=cards.findIndex(c=>c.el===en.target);if(i!==cur)activate(i)}}),{threshold:[.6]});
+  cards.forEach(c=>io.observe(c.el));document.querySelectorAll(".endc").forEach(x=>io.observe(x))}
+function activate(i){if(cur>=0&&cards[cur])cards[cur].run.stop();cur=i;if(i<0)return;const r=cards[i].run;r.cover();if(gestured)r.start()}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{CAT=b.dataset.c;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));track("tab",CAT);build()});
 
-// ---- referral (?ref=) ----
-(function(){const u=new URL(location.href),r=(u.searchParams.get("ref")||"").toLowerCase();
-  if(r){u.searchParams.delete("ref");history.replaceState(null,"",u.pathname+u.search+u.hash);
-    if(/^[a-z0-9]{6,12}$/.test(r)&&r!==myRef&&!store.refBy){store.refBy=r;store.bonus=true;save();store._newRef=true;
-      fetch("/api/ref",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ref:r,device:store.device})}).catch(()=>{})}}})();
-function checkFriends(){fetch("/api/ref?code="+myRef+"&device="+encodeURIComponent(store.device)).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.credits>0){W.credits=(W.credits||0)+j.credits;coins();toast("Your friends joined: +"+j.credits+" credits!",3000)}if(j){store.friends=j.friends;save();soonStat()}if(j&&j.friends>0){store.friends=j.friends;if(!store.bonus){store.bonus=true;toast("A friend joined. Bonus scene unlocked!",3000)}save();renderInvites();refreshLocks()}}).catch(()=>{})}
-
-// ---- age gate (neutral: same style for every answer) ----
-document.querySelectorAll("#gate button").forEach(b=>b.onclick=()=>{const a=b.dataset.age;
-  if(a==="u13"){$("#gate").innerHTML="<h1>Sorry!</h1><p>AskFirst is for ages 13 and up.</p>";return}
-  store.age=a;save();$("#gate").style.display="none";start()});
-
-// ---- daily watch streak: adults only, gentle, one free freeze per 7 days ----
-const dayKey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const dayDiff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
-function streakOn(){return isAdult()&&store.streakOff!==true}
-function bumpStreak(){if(!streakOn())return;const st=store.streak||(store.streak={n:0,last:null,freezes:1,refill:dayKey()});const t=dayKey();
-  if(st.refill&&dayDiff(st.refill,t)>=7){st.freezes=1;st.refill=t}
-  if(st.last===t)return;
-  const gap=st.last?dayDiff(st.last,t):0;
-  if(!st.last||gap>2||(gap===2&&st.freezes<1)){st.n=1}
-  else if(gap===2){st.freezes=0;st.refill=t;st.n+=1;toast("Your free streak freeze covered yesterday",2600)}
-  else st.n+=1;
-  st.last=t;save();renderStreak();if(st.n>1)setTimeout(()=>toast("Day "+st.n+". See you tomorrow!"),400)}
-function renderStreak(){const c=$("#streakChip"),st=store.streak;$("#streakRow").hidden=!isAdult();$("#setStreak").checked=streakOn();
-  if(!streakOn()||!st||!st.n){c.hidden=true;return}
-  const t=dayKey(),gap=st.last?dayDiff(st.last,t):99;const alive=gap<=1||(gap===2&&st.freezes>0);
-  if(!alive){c.hidden=true;return}c.hidden=false;c.textContent="🔥 "+st.n;
-  $("#streakInfo").textContent=st.n+"-day streak · "+(st.freezes>0?"1 free freeze ready":"freeze refills weekly")}
-$("#streakChip").onclick=()=>{const st=store.streak;toast(""+st.n+"-day watch streak. "+(st.freezes>0?"Miss a day? Your free freeze has you covered.":"Your freeze refills weekly."),3200)};
-$("#setStreak").onchange=e=>{store.streakOff=!e.target.checked;save();renderStreak()};
-
-// ---- countdown to the next real drop (times come from catalog.json) ----
-function left(iso){let ms=new Date(iso)-Date.now();if(!(ms>0))return null;const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
-  return(d?d+"d ":"")+[h,m,s].map(x=>String(x).padStart(2,"0")).join(":")}
-function short(iso){const ms=new Date(iso)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;return d?d+"d "+h+"h":h?h+"h "+m+"m":m+"m"}
-function tick(){document.querySelectorAll("[data-cd]").forEach(e=>{e.textContent=left(e.dataset.cd)||"Dropping today"});
-  const nx=CAT&&CAT.series.filter(s=>s.next&&s.next.drop).sort((a,b)=>new Date(a.next.drop)-new Date(b.next.drop))[0];
-  const c=$("#cdChip");if(!nx){c.hidden=true;return}const l=left(nx.next.drop);c.hidden=false;c.textContent="⏱ EP"+nx.next.n+" "+(l?short(nx.next.drop):"today");c._s=nx}
-$("#cdChip").onclick=()=>{const s=$("#cdChip")._s;if(!s)return;const t=items.findIndex(i=>i.type==="next"&&i.s===s);if(t>=0)items[t].el.scrollIntoView({behavior:"smooth"})};
-
-// ---- build the feed from catalog.json ----
-// ---- Credits: episodes 1-3 free, then 10 credits each (or an Unlimited pass) ----
-let W={credits:0,unlocked:[],passUntil:0,free:3,cost:10,packs:[],payments:false};
-const epKey=(s,ep)=>s.id+":"+ep.n;
-const owns=(s,ep)=>typeof ep.n!=="number"||ep.n<=W.free||W.passUntil>Date.now()||W.unlocked.includes(epKey(s,ep));
-const brOf=(s,ep)=>{if(!(ep.br&&ep.br.b))return "a";const k=s.id+"-"+ep.n;return (store.alt||{})[k]||(store.votes[s.id+"-"+(ep.n-1)]==="b"?"b":"a")};
-const playSrc=(s,ep)=>{const b=brOf(s,ep),v=ep.br&&ep.br[b];if(v&&v.src)return v.src;if(ep.src&&!ep.br)return ep.src;
-  return "/api/play?key="+encodeURIComponent(epKey(s,ep))+"&b="+b+"&device="+encodeURIComponent(store.device)};
-const srcFor=it=>it.paid||it.ep.br?playSrc(it.s,it.ep):it.ep.src;
-function coins(){$("#coinN").textContent=W.passUntil>Date.now()?"∞":W.credits}
-async function loadWallet(){try{const r=await fetch("/api/wallet?device="+encodeURIComponent(store.device),{cache:"no-store"});if(r.ok){W=await r.json();coins();refreshPaid()}}catch(e){}}
-function refreshPaid(){items.forEach(it=>{if(it.type==="video"&&it.paid){const was=it.locked;it.locked=!owns(it.s,it.ep);
-  if(was&&!it.locked){lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}}})}
-async function buyEp(it){if(W.credits<W.cost&&!(W.passUntil>Date.now())){openShop(it);return}
-  track("unlock_try",it);
-  try{const r=await fetch("/api/unlock",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,key:epKey(it.s,it.ep)})});
-    const j=await r.json();if(j.ok){if(!W.unlocked.includes(epKey(it.s,it.ep)))W.unlocked.push(epKey(it.s,it.ep));W.credits=j.credits;coins();track("unlock",it);refreshPaid()}
-    else{W.credits=j.credits||0;coins();openShop(it)}}catch(e){toast("No connection. Try again.")}}
-function money(c){return "$"+(c/100).toFixed(2)}
-function openShop(it){$("#shopSub").textContent=it?`Get credits to unlock “${it.s.title}” EP ${it.ep.n}. Each episode is ${W.cost} credits, yours to keep.`:`You have ${W.passUntil>Date.now()?"Unlimited":W.credits+" credits"}.`;
-  const g=$("#packs");g.innerHTML="";
-  if(!isAdult()){g.innerHTML='<p>Purchases are for adults 18+. Ask a parent, or keep watching the free episodes.</p>';openSheet("#shop");return}
-  if(!W.payments){g.innerHTML='<p>Payments are coming very soon. Free episodes stay free.</p>';openSheet("#shop");return}
-  (W.packs||[]).filter(p=>p.id!=="first"||W.firstBuy).forEach(p=>{const b=document.createElement("button");b.className="pack"+(p.tag==="Most popular"?" hot":"");
-    const ne=Math.floor((p.credits+p.bonus)/W.cost),eps=p.days?"every episode":ne+" episodes · "+money(Math.round(p.cents/ne))+" each";
-    b.innerHTML=`<span><b>${esc(p.label)}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</b><small>${p.bonus?"+"+p.bonus+" bonus · ":""}${eps}${p.days?", one payment, never renews":""}</small></span><span class="pr">${money(p.cents)}</span>`;
-    b.onclick=()=>checkout(p,it);g.appendChild(b)});
-  if(!W.email&&W.bonusLeft){const x=document.createElement("button");x.className="pack";x.innerHTML=`<span><b>20 free credits</b><small>Create a free account · 2 episodes on us</small></span><span class="pr">FREE</span>`;x.onclick=()=>{closeSheet();openAcct()};g.prepend(x)}
-  const f=document.createDocumentFragment();
-  if(W.subActive){const m=document.createElement("button");m.className="pack";m.innerHTML=`<span><b>Subscription active</b><small>Every episode unlocked · cancel or change anytime</small></span><span class="pr">Manage</span>`;m.onclick=manageSub;f.appendChild(m)}
-  else if((W.subs||[]).length){(W.subs||[]).forEach(p=>{const b=document.createElement("button"),wk=p.interval==="week";b.className="pack"+(p.tag?" hot":"");
-      b.innerHTML=`<span><b>${esc(p.label)}<span class="tag">SAVE ${p.save}%</span>${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}</b><small>Every episode · renews every ${wk?"week":"month"}</small></span><span class="pr">${money(p.cents)}/${wk?"wk":"mo"}</span>`;
-      b.onclick=()=>checkout(p,it);f.appendChild(b)});
-    const n=document.createElement("p");n.className="fine";n.style.margin="0";n.textContent="Auto-renews. Cancel anytime in Me.";f.appendChild(n)}
-  g.prepend(f);
-  track("shop_open",it);openSheet("#shop")}
-async function checkout(p,it){track("checkout",it,{pack:p.id});
-  try{const r=await fetch("/api/credits/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,pack:p.id,back:it?it.s.id+"-"+it.ep.n:undefined})});
-    const j=await r.json();if(j.url)location.href=j.url;else toast(j.error||"Payments aren't working right now.",2600)}catch(e){toast("No connection. Try again.")}}
-async function manageSub(){track("manage_sub",null);
-  try{const r=await fetch("/api/billing/portal",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device})});
-    const j=await r.json();if(j.url)location.href=j.url;else toast(j.error||"Try again.",2600)}catch(e){toast("No connection. Try again.")}}
-async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get("paid");if(!cs)return;
-  u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);
-  for(let i=0;i<4;i++){try{const r=await fetch("/api/credits/claim",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({session:cs})});
-    if(r.ok){const j=await r.json();W=Object.assign(W,j);coins();refreshPaid();toast(j.passUntil>Date.now()?"Unlimited is on. Enjoy!":"Credits added. Enjoy!",2800);track("paid",null,{pack:j.pack});if(!W.email)setTimeout(()=>openAcct("Keep your credits safe on every device. It takes 10 seconds."),3000);return}}catch(e){}
-    await new Promise(r=>setTimeout(r,1500))}
-  toast("Payment received? It can take a minute to show. Pull to refresh.",3500)}
-$("#coinChip").onclick=()=>openShop(null);
-// ---- Accounts: Google in one tap, or email + password. Credits follow the account. ----
-let acctMode="new";
-function openAcct(why){const b=$("#acctBody");renderSaved();
-  if(W.email){const nm=W.email.split("@")[0],unl=W.passUntil>Date.now();$("#acctTitle").textContent="Me";
-    b.innerHTML=`<div class="prof"><div class="av">${esc(nm.charAt(0).toUpperCase())}</div><div class="pn"><b>${esc(nm)}</b><span>${esc(W.email)}</span></div></div>
-     <div class="pst"><div><b>${unl?"∞":W.credits}</b><span>${unl?"Unlimited pass":"credits"}</span></div><div><b>${W.cost||10}</b><span>credits / episode</span></div></div>
-     <button class="btn" id="pShop" style="width:100%">Get credits</button>${W.subActive?`<button class="btn ghost" id="pSub" style="width:100%">Manage subscription</button>`:""}
-     <button class="btn ghost" id="pInv" style="width:100%">Invite a friend · +20 credits each</button>
-     <button class="btn ghost" id="outBtn" style="width:100%">Log out</button>`;
-    $("#pShop").onclick=()=>{closeSheet();openShop(null)};if(W.subActive)$("#pSub").onclick=manageSub;
-    $("#pInv").onclick=()=>doShare("1-minute dramas where YOU decide the ending 🎬 Join me on AskFirst",location.origin+"/?ref="+myRef,null);
-    $("#outBtn").onclick=async()=>{await fetch("/api/viewer/logout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device})}).catch(()=>{});W.email=null;closeSheet();loadWallet();toast("Logged out")};openSheet("#acct");return}
-  $("#acctTitle").textContent=acctMode==="new"?"Create your free account":"Log in";
-  b.innerHTML=`${W.subActive?`<button class="btn ghost" id="gSub" style="width:100%;margin-top:0">Manage subscription</button>`:""}${why?`<p style="margin:4px 0 0">${esc(why)}</p>`:""}${acctMode==="new"&&W.bonusLeft?`<div class="bonus">New accounts get <b>20 free credits</b> = 2 more episodes.</div>`:""}
-   ${W.google?`<button class="gbtn" id="gBtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><div class="or">or with email</div>`:""}
-   <input class="fld" id="aEmail" type="email" autocomplete="email" placeholder="Email" inputmode="email">
-   <input class="fld" id="aPw" type="password" autocomplete="${acctMode==="new"?"new-password":"current-password"}" placeholder="${acctMode==="new"?"Make a password (6+ characters)":"Password"}">
-   <button class="btn" id="aGo" style="width:100%">${acctMode==="new"?"Create account":"Log in"}</button>
-   <p class="fine" style="text-align:center">${acctMode==="new"?`Have an account? <button class="lnk" id="aSw">Log in</button>`:`New here? <button class="lnk" id="aSw">Create a free account</button>`}<br>By continuing you agree to the <a href="/feed/legal/terms.html" style="color:inherit">Terms</a> and <a href="/feed/legal/privacy.html" style="color:inherit">Privacy</a>.</p>`;
-  if(W.subActive)$("#gSub").onclick=manageSub;
-  const g=$("#gBtn");if(g)g.onclick=()=>{track("google_start");store._linkAfter=1;save();location.href="/api/auth/google?next="+encodeURIComponent("/"+location.hash)};
-  $("#aSw").onclick=()=>{acctMode=acctMode==="new"?"login":"new";openAcct(why)};
-  $("#aGo").onclick=async()=>{const email=$("#aEmail").value.trim(),password=$("#aPw").value;const btn=$("#aGo");btn.disabled=true;
-    try{const r=await fetch("/api/viewer/"+(acctMode==="new"?"register":"login"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password,device:store.device})});
-      const j=await r.json();if(!r.ok){if(j.exists){acctMode="login";openAcct(why)}toast(j.error||"Please try again.",2600);btn.disabled=false;return}
-      W=Object.assign(W,j);coins();refreshPaid();closeSheet();track(acctMode==="new"?"signup":"login");if(j.bonus)W.bonusLeft=false;toast(acctMode==="new"?(j.bonus?"Account created. +"+j.bonus+" credits!":"Account created."):"Welcome back!",2600)}
-    catch(e){toast("No connection. Try again.");btn.disabled=false}};
-  openSheet("#acct")}
-$("#meChip").onclick=()=>openAcct();
-// ---- Claude-written custom endings ----
-let aiCtx=null;
-function openAI(s,ep){aiCtx={s,ep};$("#aiQ").textContent=ep.poll?ep.poll.q:"What happens next?";$("#aiGo").textContent=`Write it · ${W.aiCost} credits`;$("#aiGo").disabled=false;openSheet("#ai");track("ai_open",{s,ep})}
-$("#aiGo").onclick=async()=>{const idea=$("#aiIdea").value.trim();if(idea.length<3){toast("Type your idea first ✍️");return}
-  if(!(W.passUntil>Date.now())&&W.credits<W.aiCost){closeSheet();openShop(null);return}
-  const b=$("#aiGo");b.disabled=true;b.textContent="Writing your scene…";
-  try{const {s,ep}=aiCtx;const r=await fetch("/api/ai/ending",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,series:s.title,blurb:s.blurb,cast:s.cast||[],question:ep.poll&&ep.poll.q,idea})});
-    const j=await r.json();if(r.status===402){closeSheet();openShop(null);return}if(!r.ok){toast(j.error||"Try again.",2600);b.disabled=false;b.textContent=`Write it · ${W.aiCost} credits`;return}
-    if(typeof j.credits==="number"){W.credits=j.credits;coins()}closeSheet();playAI(j.ending);track("ai_ok",{s,ep})}
-  catch(e){toast("No connection. Try again.");b.disabled=false}};
-const COLORS=["#ffffff","#ffffffb3"];
-function playAI(e){$("#aiTitle").textContent=e.title;const box=$("#aiLines");box.innerHTML="";$("#aiPlay").style.display="block";
-  const names=[...new Set(e.lines.map(l=>l.who))],vs=(window.speechSynthesis&&speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)))||[];let i=0,stop=false;
-  $("#aiClose").onclick=()=>{stop=true;try{speechSynthesis.cancel()}catch(x){}$("#aiPlay").style.display="none"};
-  const next=()=>{if(stop||i>=e.lines.length)return;const l=e.lines[i++],k=names.indexOf(l.who),c=l.who==="NARRATOR"?"#FF2D55":COLORS[k%COLORS.length];
-    const el=document.createElement("div");el.style.cssText=`background:#161618;border-left:4px solid ${c};border-radius:12px;padding:10px 12px;margin:10px 0;animation:rise .3s`;
-    el.innerHTML=`<b style="color:${c};font-size:12px;letter-spacing:1px">${esc(l.who)}</b><div style="font-size:18px;margin-top:3px">${esc(l.text).replace(/\*([^*]+)\*/g,'<b style="color:#FF2D55">$1</b>')}</div>`;box.appendChild(el);el.scrollIntoView({behavior:"smooth",block:"end"});
-    if(window.speechSynthesis&&!muted){const u=new SpeechSynthesisUtterance(l.text.replace(/\*/g,""));if(vs.length)u.voice=vs[k%vs.length];u.pitch=l.who==="NARRATOR"?0.8:1+(k%3-1)*0.15;u.rate=1.05;u.onend=()=>setTimeout(next,250);speechSynthesis.speak(u)}else setTimeout(next,Math.max(1400,l.text.length*55))};
-  next()}
-async function checkin(){if(store.ck===new Date().toDateString())return;
-  try{const r=await fetch("/api/checkin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device,tz:-new Date().getTimezoneOffset()/60})});const j=await r.json();
-    store.ck=new Date().toDateString();save();
-    if(j.ok){W.credits=j.credits;coins();toast(isAdult()?`Daily reward +${j.add} credits · day ${j.day} of 7${j.nextBig?` · day 7 = +20`:""}`:`Daily reward +${j.add} credits`,3200)}}catch(e){}}
-async function afterGoogle(){if(!store._linkAfter)return;delete store._linkAfter;save();
-  try{const r=await fetch("/api/viewer/link",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({device:store.device})});const j=await r.json();
-    if(j.ok){W=Object.assign(W,j);coins();refreshPaid();toast("Signed in. Your credits are saved.",2600);track("google_ok")}}catch(e){}}
-
-// ---- For You: one hook per series, ranked; engaging (vote / finish) chains the next episode right after ----
-let insertAt=null,RANK={},ALL=[],SIDE="entertain";
-const sideOf=s=>s.side==="learn"?"learn":"entertain";
-function soonCard(){const d=document.createElement("section");d.className="item card about";d.dataset.key="soon-"+SIDE;
-  d.innerHTML=`<h2>New ${SIDE==="learn"?"Learn":"Entertain"} shows<br><b>drop soon</b></h2><ul><li>Only stories that 10,000+ people watched make it here.</li><li>Tap <b>${SIDE==="learn"?"Entertain":"Learn"}</b> at the top for more.</li></ul>`;
-  feed.appendChild(d);items.push({el:d,type:"about"})}
-function showSide(sd,keep){SIDE=sd;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===sd));
-  const prev=items[curIdx];if(prev){cancelUpNext(prev);closeDecide(prev)}
-  pool.forEach(v=>{v.pause();v._i=-1;v.removeAttribute("src");v.classList.remove("ready")});
-  items.forEach(i=>io.unobserve(i.el));feed.innerHTML="";items=[];curIdx=-1;
-  CAT.series=ALL.filter(s=>sideOf(s)===sd);
-  if(CAT.series.length)build();else soonCard();
-  items.forEach(i=>io.observe(i.el));if(!keep){feed.scrollTop=0;setCurrent(0)}track("tab_"+sd)}
-function place(d,it){if(insertAt===null||insertAt>=items.length){feed.appendChild(d);items.push(it)}else{feed.insertBefore(d,items[insertAt].el);items.splice(insertAt,0,it);insertAt++}}
-store.taste=store.taste||{};store.prog=store.prog||{};
-function affinity(s){let a=0;(s.tags||[]).forEach(t=>a+=store.taste[t]||0);return 1+0.8*Math.tanh(a/5)}
-function rankSeries(){const list=CAT.series.slice();
-  list.sort((x,y)=>{const px=store.prog[x.id]?1:0,py=store.prog[y.id]?1:0;if(px!==py)return py-px; // continue-watching first
-    return (RANK[y.id]||0.5)*affinity(y)-(RANK[x.id]||0.5)*affinity(x)});
-  return list}
-function startEp(s){const k=store.prog[s.id]||0,eps=s.episodes||[];return eps.find(e=>e.n===k+1)||eps.find(e=>e.n===k)||eps[0]}
-function addEp(s,ep){addVideo(s,ep)}
-function build(){
-  rankSeries().forEach(s=>{const st=startEp(s);if(!st)return;(s.episodes||[]).filter(e=>typeof e.n==="number"&&e.n>=st.n).forEach(ep=>addEp(s,ep))});
-  addAbout();renumber();
+// ---- one run of a game, inside its card ----
+function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,path=[],timer=0,tick=0,picking=false,alive=false,counts={};
+  const d=daily()===g.id;
+  el.innerHTML=`<canvas></canvas><div class="dots">${g.steps.map(()=>"<i></i>").join("")}</div>
+   <div class="rail"><button class="rb lk${store.liked[g.id]?" on":""}"><svg><use href="#i-heart"/></svg>Like</button><button class="rb sv${store.saved[g.id]?" on":""}"><svg><use href="#i-save"/></svg>Save</button><button class="rb sh"><svg><use href="#i-share"/></svg>Share</button></div>
+   <div class="cover"></div>
+   <div class="choice"><h3></h3><div class="opts"><button class="opt" data-c="a"><b>⬅</b><span></span></button><button class="opt" data-c="b"><b>➡</b><span></span></button></div><div class="timer"><i></i></div><div class="hint">Swipe left or right · or tap</div></div>
+   <div class="res"></div>`;
+  const cv=el.querySelector("canvas"),ch=el.querySelector(".choice"),res=el.querySelector(".res"),cov=el.querySelector(".cover"),dots=[...el.querySelectorAll(".dots i")];
+  el.querySelector(".lk").onclick=e=>{const on=!store.liked[g.id];store.liked[g.id]=on;save();e.currentTarget.classList.toggle("on",on);if(on){track("like",g.id,0);buzz(15)}};
+  el.querySelector(".sv").onclick=e=>{const on=!store.saved[g.id];store.saved[g.id]=on;save();e.currentTarget.classList.toggle("on",on);if(on){track("save",g.id,0);toast("Saved")}};
+  el.querySelector(".sh").onclick=()=>share(null);
+  const stopCtl=()=>{if(ctl){ctl.onend=null;ctl.stop();ctl=null}};
+  function seg(shot,then){stopCtl();ctl=Stick.play(cv,{shots:[shot],scale:1.25,ui:UI},{speak:!muted&&!FAST});if(FAST)ctl.rate=FAST;ctl.onend=then}
+  function paintDots(){dots.forEach((x,k)=>x.className=path[k]||(k===i&&alive?"now":""))}
+  this.cover=()=>{this.stop();const x=STATS[g.id]||{},pc=rate(g);
+    cov.innerHTML=`<div class="tag">${d?'<span class="tg d">DAILY</span>':""}<span class="tg">${esc(g.cat.toUpperCase())}</span></div><h2>${esc(g.title)}</h2><p>${esc(g.hook)}</p>
+      <div class="st">${pc!=null?`🔥 ${x.run} plays · only ${pc}% survive`:"New game · be one of the first to survive"}${store.best[g.id]!=null?` · your best ${store.best[g.id]}/${N}`:""}</div><button class="big">▶ Play</button>`;
+    cov.style.display="flex";cov.querySelector(".big").onclick=()=>{gestured=true;au();this.start()};
+    loadStick().then(()=>{if(alive||cov.style.display==="none")return;stopCtl();ctl=Stick.play(cv,{shots:[Object.assign({},g.intro,{nocap:true})],scale:1.25,ui:UI},{speak:false});ctl.pause();ctl.seek(1.2)}).catch(()=>{})};
+  this.start=async()=>{try{await loadStick()}catch(e){toast("Couldn't load. Check your connection.");return}
+    cov.style.display="none";res.classList.remove("on");el.classList.add("playing");alive=true;i=0;path=[];paintDots();track("run",g.id,0);
+    seg(g.intro,()=>step(0))};
+  this.stop=()=>{alive=false;picking=false;clearTimeout(timer);clearInterval(tick);stopCtl();ch.classList.remove("on");res.classList.remove("on");el.classList.remove("playing");if(window.speechSynthesis)speechSynthesis.cancel()};
+  const step=k=>{if(!alive)return;i=k;paintDots();const s=g.steps[k];track("step",g.id,k+1);
+    fetch("/api/vote?poll="+g.id+"-"+(k+1)).then(r=>r.ok?r.json():null).then(j=>{if(j)counts[k]=j}).catch(()=>{});
+    seg(s.shot,()=>ask(k))};
+  function still(shot){stopCtl();ctl=Stick.play(cv,{shots:[Object.assign({},shot,{nocap:true})],scale:1.25,ui:UI},{speak:false});ctl.pause();ctl.seek(Stick.duration({shots:[shot]})-.05)}
+  function ask(k){if(!alive)return;const s=g.steps[k];still(s.shot);ch.querySelector("h3").textContent=s.q;const [oa,ob]=ch.querySelectorAll(".opt");
+    oa.querySelector("span").textContent=s.a;ob.querySelector("span").textContent=s.b;oa.classList.remove("hot");ob.classList.remove("hot");ch.classList.add("on");picking=true;
+    const T=k===0?9000:7000,bar=ch.querySelector(".timer i");bar.style.transition="none";bar.style.transform="scaleX(1)";requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`transform ${T}ms linear`;bar.style.transform="scaleX(0)"}));
+    let left=T;clearInterval(tick);tick=setInterval(()=>{left-=1000;if(left<=3000&&left>0)sfx.tick()},1000);
+    clearTimeout(timer);timer=setTimeout(()=>{if(!picking)return;const r=counts[k]||{a:0,b:0},cpick=r.a===r.b?(Math.random()<.5?"a":"b"):(r.a>r.b?"a":"b");
+      track("timeout",g.id,k+1);toast(`⏱ Too slow! The crowd picked ${cpick==="a"?"⬅":"➡"} for you`,2400);pick(cpick)},T)}
+  function pick(cpk){if(!picking||!alive)return;picking=false;clearTimeout(timer);clearInterval(tick);ch.classList.remove("on");sfx.swish();
+    const k=i,s=g.steps[k];post("/api/vote",{poll:g.id+"-"+(k+1),choice:cpk,device:store.device}).then(r=>r.json()).then(j=>{counts[k]=j}).catch(()=>{});
+    if(cpk===s.ok){path[k]="ok";sfx.ok();buzz(20);flash(["NICE!","SMART!","SAFE!","CORRECT!","YES!"][k%5]);paintDots();
+      setTimeout(()=>{if(!alive)return;k+1<N?step(k+1):win()},520)}
+    else{path[k]="x";paintDots();sfx.die();buzz([60,40,120]);track("die",g.id,k+1);seg(s.fail,()=>dead(k,cpk))}}
+  function flash(t){const f=document.createElement("div");f.className="flash";f.textContent=t;el.appendChild(f);setTimeout(()=>f.remove(),600)}
+  const made=()=>path.filter(x=>x==="ok"||x==="c").length;
+  function best(){const m=made();if(store.best[g.id]==null||m>store.best[g.id]){store.best[g.id]=m;save()}}
+  function dead(k,cpk){if(!alive)return;best();const s=g.steps[k],r=counts[k]||{},tot=(r.a||0)+(r.b||0),same=tot?Math.round(100*(r[cpk]||0)/tot):0;
+    const free=hasPass(),can=free||W.credits>=W.cost;
+    res.innerHTML=`<div class="em">💀</div><h2>You made it ${made()}/${N}</h2>
+      <div class="pc">${tot>=5?`${same}% of players picked this too`:"Most people fall for this one"}</div>
+      <div class="why"><b>WHY</b>${esc(s.why)}</div>
+      <div class="btns"><button class="big y co">⏩ Continue from here · ${free?"free with pass":W.cost+" credits"}</button>
+      <div class="two"><button class="big g rt">↻ Try again</button><button class="big g sh2">Share</button></div></div>`;
+    res.classList.add("on");
+    res.querySelector(".rt").onclick=()=>{track("retry",g.id,k+1);self.start()};
+    res.querySelector(".sh2").onclick=()=>share(k);
+    res.querySelector(".co").onclick=async e=>{track("cont_try",g.id,k+1);if(!can){openShop(g.id+"-"+(k+1));return}
+      e.currentTarget.disabled=true;const key=`c-${g.id}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}:99`;
+      try{const r=await post("/api/unlock",{device:store.device,key});const j=await r.json();
+        if(r.ok&&j.ok){if(typeof j.credits==="number")W.credits=j.credits;coins();track("cont",g.id,k+1);res.classList.remove("on");path[k]="c";paintDots();k+1<N?step(k+1):win()}
+        else{openShop(g.id+"-"+(k+1));e.currentTarget.disabled=false}}catch(err){toast("No connection. Try again.");e.currentTarget.disabled=false}}}
+  const win=()=>{best();i=N;paintDots();sfx.win();buzz([30,30,30,30,80]);track("win",g.id,0);
+    seg(g.end,()=>{if(!alive)return;const pc=rate(g);
+      res.innerHTML=`<div class="em">🏆</div><h2>You survived!</h2><div class="pc">${pc!=null?`Only ${pc}% of players make it`:"You're one of the first survivors"}</div><div class="row">${rowOf()}</div>
+        <div class="btns"><button class="big sh2">Challenge a friend</button><div class="two"><button class="big g rt">↻ Play again</button><button class="big g nx">Next game ↓</button></div></div>`;
+      res.classList.add("on");res.querySelector(".sh2").onclick=()=>share(null);res.querySelector(".rt").onclick=()=>this.start();
+      res.querySelector(".nx").onclick=()=>{const n=cards[cur+1];(n?n.el:document.querySelector(".endc")).scrollIntoView({behavior:"smooth"})}})};
+  const rowOf=()=>g.steps.map((_,k)=>({ok:"✅",x:"💀",c:"⏩"}[path[k]]||"⬜")).join("");
+  // horizontal swipe = pick; vertical stays native scrolling
+  let x0=null,y0=0,pid=null,ax=null;
+  el.addEventListener("pointerdown",e=>{if(!picking)return;x0=e.clientX;y0=e.clientY;pid=e.pointerId;ax=null});
+  el.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-y0;if(!ax&&Math.hypot(dx,dy)>10)ax=Math.abs(dx)>Math.abs(dy)?"x":"y";
+    if(ax==="x"){const [oa,ob]=ch.querySelectorAll(".opt");oa.classList.toggle("hot",dx<-30);ob.classList.toggle("hot",dx>30)}});
+  const up=e=>{if(x0===null||e.pointerId!==pid)return;const dx=e.clientX-x0;x0=null;if(ax==="x"&&Math.abs(dx)>60)pick(dx<0?"a":"b");else ch.querySelectorAll(".opt").forEach(o=>o.classList.remove("hot"))};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  ch.querySelectorAll(".opt").forEach(o=>o.onclick=()=>pick(o.dataset.c));
+  // share: a result card image (Instagram Story size) with the link, falling back to text
+  async function share(k){const m=path.length?made():null,txt=m==null?`Can you survive "${g.title}"? 10 choices, one wrong move and it's over.`:`I made it ${m}/${N} on "${g.title}" ${rowOf()}\nCan you beat me?`,url=`https://askfirst.now/?g=${g.id}&s=share`;
+    track("share",g.id,0);
+    try{const blob=await card(m);const file=new File([blob],"askfirst.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt+"\n"+url});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{if(navigator.share){await navigator.share({title:"AskFirst",text:txt,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+    try{await navigator.clipboard.writeText(txt+"\n"+url);toast("Link copied. Paste it anywhere!")}catch(e){toast(url,4000)}}
+  function card(m){return new Promise(ok=>{const c2=document.createElement("canvas");c2.width=1080;c2.height=1920;const x=c2.getContext("2d");
+    const gr=x.createLinearGradient(0,0,0,1920);gr.addColorStop(0,g.color);gr.addColorStop(1,"#000");x.fillStyle=gr;x.fillRect(0,0,1080,1920);x.textAlign="center";x.fillStyle="#fff";
+    x.font="900 52px Poppins";x.fillText("CAN YOU SURVIVE?",540,260);x.font="120px Anton";wrap(x,g.title.toUpperCase(),540,470,960,130);
+    x.font="200px sans-serif";x.fillText(m==null?"❓":m===N?"🏆":"💀",540,1000);
+    x.font="900 96px Poppins";x.fillText(m==null?"10 choices":`${m}/${N}`,540,1180);
+    if(m!=null){x.font="64px sans-serif";x.fillText(rowOf(),540,1320)}
+    x.font="800 54px Poppins";x.fillText("Can you beat me?",540,1500);
+    x.fillStyle="#FF2D55";x.fillRect(240,1600,600,120);x.fillStyle="#fff";x.font="900 64px Poppins";x.fillText("askfirst.now",540,1682);c2.toBlob(ok,"image/png")})}
+  function wrap(x,t,cx,y,w,lh){const ws=t.split(" ");let l="";for(const wd of ws){const tr=l?l+" "+wd:wd;if(x.measureText(tr).width>w&&l){x.fillText(l,cx,y);y+=lh;l=wd}else l=tr}x.fillText(l,cx,y)}
 }
-function renumber(){items.forEach((it,i)=>it.el.dataset.i=i)}
-function hasEp(s,n){return items.some(x=>x.type==="video"&&x.s===s&&x.ep.n===n)}
-function chain(s,n){if(hasEp(s,n))return;const ep=(s.episodes||[]).find(e=>e.n===n);if(!ep)return;
-  let last=-1;items.forEach((x,i)=>{if(x.s===s&&x.ep&&typeof x.ep.n==="number"&&x.ep.n<n)last=i});
-  if(last<0)return;const at=last+1;
-  pool.forEach(v=>{if(v._i>=at){v.pause();v._i=-1}});
-  insertAt=at;addEp(s,ep);const added=insertAt-at;insertAt=null;renumber();
-  for(let i=at;i<at+added;i++)io.observe(items[i].el);
-  if(curIdx>=at)curIdx+=added;
-  if(curIdx>=0)assignPool(curIdx)}
-function engaged(s,ep){if(typeof ep.n!=="number")return;store.prog[s.id]=Math.max(store.prog[s.id]||0,ep.n);
-  (s.tags||[]).forEach(t=>store.taste[t]=(store.taste[t]||0)+1);save();if(!ep.poll)chain(s,ep.n+1)}
-function addVideo(s,ep){
-  const d=document.createElement("section");d.className="item vid";d.dataset.key=s.id+"-"+ep.n;
-  const p=ep.poll,pe=(s.episodes||[]).find(e=>e.n===ep.n-1),pq=pe&&pe.poll;
-  d.innerHTML=`<div class="stage"><div class="poster" style="background-image:url('${esc(ep.poster||s.poster)}')"></div></div><div class="spin"></div>
-    <button class="playbtn" aria-label="Play">${ic("play")}</button>
-    <div class="rail"><button class="rb like" aria-label="Like">${ic("heart")}<span>Like</span></button>
-      <button class="rb cmb" aria-label="Comments">${ic("chat")}<span class="cmn">0</span></button>
-      <button class="rb saveb" aria-label="Save story"><svg class="ic"><use href="#i-save"/></svg><span>Save</span></button>
-      <button class="rb shareb" aria-label="Share">${ic("share")}<span>Share</span></button></div>
-    ${p?`<div class="decide"><div class="dq"><span class="dtag">YOU DECIDE</span>${esc(p.q)}</div>
-      <button class="side a" data-c="a">${ic("left")}${esc(p.a)}</button><button class="side b" data-c="b">${ic("right")}${esc(p.b)}</button>
-      <div class="hint">${ic("left")}Swipe to choose${ic("right")}</div></div>`:""}
-    <div class="info"><h3>${esc(s.title)}<span class="pill">${ep.bonus?"BONUS":"EP "+esc(ep.n)}</span></h3><p>${esc(ep.bonus?ep.title:s.blurb)}</p></div>
-    <div class="upnext"><p>Next in <span class="un">3</span></p><button class="stay" aria-label="Stay here">✕</button><button class="go">Next</button></div>
-    <button class="epbar" aria-label="All episodes">${ic("eps")}<span>${esc(s.title)}</span><b>EP ${esc(ep.n)}/${(s.episodes||[]).length} ›</b></button>
-    ${pq&&ep.br&&ep.br.b?`<div class="pick"><h4>${esc(pq.q)}</h4><p>Pick your ending</p><div class="row2"><button data-c="a">${ic("left")}${esc(pq.a)}</button><button data-c="b">${esc(pq.b)}${ic("right")}</button></div></div>`:""}
-    <div class="fast">2x ▶▶</div>
-    <div class="seek" aria-label="Seek"><div class="trk"><div class="bar"></div></div><div class="tm"></div></div>`;
-  const paid=!ep.bonus&&typeof ep.n==="number"&&ep.n>W.free;
-  const it={el:d,type:"video",s,ep,paid,locked:ep.bonus?!store.bonus:paid&&!owns(s,ep)};
-  place(d,it);
-  if(ep.bonus||it.locked)lockUI(it);
-  d.addEventListener("pointerdown",e=>{it._px=e.clientX;it._py=e.clientY});
-  let last=0;d.addEventListener("click",e=>{if(e.target.closest(".rail,.upnext,.playbtn,.lock,.side,.after,.seek,.epbar,.pick"))return;if(Date.now()-(it._swiped||0)<450||Date.now()-(it._held||0)<450)return;
-    if(it._px!=null&&Math.hypot(e.clientX-it._px,e.clientY-it._py)>12)return; // a drag, not a tap
-    if(it.deciding&&d.classList.contains("frozen")){d.classList.remove("frozen");void d.offsetWidth;d.classList.add("frozen");return}const now=Date.now();
-    if(now-last<300){like(d,true,e)}else{setTimeout(()=>{if(Date.now()-last>=300)togglePlay(it)},310)}last=now});
-  d.querySelector(".playbtn").onclick=()=>playCurrent(true);
-  const lk=d.querySelector(".like");if(store.likes[d.dataset.key])lk.classList.add("on");
-  lk.onclick=()=>like(d,!store.likes[d.dataset.key]);
-  d.querySelector(".epbar").onclick=e=>{e.stopPropagation();openEps(s,ep)};
-  if(pq&&ep.br&&ep.br.b){it.pq=pq;if(!store.votes[pq.id])d.classList.add("needpick");d.querySelectorAll(".pick button").forEach(b=>b.onclick=e=>{e.stopPropagation();pickEnding(it,b.dataset.c)})}
-  d.querySelector(".saveb").onclick=()=>saveStory(s,!(store.saved||{})[s.id]);paintSave(d,s);
-  d.querySelector(".shareb").onclick=()=>share(s,ep);
-  d.querySelector(".stay").onclick=()=>cancelUpNext(it);
-  d.querySelector(".go").onclick=()=>{cancelUpNext(it);goNext()};
-  d.querySelector(".cmb").onclick=()=>openComments(it);
-  seekable(it);sideSwipe(it);holdFast(it);
-  if(p){swipeable(it);d.querySelectorAll(".side").forEach(b=>b.onclick=()=>decide(it,b.dataset.c));
-    if(store.votes[p.id])loadPct(it)}
-  cmCount(it);
-}
-function lockUI(it){let l=it.el.querySelector(".lock");
-  if(!it.locked){if(l)l.remove();return}
-  if(!l){l=document.createElement("div");l.className="lock";it.el.appendChild(l)}
-  if(it.paid){l.innerHTML=`<svg class="ic big-ic"><use href="#i-lock"/></svg><b>EP ${esc(it.ep.n)} · ${esc(it.ep.title||"")}</b><p>What happens next? Unlock to find out.</p><button class="btn">Unlock · ${W.cost} credits</button><span class="cost">You have ${W.passUntil>Date.now()?"Unlimited":W.credits+" credits"}</span>`;
-    l.querySelector(".btn").onclick=()=>buyEp(it);return}
-  l.innerHTML=`<svg class="ic big-ic"><use href="#i-gift"/></svg><b>${esc(it.ep.title)}</b><p>Invite a friend. When they open your link, you both unlock this bonus scene.</p><button class="btn">Invite a friend</button>`;
-  l.querySelector(".btn").onclick=()=>invite(it.s)}
-function refreshLocks(){items.forEach(it=>{if(it.ep&&it.ep.bonus&&it.locked&&store.bonus){it.locked=false;lockUI(it);if(items[curIdx]===it){assignPool(curIdx);playCurrent()}}})}
-// ---- Save a story to your profile to follow it. Free. Voting or commenting saves it for you too. ----
-function paintSave(d,s){const on=!!(store.saved||{})[s.id],b=d.querySelector(".saveb");if(!b)return;b.classList.toggle("on",on);
-  b.querySelector("use").setAttribute("href",on?"#i-saved":"#i-save");b.querySelector("span").textContent=on?"Saved":"Save"}
-function saveStory(s,on,quiet){store.saved=store.saved||{};if(!!store.saved[s.id]===on)return;
-  if(on)store.saved[s.id]=Date.now();else delete store.saved[s.id];save();
-  items.forEach(x=>{if(x.s===s)paintSave(x.el,s)});if(on){track("save",{s,ep:{n:1}});if(!quiet)toast("Saved to Me. New episodes show up there.",2200)}
-  renderSaved()}
-function goEp(x,n,c){closeSheet();if(sideOf(x)!==SIDE)showSide(sideOf(x),true);if(c&&n>1){store.alt=store.alt||{};if(store.votes[x.id+"-"+(n-1)])store.alt[x.id+"-"+n]=c;save()}
-  if(!items.some(i=>i.s===x)){insertAt=Math.max(0,curIdx+1);(x.episodes||[]).filter(e=>typeof e.n==="number").forEach(ep=>addEp(x,ep));insertAt=null;renumber();items.forEach(i=>io.observe(i.el))}
-  for(let k=2;k<=n;k++)chain(x,k);const t=items.find(i=>i.type==="video"&&i.s===x&&i.ep.n===n);if(t){if(n>1)rebranch(x,n);t.el.scrollIntoView()}}
-function renderHist(){const box=$("#histBox");if(!box)return;const seen=new Set(),list=(store.hist||[]).filter(h=>{if(seen.has(h.k))return false;seen.add(h.k);return ALL.some(x=>x.id===h.s)}).slice(0,20);
-  if(!list.length){box.innerHTML="";return}
-  box.innerHTML=`<h5>WATCH HISTORY</h5><div class="svrow">${list.map(h=>{const x=ALL.find(y=>y.id===h.s),ep=(x.episodes||[]).find(e=>e.n===h.n)||{},po=ep.poster||(ep.br&&ep.br[brOf(x,ep)]||{}).poster||x.poster;
-    return `<button class="svit" data-id="${esc(x.id)}" data-n="${esc(h.n)}"><i style="background-image:url('${esc(po||"")}')"><b>EP ${esc(h.n)}</b></i><span>${esc(x.title)}</span></button>`}).join("")}</div>`;
-  box.querySelectorAll(".svit").forEach(b=>b.onclick=()=>{const x=ALL.find(y=>y.id===b.dataset.id);if(x)goEp(x,+b.dataset.n)})}
-function renderSaved(){renderHist();const box=$("#savedBox");if(!box)return;const ids=Object.keys(store.saved||{}).sort((a,b)=>store.saved[b]-store.saved[a]);
-  const list=ids.map(id=>ALL.find(x=>x.id===id)).filter(Boolean);
-  if(!list.length){box.innerHTML="";return}
-  box.innerHTML=`<h5>SAVED STORIES</h5><div class="svrow">${list.map(x=>{const nx=(x.episodes||[]).filter(e=>typeof e.n==="number"&&e.n>(store.prog[x.id]||0)).length;
-    return `<button class="svit" data-id="${esc(x.id)}"><i style="background-image:url('${esc(x.poster||((x.episodes||[])[0]||{}).poster||"")}')">${nx?`<b>${nx} NEW</b>`:""}</i><span>${esc(x.title)}</span></button>`}).join("")}</div>`;
-  box.querySelectorAll(".svit").forEach(b=>b.onclick=()=>{const x=ALL.find(y=>y.id===b.dataset.id);if(!x)return;closeSheet();
-    if(sideOf(x)!==SIDE)showSide(sideOf(x),true);const t=items.find(i=>i.s&&i.s.id===x.id);if(t)t.el.scrollIntoView({behavior:"smooth"});else openEps(x)})}
-function like(d,on,e){const k=d.dataset.key;store.likes[k]=on;save();if(on){const it=items.find(x=>x.el===d);if(it)track("like",it)}d.querySelector(".like").classList.toggle("on",on);
-  if(on&&e){const h=document.createElement("div");h.className="heart";h.innerHTML=ic("heart");h.style.setProperty("--rt",(Math.random()*30-15|0)+"deg");const r=d.getBoundingClientRect();h.style.left=(e.clientX-r.left)+"px";h.style.top=(e.clientY-r.top)+"px";d.appendChild(h);setTimeout(()=>h.remove(),800)}}
-
-function nextEp(s,ep){return (s.episodes||[]).some(e=>e.n===ep.n+1)}
-function rebranch(s,n){const i=items.findIndex(x=>x.type==="video"&&x.s===s&&x.ep.n===n);if(i<0)return;const it=items[i],ep=it.ep,b=brOf(s,ep);
-  const pv=ep.br&&ep.br[b]&&ep.br[b].poster;if(pv){const pe=it.el.querySelector(".poster");if(pe)pe.style.backgroundImage=`url('${pv}')`}
-  const tag=it.el.querySelector(".info h3");if(tag&&ep.br&&ep.br.b){const pq=((s.episodes||[]).find(e=>e.n===n-1)||{}).poll,lab=pq?(b==="a"?pq.a:pq.b):"";tag.innerHTML=`${esc(s.title)}<span class="pill">EP ${esc(ep.n)}</span><span class="pill alttag">ENDING ${b.toUpperCase()}${b===(store.votes[s.id+"-"+(n-1)]||"")?" · YOUR PICK":""}</span>`;const pp=it.el.querySelector(".info p");if(pp&&lab)pp.textContent=(b==="a"?"⬅ ":"➡ ")+lab+"  ·  swipe sideways for the other ending"}
-  const v=vidFor(i);if(v&&!it.locked){const want=new URL(srcFor(it),location.href).href;if(v.src!==want){v.src=want;v.load()}}}
-function addNext(s){
-  const d=document.createElement("section");d.className="item card about";d.dataset.key="next-"+s.id;
-  d.innerHTML=`<h2>Episode ${esc(s.next.n)} of <b>${esc(s.title)}</b> drops in</h2>
-   <div class="big" data-cd="${esc(s.next.drop)}">--:--:--</div>
-   <ul><li>It's being written from <b>your votes</b> right now.</li></ul>
-   <div class="invite" data-inv="${esc(s.id)}"></div>
-   <button class="btn ghost a2">Add to Home Screen</button>`;
-  const it={el:d,type:"next",s};feed.appendChild(d);items.push(it);
-  d.querySelector(".a2").onclick=()=>openA2hs(false);
-}
-function renderInvites(){document.querySelectorAll("[data-inv]").forEach(el=>{const s=CAT.series.find(x=>x.id===el.dataset.inv);if(!s||!s.bonus){el.remove();return}
-  const ready=!!s.bonus.src;
-  el.innerHTML=store.bonus
-    ?`<p><b>Bonus scene unlocked${store.refBy?" (thanks to your friend)":""}!</b><br>${ready?"Scroll up to watch it.":"It arrives with Episode "+esc(s.next.n)+"."}</p><button class="btn ghost">Invite more friends</button>`
-    :`<p><b>Invite a friend: you both get a bonus scene.</b><br>${esc(s.bonus.title)}. It unlocks when your friend opens your link.</p><button class="btn">Invite a friend</button>`;
-  el.querySelector("button").onclick=()=>invite(s)})}
-function addAbout(){
-  const d=document.createElement("section");d.className="item card about";d.dataset.key="about";
-  d.innerHTML=`<h2>You're all caught up.<br><b>Take a break.</b></h2>
-  <ul><li>1-minute stories, free to watch.</li><li>Up / down: next episode. <b>Left / right: pick what happens.</b></li><li>The winning ending drops next.</li></ul>
-  <small>Characters and stories are fictional. Animation and voices are made with code and AI-assisted tools.</small>`;
-  feed.appendChild(d);items.push({el:d,type:"about"});
-}
-
-// ---- Swipe to Decide: the last 5 seconds of every episode. Left = A, right = B. Up/down = another video. ----
-function openDecide(it){if(it.deciding)return;it.deciding=true;it.el.classList.add("deciding");markMine(it);track("decide_open",it);
-  const b=it.ep.br||{};["a","b"].forEach(c=>{const x=b[c];if(x&&x.poster)new Image().src=x.poster}); // warm both branches
-  const nx=(it.s.episodes||[]).find(e=>e.n===it.ep.n+1);if(nx&&nx.br)["a","b"].forEach(c=>{const x=nx.br[c];if(x&&x.poster)new Image().src=x.poster})}
-function closeDecide(it){if(!it||!it.ep||!it.ep.poll)return;it.deciding=false;it.decided=false;it.el.classList.remove("deciding","frozen","fly-a","fly-b","dragging");
-  const st=it.el.querySelector(".stage");if(st)st.style.transform="";it.el.querySelectorAll(".flash,.after,.conf").forEach(x=>x.remove());setGlow(it,0)}
-function markMine(it){const m=store.votes[it.ep.poll.id];it.el.querySelectorAll(".side").forEach(b=>b.classList.toggle("mine",b.dataset.c===m))}
-function setGlow(it,dx){const w=it.el.clientWidth||360,g=Math.min(1,Math.abs(dx)/(w*.25));
-  const A=it.el.querySelector(".side.a"),B=it.el.querySelector(".side.b");if(!A)return;A.style.setProperty("--g",dx<0?g:0);B.style.setProperty("--g",dx>0?g:0)}
-function drag(it,dx){const st=it.el.querySelector(".stage");st.style.transform=dx?`translateX(${dx*.45}px) rotate(${dx*.035}deg)`:"";setGlow(it,dx)}
-// YouTube-style seek line: drag anywhere on the bottom strip.
-const fmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
-function seekable(it){const d=it.el,sk=d.querySelector(".seek"),tm=sk.querySelector(".tm");let on=false;
-  const at=e=>{const r=sk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
-  const show=e=>{const v=vidFor(items.indexOf(it));if(!v||!v.duration)return;const f=at(e);d.querySelector(".bar").style.width=f*100+"%";tm.textContent=fmt(f*v.duration)+" / "+fmt(v.duration);return f*v.duration};
-  sk.addEventListener("pointerdown",e=>{e.stopPropagation();if(it.locked)return;on=true;sk.classList.add("on");try{sk.setPointerCapture(e.pointerId)}catch(_){}show(e)});
-  sk.addEventListener("pointermove",e=>{if(on){e.stopPropagation();show(e)}});
-  const end=e=>{if(!on)return;on=false;sk.classList.remove("on");const t=show(e),v=vidFor(items.indexOf(it));if(v&&t!=null){if(it.deciding&&!it.decided&&t<v.duration-5){closeDecide(it);d.classList.remove("frozen")}v.currentTime=Math.min(t,v.duration-.3);if(v.paused)playCurrent(true);track("seek",it,{pct:Math.round(t/v.duration*100)})}};
-  sk.addEventListener("pointerup",end);sk.addEventListener("pointercancel",end);sk.addEventListener("click",e=>e.stopPropagation())}
-// Press and hold the video = 2x speed while held (like YouTube / TikTok). Release = back to the chosen speed.
-const spd=()=>Number(store.speed)||1;
-function holdFast(it){const d=it.el;let t=null,x=0,y=0;
-  const stop=()=>{clearTimeout(t);t=null;if(d.classList.contains("holding")){d.classList.remove("holding");it._held=Date.now();const v=vidFor(items.indexOf(it));if(v)v.playbackRate=spd()}};
-  d.addEventListener("pointerdown",e=>{if(it.locked||it.deciding||e.target.closest(".rail,.lock,.after,.upnext,.seek,.side,.playbtn"))return;x=e.clientX;y=e.clientY;
-    t=setTimeout(()=>{const v=vidFor(items.indexOf(it));if(!v||v.paused)return;v.playbackRate=2;d.classList.add("holding");track("hold_2x",it)},400)});
-  d.addEventListener("pointermove",e=>{if(t&&!d.classList.contains("holding")&&Math.hypot(e.clientX-x,e.clientY-y)>10){clearTimeout(t);t=null}});
-  ["pointerup","pointercancel","pointerleave"].forEach(ev=>d.addEventListener(ev,stop));d.addEventListener("contextmenu",e=>e.preventDefault())}
-// Left / right = pick the scenario. On a cliffhanger it votes A/B; on an ending it flips between ending A and B.
-function pickEnding(it,c){const s=it.s,pq=it.pq;if(!pq)return;const first=!store.votes[pq.id];store.votes[pq.id]=c;if(store.alt)delete store.alt[s.id+"-"+it.ep.n];
-  if(first){store.pts+=10;pts();track("vote",it);bumpStreak();postVote(pq,c)}saveStory(s,true,true);engaged(s,{n:it.ep.n-1});save();
-  it.el.classList.remove("needpick");rebranch(s,it.ep.n);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}whoosh();if(items[curIdx]===it){const v=vidFor(curIdx);if(v)v.currentTime=0;playCurrent(true)}}
-function flipEnding(it,dir){const s=it.s,k=s.id+"-"+it.ep.n,c=dir<0?"a":"b";if(brOf(s,it.ep)===c){toast(c==="a"?"Already on ending A":"Already on ending B");return}
-  store.alt=store.alt||{};store.alt[k]=c;save();rebranch(s,it.ep.n);track("flip_ending",it,{c});toast((c==="a"?"⬅ Ending A: ":"Ending B ➡: ")+(c==="a"?it.pq.a:it.pq.b));
-  if(items[curIdx]===it){const v=vidFor(curIdx);if(v)v.currentTime=0;playCurrent(true)}}
-function sideSwipe(it){const d=it.el;let x0=null,y0=0,dx=0,axis=null,pid=null;const st=d.querySelector(".stage");
-  const can=()=>it.pq&&!d.classList.contains("needpick");
-  d.addEventListener("pointerdown",e=>{if(!can()||e.target.closest(".rail,.lock,.after,.upnext,.seek,.epbar"))return;x0=e.clientX;y0=e.clientY;dx=0;axis=null;pid=e.pointerId});
-  d.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
-    if(!axis){if(Math.abs(mx)<12&&Math.abs(my)<12)return;axis=Math.abs(mx)>Math.abs(my)*1.3?"x":"y";if(axis==="x"){d.classList.add("dragging");try{d.setPointerCapture(pid)}catch(_){}}}
-    if(axis!=="x")return;e.preventDefault();dx=mx;st.style.transform=`translateX(${dx*.6}px)`});
-  const end=e=>{if(x0===null||e.pointerId!==pid)return;x0=null;if(axis!=="x")return;axis=null;d.classList.remove("dragging");it._swiped=Date.now();
-    if(Math.abs(dx)>(d.clientWidth||360)*.22){st.classList.add("slide");st.style.transform=`translateX(${dx<0?-110:110}%)`;
-      setTimeout(()=>{st.classList.remove("slide");st.style.transform="";flipEnding(it,dx<0?-1:1)},230)}else st.style.transform=""};
-  d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)}
-function swipeable(it){const d=it.el;let x0=null,y0=0,dx=0,axis=null,pid=null;
-  d.addEventListener("pointerdown",e=>{if(it.decided||it.locked||e.target.closest(".rail,.lock,.after,.upnext,.seek,.epbar"))return;x0=e.clientX;y0=e.clientY;dx=0;axis=null;pid=e.pointerId});
-  d.addEventListener("pointermove",e=>{if(x0===null||e.pointerId!==pid)return;const mx=e.clientX-x0,my=e.clientY-y0;
-    if(!axis){if(Math.abs(mx)<10&&Math.abs(my)<10)return;axis=Math.abs(mx)>Math.abs(my)*1.2?"x":"y";if(axis==="x"){if(!it.deciding)openDecide(it);d.classList.add("dragging");try{d.setPointerCapture(pid)}catch(_){}}}
-    if(axis!=="x")return;e.preventDefault();dx=mx;drag(it,dx)});
-  const end=e=>{if(x0===null||e.pointerId!==pid)return;x0=null;if(axis!=="x")return;axis=null;d.classList.remove("dragging");it._swiped=Date.now();
-    if(Math.abs(dx)>(d.clientWidth||360)*.2)decide(it,dx<0?"a":"b");else{drag(it,0);const v=vidFor(items.indexOf(it));if(v&&v.duration&&v.currentTime<v.duration-5.5)closeDecide(it)}};
-  d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)}
-let actx=null;
-function whoosh(){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const n=actx.sampleRate*.35,buf=actx.createBuffer(1,n,actx.sampleRate),ch=buf.getChannelData(0);
-  for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();
-  src.buffer=buf;f.type="bandpass";f.Q.value=1.2;f.frequency.setValueAtTime(500,actx.currentTime);f.frequency.exponentialRampToValueAtTime(3000,actx.currentTime+.3);g.gain.value=.35;
-  src.connect(f).connect(g).connect(actx.destination);src.start()}catch(e){}}
-function confetti(it){for(let i=0;i<14;i++){const c=document.createElement("div");c.className="conf";c.style.background=i%2?"#fff":"#FF2D55";
-  const a=Math.random()*Math.PI*2,r=90+Math.random()*120;c.style.setProperty("--x",Math.cos(a)*r+"px");c.style.setProperty("--y",Math.sin(a)*r+"px");c.style.setProperty("--r",(Math.random()*360|0)+"deg");
-  it.el.appendChild(c);setTimeout(()=>c.remove(),950)}}
-async function postVote(p,c){try{const r=await Promise.race([fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({poll:p.id,choice:c,device:store.device})}),new Promise((_,j)=>setTimeout(j,1500))]);
-  if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
-function pctOf(r,c){const t=(r.a||0)+(r.b||0);return t?Math.round((r[c]||0)/t*100):100}
-function setVt(it,r){}
-function loadPct(it){fetch("/api/vote?poll="+encodeURIComponent(it.ep.poll.id)).then(r=>r.ok?r.json():null).then(r=>{if(r){it._r=r;setVt(it,r)}}).catch(()=>{})}
-function showPct(it){const r=it._r,m=store.votes[it.ep.poll.id];if(!r){toast("You picked "+(m==="a"?"⬅ "+it.ep.poll.a:it.ep.poll.b+" ➡"));return}
-  const t=(r.a||0)+(r.b||0);toast(`${pctOf(r,"a")}% ⬅ ${it.ep.poll.a} · ${pctOf(r,"b")}% ${it.ep.poll.b} ➡ (${t} vote${t==1?"":"s"})`,3200)}
-async function decide(it,c){if(it.decided||!it.ep.poll)return;it.decided=true;saveStory(it.s,true,true);const s=it.s,ep=it.ep,p=ep.poll;
-  const first=!store.votes[p.id];store.votes[p.id]=c;it.el.classList.remove("frozen");
-  if(first){store.pts+=10;track("vote",it);bumpStreak()}
-  engaged(s,ep); // a swipe counts as finishing the episode for "continue watching"
-  const firstEver=first&&!store.votedOnce;store.votedOnce=true;save();pts();markMine(it);
-  try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}whoosh();
-  const v=vidFor(items.indexOf(it));if(v&&!v.paused)v.pause();
-  it.el.classList.add("fly-"+c);setGlow(it,0);
-  const nx=nextEp(s,ep);if(nx){chain(s,ep.n+1);const t2=items.find(x=>x.type==="video"&&x.s===s&&x.ep.n===ep.n+1);if(t2){t2.el.classList.remove("needpick");if(store.alt)delete store.alt[s.id+"-"+(ep.n+1)]}rebranch(s,ep.n+1)}
-  const r=(await postVote(p,c))||(it._r?Object.assign({},it._r,{[c]:(it._r[c]||0)+(first?1:0)}):{a:c==="a"?1:0,b:c==="b"?1:0});it._r=r;setVt(it,r);
-  const pc=pctOf(r,c),tot=(r.a||0)+(r.b||0),f=document.createElement("div");f.className="flash";
-  f.innerHTML=`<b>${pc}%</b>chose this too<small>${tot} vote${tot==1?"":"s"} so far</small>`;it.el.appendChild(f);
-  if(pc>=50)confetti(it);
-  if(items[curIdx]!==it)return;
-  if(nx){setTimeout(()=>{if(items[curIdx]!==it)return;const t=items.find(x=>x.type==="video"&&x.s===s&&x.ep.n===ep.n+1);if(t)t.el.scrollIntoView({behavior:"smooth"})},1100)}
-  else setTimeout(()=>{if(items[curIdx]!==it)return;f.remove();afterPanel(it,c,pc)},1300);
-  if(firstEver){store._a2hsNext=1;save()}}
-function afterPanel(it,c,pc){it.el.classList.remove("fly-a","fly-b");const s=it.s,ep=it.ep,p=ep.poll,a=document.createElement("div");a.className="after";
-  a.innerHTML=`<p>You picked <b>${c==="a"?esc(p.a):esc(p.b)}</b> · ${pc}% agree.</p>
-   ${s.next&&s.next.drop?`<p style="margin-top:6px">The winning ending drops in<b class="cd" data-cd="${esc(s.next.drop)}">--:--:--</b></p>`:`<p style="margin-top:6px;opacity:.8">The winning ending is being made from your votes.</p>`}
-   <button class="btn sh">${ic("share")}Get friends to vote your way</button>
-   <button class="btn ghost cm2">${ic("chat")}Tell everyone why</button>
-   ${W.ai?`<button class="btn ghost aiw">Write your own ending · ${W.aiCost} credits</button>`:""}
-   <p class="fine" style="margin-top:8px">Swipe up for the next show</p>`;
-  it.el.appendChild(a);tick();if(store._a2hsNext){delete store._a2hsNext;save();setTimeout(()=>openA2hs(true),2500)} // asked once, never mid-episode
-  a.querySelector(".sh").onclick=()=>share(s,ep,true);a.querySelector(".cm2").onclick=()=>openComments(it);
-  const aw=a.querySelector(".aiw");if(aw)aw.onclick=()=>openAI(s,ep)}
-
-// ---- Comments: real viewers only. Pinned team questions and in-character lines come from catalog.json, clearly labelled. ----
-let cmIt=null,cmSort="top";
-const cmKey=it=>it.s.id+"-"+it.ep.n;
-function cmCount(it){fetch("/api/comments?k="+encodeURIComponent(cmKey(it))+"&n=1").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.total>=0){const e=it.el.querySelector(".cmn");if(e)e.textContent=j.total}}).catch(()=>{})}
-function badge(side){return side==="a"?`<span class="bd a">${ic("left")}</span>`:side==="b"?`<span class="bd b">${ic("right")}</span>`:""}
-function openComments(it){cmIt=it;const pins=(it.ep.pinned||[]);$("#cmTitle").textContent="Comments";$("#cmList").innerHTML=pins.map(x=>`<div class="cm pin"><div><div class="who">${esc(x.by)}<span class="bd ${x.kind==="character"?"char":"team"}">${x.kind==="character"?"Character":"AskFirst team"}</span></div><div class="t">${esc(x.t)}</div></div></div>`).join("")+`<div id="cmBody"><p class="fine">Loading…</p></div>`;
-  $("#cmText").placeholder=it.ep.poll&&!store.votes[it.ep.poll.id]?"Pick a side first, then tell us why":"Why did you swipe that way?";
-  openSheet("#cmts");loadComments()}
-async function loadComments(){const it=cmIt;if(!it)return;const box=$("#cmBody");
-  try{const r=await fetch("/api/comments?k="+encodeURIComponent(cmKey(it))+"&sort="+cmSort+"&device="+encodeURIComponent(store.device));const j=await r.json();
-    $("#cmTitle").textContent="Comments · "+(j.total||0);
-    if(!j.items||!j.items.length){box.innerHTML=`<p class="fine" style="text-align:center;margin:18px 0">No comments yet. Be the first.</p>`;return}
-    box.innerHTML=j.items.map(c=>`<div class="cm" data-id="${esc(c.id)}"><div><div class="who">${esc(c.name)}${badge(c.side)}</div><div class="t">${esc(c.t)}</div></div>
-      <div class="act"><button class="lk${c.liked?" on":""}">${ic("heart")}<span>${c.likes||0}</span></button><button class="rp">Report</button></div></div>`).join("");
-    box.querySelectorAll(".cm").forEach(el=>{const id=el.dataset.id;
-      el.querySelector(".lk").onclick=()=>cmAct(id,"like",el);el.querySelector(".rp").onclick=()=>{if(confirm("Report this comment?"))cmAct(id,"report",el)}})}
-  catch(e){box.innerHTML=`<p class="fine">Couldn't load comments.</p>`}}
-async function cmAct(id,action,el){try{const r=await fetch("/api/comments",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:cmKey(cmIt),id,action,device:store.device})});const j=await r.json();
-  if(action==="report"){el.remove();toast("Thanks. We'll take a look.");return}if(j.ok){const b=el.querySelector(".lk");b.classList.toggle("on",!!j.liked);b.querySelector("span").textContent=j.likes||0}}catch(e){}}
-async function postComment(){const t=$("#cmText").value.trim();if(!t||!cmIt)return;saveStory(cmIt.s,true,true);const btn=$("#cmGo");btn.disabled=true;
-  try{const r=await fetch("/api/comments",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({k:cmKey(cmIt),t,device:store.device})});const j=await r.json();
-    if(!r.ok){toast(j.error||"Couldn't post. Try again.",2600)}else{$("#cmText").value="";track("comment",cmIt);cmSort="new";document.querySelectorAll("#cmts .tabs button").forEach(b=>b.classList.toggle("on",b.dataset.sort==="new"));await loadComments();cmCount(cmIt)}}
-  catch(e){toast("No connection. Try again.")}btn.disabled=false}
-$("#cmGo").onclick=postComment;$("#cmText").addEventListener("keydown",e=>{if(e.key==="Enter")postComment()});
-document.querySelectorAll("#cmts .tabs button").forEach(b=>b.onclick=()=>{cmSort=b.dataset.sort;document.querySelectorAll("#cmts .tabs button").forEach(x=>x.classList.toggle("on",x===b));loadComments()});
-
-// ---- bottom bar ----
-$("#navHome").onclick=()=>{closeSheet();const it=items[0];if(it)it.el.scrollIntoView({behavior:"smooth"})};
-$("#navShows").onclick=()=>{if(!CAT||!(CAT.series||[]).length){toast("The first shows drop soon",2200);return}
-  const L=$("#showsList");L.innerHTML="";CAT.series.forEach(s=>{const b=document.createElement("button");b.className="pack";
-    b.innerHTML=`<span><b>${esc(s.title)}</b><small>${esc(s.blurb||"")}</small></span><span class="pr">${store.prog[s.id]?"EP "+(store.prog[s.id]+1>(s.episodes||[]).length?store.prog[s.id]:store.prog[s.id]+1):"Watch"}</span>`;
-    b.onclick=()=>openEps(s);L.appendChild(b)});
-  L.className="packs";openSheet("#shows")};
-
-// ---- sharing (every link carries your referral code) ----
-function shareUrl(s,ep){return location.origin+"/?ref="+myRef+"#"+s.id+"-"+(ep?ep.n:1)}
-async function doShare(text,url,it){track("share",it);
-  try{if(navigator.share){await navigator.share({title:"AskFirst",text,url})}else{await navigator.clipboard.writeText(text+" "+url);toast("Link copied")}}catch(e){}}
-function share(s,ep,vote){doShare(vote?`Help me decide what happens next in "${s.title}" 👀`:`You need to see this: "${s.title}"`,shareUrl(s,ep),{s,ep})}
-function invite(s){doShare(`Watch "${s.title}" with me on AskFirst. Open this and we both unlock a bonus scene 🎁`,shareUrl(s,null),{s});checkFriends()}
-
-// ---- sheets ----
-function openSheet(id){document.querySelectorAll(".sheet.open").forEach(x=>x.classList.remove("open"));$(id).classList.add("open");$("#shade").style.display="block"}
-function closeSheet(){document.querySelectorAll(".sheet.open").forEach(x=>x.classList.remove("open"));$("#shade").style.display="none"}
-$("#shade").onclick=closeSheet;
-function openEps(s,cur){$("#epsTitle").textContent=s.title;const g=$("#epsGrid");g.innerHTML="";const done=store.prog[s.id]||0;
-  const row=(cls,po,t,sub,ok,fn)=>{const b=document.createElement("button");b.className="eprow "+cls;b.innerHTML=`<i style="background-image:url('${esc(po||"")}')"></i><div><b>${t}</b><small>${sub}</small></div><span class="ok">${ok}</span>`;b.onclick=fn;g.appendChild(b)};
-  (s.episodes||[]).forEach(ep=>{const now=cur&&cur.n===ep.n?"now":"";const lock=owns(s,ep)?"":"🔒 ";
-    if(ep.br&&ep.br.b){const pq=((s.episodes||[]).find(e=>e.n===ep.n-1)||{}).poll||{},mine=store.votes[pq.id];
-      row(now,ep.br[brOf(s,ep)].poster,lock+"EP "+esc(ep.n)+" · "+esc(ep.title||"Your ending"),"Two endings. Swipe sideways on the video to switch.",done>=ep.n?"✓":"",()=>goEp(s,ep.n));
-      ["a","b"].forEach(c=>row("sub",ep.br[c].poster,(c==="a"?"⬅ Ending A":"Ending B ➡"),esc(c==="a"?pq.a||"":pq.b||"")+(mine===c?" · your pick":""),"",()=>goEp(s,ep.n,mine?c:null)))}
-    else row(now,ep.poster,lock+"EP "+esc(ep.n)+" · "+esc(ep.title||""),ep.poll?"Ends on a choice: "+esc(ep.poll.q):"",done>=ep.n?"✓":"",()=>goEp(s,ep.n))});
-  if(s.next){const b=document.createElement("div");b.className="fine";b.textContent="EP "+s.next.n+" is coming soon.";g.appendChild(b)}
-  openSheet("#eps")}
-$("#toSettings").onclick=()=>$("#gear").onclick();
-$("#gear").onclick=()=>{$("#setAuto").checked=autoplayOn();renderStreak();paintSpeed();openSheet("#settings")};
-function paintSpeed(){$("#setSpeed").querySelectorAll("button").forEach(b=>b.classList.toggle("on",Number(b.dataset.v)===spd()))}
-$("#setSpeed").querySelectorAll("button").forEach(b=>b.onclick=()=>{store.speed=Number(b.dataset.v);save();paintSpeed();const v=vidFor(curIdx);if(v)v.playbackRate=spd();track("speed_"+b.dataset.v)});
-$("#ptsChip").onclick=()=>toast("⭐ "+store.pts+" story points. Earn 10 for every vote.",2500);
-$("#setAuto").onchange=e=>{store.autoplay=e.target.checked;save()};
-$("#setA2hs").onclick=()=>openA2hs(false);
-
-// ---- Add to Home Screen (asked once, after the first vote) ----
-const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
-addEventListener("appinstalled",()=>{track("install");closeSheet()});
-function openA2hs(auto){
-  if(standalone()){if(!auto)toast("You're already using the Home Screen app 👍");return}
-  if(auto){if(store.a2hsAsked)return;store.a2hsAsked=1;save()}
-  const b=$("#a2hsBody");
-  const lead=`<p>Episodes drop daily. Put AskFirst on your Home Screen and it opens full-screen, like an app.</p>`;
-  if(deferredInstall){b.innerHTML=lead+`<button class="btn" id="doInstall" style="width:100%">Add to Home Screen</button>`;
-    $("#doInstall").onclick=async()=>{const p=deferredInstall;deferredInstall=null;p.prompt();try{const r=await p.userChoice;if(r&&r.outcome==="accepted")track("install")}catch(e){}closeSheet()}}
-  else if(isIOS()){const safari=!/crios|fxios|edgios/i.test(navigator.userAgent);
-    b.innerHTML=lead+(safari
-      ?`<ol class="steps"><li><span>Tap the Share button <span class="ios-share"></span> in Safari's toolbar</span></li><li><span>Scroll down and tap <b>"Add to Home Screen"</b></span></li><li><span>Tap <b>Add</b>, then open AskFirst from your Home Screen</span></li></ol>`
-      :`<p>On iPhone, open <b>askfirst.now</b> in <b>Safari</b> first, then tap Share <span class="ios-share"></span> → <b>"Add to Home Screen"</b>.</p>`)}
-  else b.innerHTML=lead+`<ol class="steps"><li><span>Open your browser menu (⋮)</span></li><li><span>Tap <b>"Add to Home screen"</b> or <b>"Install app"</b></span></li></ol>`;
-  openSheet("#a2hs")}
-$("#a2hsClose").onclick=closeSheet;
-
-// ---- playback: a pool of 3 recycled <video> elements (previous, current, next) ----
-const pool=[0,1,2].map(()=>{const v=document.createElement("video");
-  v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.preload="metadata";v.disableRemotePlayback=true;v._i=-1;
-  const it=()=>items[v._i];
-  v.addEventListener("loadeddata",()=>v.classList.add("ready"));
-  v.addEventListener("loadedmetadata",()=>{const i=it();if(i&&i._seekEnd&&v.duration){v.currentTime=Math.max(0,v.duration-5.5);i._seekEnd=false}});
-  v.addEventListener("playing",()=>{v.classList.add("ready");const i=it();if(!i)return;i.el.classList.remove("waiting","blocked","paused");
-    if(i.t0&&!i.ttff){i.ttff=performance.now()-i.t0}
-    if(!i.started){i.started=true;i.done=false;track("start",i,{ttff:i.ttff?Math.round(i.ttff):undefined})}});
-  v.addEventListener("waiting",()=>{const i=it();if(i&&v._i===curIdx)i.el.classList.add("waiting")});
-  v.addEventListener("timeupdate",()=>{const i=it();if(!i)return;const f=v.currentTime/v.duration||0;i.el.querySelector(".bar").style.width=(f*100)+"%";
-    if(f>.5&&!i.half){i.half=true;bumpStreak()}
-    if(i.ep.poll&&v.duration&&v.duration-v.currentTime<=5&&!i.deciding&&v._i===curIdx)openDecide(i);
-    if(f>=.95&&!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}});
-  v.addEventListener("ended",()=>{const i=it();if(!i||v._i!==curIdx)return;if(!i.done){i.done=true;track("complete",i);engaged(i.s,i.ep)}
-    if(i.ep.poll){if(!i.deciding)openDecide(i);if(!i.decided)i.el.classList.add("frozen");return} // hard rule: the episode freezes on the choice; never auto-picks
-    onEnded(i)});
-  return v});
-const isVid=i=>items[i]&&items[i].type==="video"&&!items[i].locked;
-function nearVid(from,dir){for(let i=from+dir;i>=0&&i<items.length;i+=dir){if(isVid(i))return i;if(Math.abs(i-from)>3)break}return -1}
-function assignPool(c){
-  const want=[isVid(c)?c:-1,nearVid(c,1),nearVid(c,-1)].filter((x,k,a)=>x>=0&&a.indexOf(x)===k);
-  const free=pool.filter(v=>!want.includes(v._i));
-  want.forEach((idx,rank)=>{let v=pool.find(p=>p._i===idx);const it=items[idx];
-    if(!v){v=free.shift();if(!v)return;v.pause();v.classList.remove("ready");v._i=idx;v.src=srcFor(it);it.el.querySelector(".stage").appendChild(v);v.preload=rank<2?"auto":"metadata";v.load()}
-    else if(rank<2&&v.preload!=="auto"){v.preload="auto";if(v.readyState<2)v.load()}
-    if(idx!==c&&!v.paused)v.pause()});
-  // warm the next two posters so the swipe after this one is instant too
-  let n=0;for(let i=c+1;i<items.length&&n<2;i++){const it=items[i];if(it.ep){new Image().src=it.ep.poster||it.s.poster;n++}}
-}
-function vidFor(i){return i<0?undefined:pool.find(v=>v._i===i)}
-function playCurrent(fromTap){const it=items[curIdx];const v=vidFor(curIdx);if(!it||!v||it.el.classList.contains("needpick"))return;
-  v.muted=muted;v.playbackRate=spd();if(!it.t0)it.t0=performance.now();
-  if(v.readyState<3)it.el.classList.add("waiting");
-  const p=v.play();if(!p)return;
-  p.catch(err=>{if(err&&err.name==="AbortError")return;
-    if(!v.muted){v.muted=true;muted=true;$("#sound").hidden=false;v.play().catch(()=>{it.el.classList.remove("waiting");it.el.classList.add("blocked")});return}
-    it.el.classList.remove("waiting");it.el.classList.add("blocked")}); // autoplay blocked (e.g. iOS Low Power Mode): show ▶
-}
-function togglePlay(it){const v=vidFor(items.indexOf(it));if(!v)return;
-  if(v.paused){it.el.classList.remove("paused");if(muted){muted=false;$("#sound").hidden=true}playCurrent(true)}
-  else{v.pause();it.el.classList.add("paused")}}
-function setCurrent(i){if(i===curIdx)return;const prev=items[curIdx];
-  if(prev){cancelUpNext(prev);closeDecide(prev);const pv=vidFor(curIdx);
-    if(prev.type==="video"&&prev.started&&!prev.done){const pc=pv&&pv.duration?Math.round(pv.currentTime/pv.duration*100):undefined;track("swipe",prev,{pct:pc});
-      if(pc!==undefined&&pc<15){track("fastskip",prev);(prev.s.tags||[]).forEach(t=>store.taste[t]=(store.taste[t]||0)-0.5);save()}}
-    if(pv){pv.pause()}prev.el.classList.remove("paused","blocked","waiting")}
-  if(prev){$("#swipeHint").classList.remove("on");if(!store.seenSwipe){store.seenSwipe=1;save()}}
-  curIdx=i;const it=items[i];if(it.type==="video"&&it.s){const k=it.el.dataset.key;store.hist=(store.hist||[]).filter(h=>h.k!==k);store.hist.unshift({k,s:it.s.id,n:it.ep.n,t:Date.now()});store.hist.length=Math.min(store.hist.length,40);save()}
-  history.replaceState(null,"",location.pathname+location.search+"#"+it.el.dataset.key);
-  assignPool(i);$("#sound").hidden=!(muted&&isVid(i));
-  if(isVid(i)){const v=vidFor(i);it.started=false;it.done=false;it.half=it.half||false;it.t0=performance.now();it.ttff=0;
-    try{if(v.readyState>0){v.currentTime=it._seekEnd&&v.duration?Math.max(0,v.duration-5.5):0;if(v.duration)it._seekEnd=false}}catch(e){}playCurrent()}
-}
-function goNext(){const it=items[curIdx+1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
-function onEnded(it){if(!autoplayOn()){it.el.classList.add("paused");return}
-  let n=3;it.el.classList.add("ending");const un=it.el.querySelector(".un");un.textContent=n;
-  it._cd=setInterval(()=>{n--;un.textContent=n;if(n<=0){cancelUpNext(it);goNext()}},1000)}
-function cancelUpNext(it){if(it&&it._cd){clearInterval(it._cd);it._cd=null}if(it)it.el.classList.remove("ending")}
-
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)setCurrent(+e.target.dataset.i)}),{root:feed,threshold:[.6]});
-document.addEventListener("visibilitychange",()=>{const v=vidFor(curIdx);if(!v)return;if(document.hidden)v.pause();else if(!items[curIdx].el.classList.contains("paused"))playCurrent()});
-$("#sound").onclick=()=>{muted=false;$("#sound").hidden=true;const v=vidFor(curIdx);if(v){v.muted=false;items[curIdx].el.classList.remove("blocked","paused");playCurrent(true)}};
-document.addEventListener("keydown",e=>{const c=items[curIdx];if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&c&&!e.target.closest("input,textarea")){const dir=e.key==="ArrowRight"?1:-1;
-    if(c.ep&&c.ep.poll&&!c.decided){e.preventDefault();if(!c.deciding)openDecide(c);decide(c,dir<0?"a":"b");return}
-    if(c.pq){e.preventDefault();if(c.el.classList.contains("needpick"))pickEnding(c,dir<0?"a":"b");else flipEnding(c,dir);return}}if(e.key==="ArrowDown"){e.preventDefault();goNext()}if(e.key==="ArrowUp"){e.preventDefault();const it=items[curIdx-1];if(it)it.el.scrollIntoView({behavior:"smooth"})}
-  if(e.key===" "&&items[curIdx]&&items[curIdx].type==="video"){e.preventDefault();togglePlay(items[curIdx])}
-})
-
+// keyboard on desktop: ← → pick, ↑ ↓ scroll
+addEventListener("keydown",e=>{const c=cards[cur];if(!c)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const o=c.el.querySelector(`.choice.on .opt[data-c="${e.key==="ArrowLeft"?"a":"b"}"]`);if(o)o.click()}});
 // ---- boot ----
-const catalogP=fetch("/feed/catalog.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()});
-async function start(){if(started)return;started=true;
-  try{CAT=await catalogP}catch(e){$("#err").style.display="flex";return}
-  await Promise.race([loadWallet(),new Promise(r=>setTimeout(r,1500))]);
-  {const ql=new URL(location.href).searchParams.get("lang");if(ql&&/^[a-z]{2}$/.test(ql)){store.lang=ql;save()}
-   const lg=store.lang||(navigator.language||"en").slice(0,2).toLowerCase(),hm=decodeURIComponent(location.hash.slice(1)).match(/^(.+)-\d+$/),all=CAT.series||[];
-   const mine=all.filter(x=>(x.lang||"en")===lg||(hm&&x.id===hm[1]));ALL=mine.length?mine:all.filter(x=>(x.lang||"en")==="en");document.documentElement.lang=lg;
-   const hs=hm&&ALL.find(x=>x.id===hm[1]);SIDE=hs?sideOf(hs):"entertain";CAT.series=ALL.filter(x=>sideOf(x)===SIDE);
-   document.querySelectorAll("#tabs button").forEach(b=>{b.classList.toggle("on",b.dataset.s===SIDE);b.onclick=()=>{if(b.dataset.s!==SIDE)showSide(b.dataset.s)}})}
-  if(!ALL.length){showSoon();return}
-  try{const r=await Promise.race([fetch("/api/feed").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,1200))]);(r.ranked||[]).forEach(x=>RANK[x.id]=x.score)}catch(e){}
-  if(CAT.series.length)build();else soonCard();renderInvites();pts();coins();claimPaid();afterGoogle();setTimeout(checkin,2500);renderStreak();tick();setInterval(tick,1000);
-  items.forEach(i=>io.observe(i.el));
-  const h=decodeURIComponent(location.hash.slice(1));{const m=h.match(/^(.+)-(\d+)$/),hs=m&&CAT.series.find(x=>x.id===m[1]);if(hs){if(!hasEp(hs,+m[2])&&!items.some(x=>x.s===hs)){}for(let k=2;k<=+m[2];k++)chain(hs,k)}}const t=h&&items.findIndex(i=>i.el.dataset.key===h);
-  if(new URL(location.href).searchParams.get("at")==="decide"){const ti=items[t>0?t:0];if(ti&&ti.ep&&ti.ep.poll)ti._seekEnd=true}
-  if(t>0){items[t].el.scrollIntoView()}
-  if(!store.seenSwipe&&items.length>1)setTimeout(()=>{const c=items[curIdx];if(!store.seenSwipe&&!(c&&c.deciding))$("#swipeHint").classList.add("on");setTimeout(()=>$("#swipeHint").classList.remove("on"),3500)},6000);
-  setCurrent(t>0?t:0); // start at once instead of waiting for the observer's first callback
-  if(store._newRef){delete store._newRef;save();setTimeout(()=>toast("Your friend's link unlocked a bonus scene for you both!",3200),800);track("ref")}
-  if(!store.refBy||store.friends===undefined)checkFriends();
-}
-// ---- no proven shows yet: collect sign-ups and invites ----
-function soonStat(){const el=$("#soonStat");if(el)el.textContent=`Your credits: ${W.credits||0} · Friends joined: ${store.friends||0}`}
-function showSoon(){$("#soon").style.display="flex";coins();afterGoogle();claimPaid();soonStat();checkFriends();track("soon_view");
-  if(store._newRef){delete store._newRef;save();toast("Welcome! Your friend just earned credits for inviting you.",3200);track("ref")}
-  const a=$("#soonAcct");if(W.email){a.textContent="Account saved";a.disabled=true}else a.onclick=()=>openAcct();
-  $("#soonInv").onclick=()=>{doShare("Binge 1-minute dramas where YOU decide what happens next 👀 Free credits with my link:",location.origin+"/?ref="+myRef,{});setTimeout(checkFriends,4000)}}
-if(!store.age)$("#gate").style.display="flex";else start();
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+(async()=>{try{const [gj,st]=await Promise.all([fetch("/feed/games.json").then(r=>r.json()),fetch("/api/feed").then(r=>r.ok?r.json():{}).catch(()=>({}))]);G=gj.games;STATS=st||{}}catch(e){toast("Couldn't load games. Pull to refresh.",5000);return}
+  build();wallet().then(claimPaid);loadStick().catch(()=>{});
+  const h=location.hash.slice(1).match(/^([a-z0-9-]+)-\d+$/);if(h){const i=cards.findIndex(c=>c.g.id===h[1]);if(i>0)cards[i].el.scrollIntoView()}
+  if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})})();
 </script>
 </body>
 </html>
