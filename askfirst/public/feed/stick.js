@@ -19,8 +19,10 @@ function css(col, a = 255) {
   if (!s) colCache.set(key, s = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${(a / 255).toFixed(3)})`);
   return s;
 }
-const fill = (col, a) => { c.fillStyle = css(col, a); c.fill(); };
-const stroke = (col, w, a) => { c.strokeStyle = css(col, a); c.lineWidth = w; c.stroke(); };
+let DK = 1;  // <1 dims everything drawn (back-row actors)
+const dk = (col) => DK === 1 ? col : [col[0] * DK, col[1] * DK, col[2] * DK];
+const fill = (col, a) => { c.fillStyle = css(dk(col), a); c.fill(); };
+const stroke = (col, w, a) => { c.strokeStyle = css(dk(col), a); c.lineWidth = w; c.stroke(); };
 const fs = (col, w = OL, a) => { fill(col, a); stroke(INK, w, a); };
 const shade = (col, k) => [Math.min(255, col[0] * k), Math.min(255, col[1] * k), Math.min(255, col[2] * k)];
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -106,6 +108,7 @@ const POSES = {  // hand / foot targets relative to the hip, at scale 1 (legs 2 
   cheeks: P_([-104, -238], [104, -238], [-26, 236], [26, 236]),
   beg: P_([-10, -175], [10, -175], [-34, 116], [34, 116], { kneel: true }),
   bow: P_([-30, 60], [30, 60], [-26, 236], [26, 236], { lean: 24, bow: true }),
+  sit: P_([-52, 30], [52, 30], [-44, 150], [44, 150], { seat: true }),
   sit_feet: P_([-58, -300], [58, -300], [215, -40], [235, -60], { lean: -14, sit: true }),
   contract: P_([-60, 22], [95, -335], [-28, 236], [28, 236]),
   cross: P_([42, -105], [-42, -105], [-36, 236], [36, 236]),
@@ -125,7 +128,7 @@ function mixPose(a, b, k) {
   const o = {};
   for (const key of PK) o[key] = [lerp(a[key][0], b[key][0], k), lerp(a[key][1], b[key][1], k)];
   o.lean = lerp(a.lean || 0, b.lean || 0, k); o.tilt = lerp(a.tilt || 0, b.tilt || 0, k);
-  o.kneel = k > 0.5 ? b.kneel : a.kneel; o.sit = k > 0.5 ? b.sit : a.sit; o.bow = k > 0.5 ? b.bow : a.bow;
+  o.kneel = k > 0.5 ? b.kneel : a.kneel; o.sit = k > 0.5 ? b.sit : a.sit; o.bow = k > 0.5 ? b.bow : a.bow; o.seat = k > 0.5 ? b.seat : a.seat;
   return o;
 }
 
@@ -211,7 +214,7 @@ function hairFront(lk, r) {
   }
 }
 
-function face(lk, r, ex, t, talk, ph = 0) {
+function face(lk, r, ex, t, talk, ph = 0, turn = 0) {
   const ey = r * 0.04, big = ex === 'shock' || ex === 'scared';
   const per = 2 + ph * 2, blink = ((t + ph * 3.1) % per < 0.13 && !big) || ex === 'bow';
   const brow = lk.hair[0] + lk.hair[1] > 330 ? mix(lk.hair, INK, 0.45) : shade(lk.hair, 0.75);
@@ -221,7 +224,7 @@ function face(lk, r, ex, t, talk, ph = 0) {
     if (ex === 'laugh' || blink) { c.beginPath(); c.moveTo(x - r * 0.16, ey + r * 0.04); c.quadraticCurveTo(x, ey - r * 0.16, x + r * 0.16, ey + r * 0.04); stroke(INK, 7); }
     else {
       const rx = r * (big ? 0.2 : 0.165), ry = r * (big ? 0.25 : 0.2), ir = r * (big ? 0.085 : 0.125);
-      const ix = x - sx * r * 0.012, py = ey + (ex === 'sad' || ex === 'cry' ? r * 0.04 : r * 0.01);
+      const ix = x - sx * r * 0.012 + turn * r * 0.05 + (ex === 'smug' ? r * 0.045 : 0), py = ey + (ex === 'sad' || ex === 'cry' ? r * 0.04 : r * 0.01);
       oval(x, ey, rx, ry); fill(WHITE);
       c.save(); oval(x, ey, rx, ry); c.clip();
       circ(ix, py, ir); fill(lk.eye || [92, 62, 40]); circ(ix, py, ir * 0.52); fill(INK);
@@ -230,7 +233,7 @@ function face(lk, r, ex, t, talk, ph = 0) {
       if (ex === 'smug' || ex === 'evil' || ex === 'angry' || ex === 'sad' || ex === 'cry') {
         c.save(); oval(x, ey, rx, ry); c.clip(); c.beginPath();
         if (ex === 'angry' || ex === 'evil') { c.moveTo(x - sx * rx * 1.2, ey - ry * 0.05); c.lineTo(x + sx * rx * 1.2, ey - ry * 1.2); c.lineTo(x - sx * rx * 1.2, ey - ry * 1.2); }
-        else if (ex === 'smug') c.rect(x - rx, ey - ry, rx * 2, ry * 0.85);
+        else if (ex === 'smug') { c.moveTo(x - rx * 1.2, ey - ry * (sx > 0 ? 0.62 : 0.5)); c.lineTo(x + rx * 1.2, ey - ry * (sx > 0 ? 0.5 : 0.62)); c.lineTo(x + rx * 1.2, ey - ry * 1.2); c.lineTo(x - rx * 1.2, ey - ry * 1.2); }
         else { c.moveTo(x + sx * rx * 1.2, ey - ry * 0.15); c.lineTo(x - sx * rx * 1.2, ey - ry * 1.2); c.lineTo(x + sx * rx * 1.2, ey - ry * 1.2); }
         c.closePath(); fill(lk.skin); stroke(INK, 5); c.restore();
       }
@@ -251,7 +254,7 @@ function face(lk, r, ex, t, talk, ph = 0) {
     for (const sx of [-1, 1]) { rrp(sx * r * 0.35 - r * 0.28, ey - r * 0.18, r * 0.56, r * 0.34, r * 0.13); fill(INK); line(sx * r * 0.35 - r * 0.15, ey - r * 0.1, sx * r * 0.35, ey - r * 0.1, [120, 140, 180], 5); }
     line(-r * 0.1, ey - r * 0.08, r * 0.1, ey - r * 0.08, INK, 6);
   }
-  c.beginPath(); c.moveTo(-r * 0.02, r * 0.18); c.quadraticCurveTo(r * 0.12, r * 0.3, -r * 0.04, r * 0.33); stroke(shade(lk.skin, 0.72), 5);
+  const nd = turn < 0 ? -1 : 1; c.beginPath(); c.moveTo(-nd * r * 0.02, r * 0.18); c.quadraticCurveTo(nd * r * 0.12, r * 0.3, -nd * r * 0.04, r * 0.33); stroke(shade(lk.skin, 0.72), 5);
   let my = r * 0.5;
   if (lk.stubble) { c.beginPath(); c.ellipse(0, r * 0.62, r * 0.55, r * 0.3, 0, 0, PI); fill(shade(lk.skin, 0.82)); }
   if (lk.mustache) {
@@ -269,11 +272,11 @@ function face(lk, r, ex, t, talk, ph = 0) {
     c.beginPath();
     if (ex === 'laugh' || ex === 'evil') { c.moveTo(-wid, my - r * 0.06); c.quadraticCurveTo(0, my + r * 0.02, wid, my - r * 0.06 - (ex === 'evil' ? r * 0.08 : 0)); c.quadraticCurveTo(wid * 0.75, my + hgt, 0, my + hgt); c.quadraticCurveTo(-wid * 0.75, my + hgt, -wid, my - r * 0.06); }
     else if (ex === 'sad' || ex === 'cry') c.ellipse(0, my + hgt * 0.2, wid * 0.8, hgt * 0.5, 0, 0, 2 * PI);
+    else if (!big && ex !== 'angry' && ex !== 'scared') { const lift = ex === 'smug' ? r * 0.08 : 0; c.moveTo(-wid * 0.8, my - r * 0.02); c.quadraticCurveTo(0, my + r * 0.02, wid * 0.8, my - r * 0.02 - lift); c.quadraticCurveTo(wid * 0.6, my + hgt * 1.1, 0, my + hgt * 1.1); c.quadraticCurveTo(-wid * 0.6, my + hgt * 1.1, -wid * 0.8, my - r * 0.02); }  // smiling talk
     else c.ellipse(0, my + hgt * 0.15, wid * 0.75, hgt * 0.6, 0, 0, 2 * PI);
-    fill([120, 24, 40]);
-    if (ex === 'laugh' || ex === 'evil') { c.save(); c.clip(); rect(-wid, my - r * 0.12, wid, my + hgt * (ex === 'evil' ? 0.55 : 0.32), WHITE); c.restore(); }
-    else if (hgt > r * 0.28) { c.save(); c.clip(); circ(0, my + hgt * 0.75, r * 0.16); fill([240, 110, 120]); c.restore(); }
-    stroke(lk.lips ? lipc : INK, 5);
+    fill([120, 24, 40]); stroke(lk.lips ? lipc : INK, 5);
+    if (ex === 'laugh') { c.save(); c.clip(); rect(-wid, my - r * 0.12, wid, my + hgt * 0.32, WHITE); c.restore(); }
+    else if (hgt > r * 0.2) { c.save(); c.clip(); circ(0, my + hgt * 1.05, r * 0.16); fill([240, 110, 120]); c.restore(); }
   } else {
     c.beginPath();
     if (ex === 'evil') {
@@ -315,10 +318,16 @@ function stain(bw, top, w) {  // wet patch that spreads over the shirt and stays
 }
 function shoe(f, side, lk) {
   const sc = lk.shoes || [34, 30, 40], light = sc[0] + sc[1] + sc[2] > 450;
-  c.save(); c.translate(f[0] + side * 8, f[1] - 2); c.scale(side, 1);
-  c.beginPath(); c.moveTo(-24, 6); c.quadraticCurveTo(-24, -18, 2, -18); c.quadraticCurveTo(32, -16, 38, 2); c.lineTo(38, 6); c.closePath(); fs(sc, 5);
-  rrp(-28, 2, 70, 13, 6); fs(light ? [70, 70, 84] : [236, 236, 240], 4);
+  c.save(); c.translate(f[0] + side * 10, f[1] - 4); c.scale(side, 1);
+  c.beginPath(); c.moveTo(-30, 8); c.quadraticCurveTo(-32, -24, 0, -24); c.quadraticCurveTo(26, -24, 40, -6); c.quadraticCurveTo(50, 0, 48, 8); c.closePath(); fs(sc, 5);
+  c.beginPath(); c.moveTo(14, -20); c.quadraticCurveTo(30, -14, 42, -2); stroke(shade(sc, 0.75), 4);
+  rrp(-34, 4, 86, 16, 8); fs(light ? [70, 70, 84] : [236, 236, 240], 4);
   c.restore();
+}
+function seatBehind(kind) {  // chair or booth drawn behind a sitting actor
+  if (kind === 'booth') { rrp(-130, -330, 260, 380, 60); fs([150, 30, 44]); rrp(-150, 20, 300, 40, 16); fs([120, 24, 36]); return; }
+  rrp(-82, -250, 164, 40, 12); fs([120, 76, 46]); for (const x of [-74, 62]) { rrp(x, -230, 12, 250, 6); fs([120, 76, 46]); }
+  rrp(-96, 16, 192, 26, 10); fs([140, 90, 54]); for (const x of [-84, 72]) { rrp(x, 40, 12, 112, 6); fs([110, 70, 42]); }
 }
 function torso(lk, bw, top, wet) {
   const o = lk.outfit, tc = lk.top;
@@ -358,7 +367,7 @@ function drips(r, w) {
 function figure(x, g, s, look, pose, ex, t, talk, flip, prop, trem, o = {}) {
   const lk = LOOKS[look] || LOOKS.me, bw = lk.bw || 100, p = Object.assign({}, pose), pants = lk.pants || [52, 58, 80], ph = o.ph || 0;
   if (flip) { for (const k of PK) p[k] = [-p[k][0], p[k][1]]; p.lean = -(p.lean || 0); p.tilt = -(p.tilt || 0); }
-  const feetY = p.kneel ? 124 : p.sit ? 150 : Math.max(p.lf[1], p.rf[1]);
+  const feetY = p.kneel ? 124 : p.sit || p.seat ? 150 : Math.max(p.lf[1], p.rf[1]), turn = o.turn || 0;
   const X = x + (trem ? uni(-trem, trem) : 0), Y = g - feetY * s;
   oval(X, g + 4, 120 * s, 20 * s); fill(INK, 70);
   c.save(); c.translate(X, Y); c.scale(s, s);
@@ -367,15 +376,18 @@ function figure(x, g, s, look, pose, ex, t, talk, flip, prop, trem, o = {}) {
     rect(-6, 40, 8, 120, [60, 60, 70]); line(-70, 130, 80, 130, [60, 60, 70], 12);
     for (const wx of [-70, 80]) { circ(wx, 140, 12); fill(INK); }
   }
+  if (p.seat && o.seat !== false) seatBehind(o.seat);
   const dress = lk.outfit === 'dress';
   for (const [side, key] of [[-1, 'lf'], [1, 'rf']]) {
-    const hp = [side * 24, 0];
+    const hp = [side * 26, 0];
     let [knee, foot] = ik(hp, p[key], 118, 118, -side * (p.sit ? -1 : 1));
     if (p.kneel) { knee = [side * 34, 112]; foot = [side * 40, 122]; }
-    limb([hp, knee, foot], dress ? lk.skin : pants, dress ? 20 : 40);
+    if (p.seat) { knee = [side * 44, 26]; foot = p[key]; }  // thighs point at the camera
+    limb([hp, knee, foot], dress ? lk.skin : pants, dress ? 20 : 50);
+    if (!dress) { const hm = at(knee, foot, 0.86); line(hm[0] - 22, hm[1], hm[0] + 22, hm[1], shade(pants, 0.72), 5); }
     shoe(foot, side, lk);
   }
-  if (!dress) { rrp(-bw * 0.47, -20, bw * 0.94, 50, 20); fs(pants); line(0, 4, 0, 28, shade(pants, 0.7), 4); }
+  if (!dress) { rrp(-bw * 0.52, -20, bw * 1.04, 52, 22); fs(pants); line(0, 4, 0, 28, shade(pants, 0.7), 4); }
   const lean = (p.lean || 0) * RAD, cl = Math.cos(lean), sl = Math.sin(lean), top = TOP;
   const br = Math.sin(t * 2.3 + ph * 6.3), bx = 1 + br * 0.004, by = (1 + br * 0.008) * (p.bow ? 0.84 : 1);  // breathing; a bow foreshortens the torso
   c.save(); c.rotate(lean); c.scale(bx, by);
@@ -386,7 +398,7 @@ function figure(x, g, s, look, pose, ex, t, talk, flip, prop, trem, o = {}) {
   else if (lk.outfit !== 'blazer' && lk.outfit !== 'suit') line(-bw * 0.44, 10, bw * 0.44, 10, shade(pants, 0.7), 8);
   const hands = {}, long = lk.outfit === 'hoodie' || lk.outfit === 'blazer' || lk.outfit === 'suit', sleeve = lk.outfit === 'vest' ? lk.shirt : lk.top;
   for (const [side, key] of [[-1, 'lh'], [1, 'rh']]) {
-    const sh = [side * (bw / 2 - 14), top + 26]; let tgt = p[key];
+    const sh = [side * (bw / 2 - 14), top + 26]; let tgt = o.close && !prop ? POSES.stand[key] : p[key];
     if (lean) tgt = [tgt[0] * cl + tgt[1] * sl, -tgt[0] * sl + tgt[1] * cl];
     tgt = [tgt[0] / bx, tgt[1] / by];
     const [el, hd] = ik(sh, tgt, 96, 92, -side);
@@ -402,9 +414,11 @@ function figure(x, g, s, look, pose, ex, t, talk, flip, prop, trem, o = {}) {
   const tilt = (p.tilt || 0) + 1.5 * Math.sin(t * 0.9 + ph * 4) + (talk > 0 ? 4 * Math.sin(t * 2.7 + ph * 5) : 0);
   c.save(); c.translate(0, HEADY); c.rotate(tilt * RAD);
   hairBack(lk, r);
-  for (const sx of [-1, 1]) { circ(sx * r * 0.96, r * 0.12, r * 0.18); fs(lk.skin, 5); if (lk.earring) { circ(sx * r * 0.98, r * 0.34, r * 0.07); fs(GOLD, 3); } }
+  for (const sx of [-1, 1]) { if (turn * sx > 0.3) continue; const ex_ = sx * r * (0.96 - Math.abs(turn) * 0.1); circ(ex_, r * 0.12, r * 0.18); fs(lk.skin, 5); if (lk.earring) { circ(ex_, r * 0.34, r * 0.07); fs(GOLD, 3); } }
   headPath(r); fs(lk.skin, 7);
-  face(lk, r, p.bow ? 'bow' : ex, t, talk, ph); if (o.wet) drips(r, o.wet); hairFront(lk, r);
+  c.save(); c.translate(turn * r * 0.15, 0); face(lk, r, p.bow ? 'bow' : ex, t, talk, ph, turn); c.restore();
+  if (o.wet) drips(r, o.wet);
+  c.save(); c.translate(turn * r * 0.05, 0); hairFront(lk, r); c.restore();
   c.restore(); c.restore(); c.restore();
   hands.mid = [(hands.lh[0] + hands.rh[0]) / 2, (hands.lh[1] + hands.rh[1]) / 2];
   if (prop) drawProp(prop, hands, s, t);
@@ -684,7 +698,7 @@ function getBg(name, mood, party) {
   c = x; x.scale(CS, CS); x.translate(-BX0, 0); x.lineCap = x.lineJoin = 'round';
   BG[name].draw(MOODS[mood], !!party); c = prev;
   e = { img: cv, blur: null }; bgCache.set(key, e);
-  if (bgCache.size > 3) bgCache.delete(bgCache.keys().next().value);
+  if (bgCache.size > 4) bgCache.delete(bgCache.keys().next().value);
   return e;
 }
 function blurOf(e) {  // cheap, universal blur: halve 3 times (true 2x2 averaging), then scale back up once
@@ -895,16 +909,44 @@ function capLayout(sh) {
   const words = String(sh.line || '').replace(/\|/g, ' ').split(/\s+/).filter(Boolean).map(w => [w.replace(/[*~]/g, ''), w.includes('~') ? RED : w.includes('*') ? LIME : WHITE]);
   let size = 58, rows;
   for (;;) {
-    rows = [[]]; let wsum = 0; const sp = measure('bold', size, ' ');
+    rows = [[]]; let wsum = 0; const sp = measure('bold', size, ' ') + (UI.caption === 'karaoke' ? 24 : 0);  // karaoke needs room for the word pill
     for (const wc of words) { const ww = measure('bold', size, wc[0]); if (rows[rows.length - 1].length && wsum + sp + ww > 880) { rows.push([]); wsum = 0; } wsum += (rows[rows.length - 1].length ? sp : 0) + ww; rows[rows.length - 1].push(wc); }
     if (rows.length <= 2 || size <= 40) break; size -= 4;
   }
   const sp = measure('bold', size, ' '), widths = rows.map(r => r.reduce((s, [w]) => s + measure('bold', size, w), 0) + sp * (r.length - 1));
-  return { rows, size, sp, widths, n: words.length };
+  let acc = 0; const cum = words.map(([w]) => (acc += w.length + 2));  // word end times ~ letters spoken
+  return { rows, size, sp, widths, n: words.length, cum: cum.map(v => v / acc) };
+}
+let SPOKEN = -1, VSH = null, VPOS = null;  // VSH: the shot whose recorded line is playing (karaoke follows its clock)  // word index from the voice's boundary events (-1 = none: estimate)
+function karaoke(sh, L, lt) {  // current word in a white pill, spoken words white, upcoming hidden
+  const p = VSH === sh && VPOS ? clamp01(VPOS() / sh.audio.dur) : clamp01(lt / Math.max(0.3, sh.vlen * 0.92));
+  let cur = SPOKEN >= 0 && sh.sayN ? Math.min(L.n - 1, Math.floor(SPOKEN * L.n / sh.sayN)) : L.cum.findIndex(v => v >= p);
+  if (cur < 0) cur = L.n - 1;
+  const G = 24, lh = L.size * 1.34, rw = L.widths.map((w, i) => w + G * (L.rows[i].length - 1)), pw = Math.max(...rw) + 72;  // G: room for the word pill
+  let idx = 0, rowsShown = 0; L.rows.forEach((r) => { if (idx <= cur) rowsShown++; idx += r.length; });
+  const ph = lh * rowsShown + 34;
+  c.save(); c.translate(540, 1560 - (L.rows.length - rowsShown) * lh / 2);
+  rrp(-pw / 2, -ph / 2, pw, ph, 36); fill([14, 12, 22], 215);
+  font('bold', L.size); c.textAlign = 'left'; idx = 0;
+  L.rows.forEach((row, ri) => {
+    let x = -rw[ri] / 2; const y = -ph / 2 + 17 + lh * ri + L.size * 1.05;
+    for (const [w, col] of row) {
+      const ww = measure('bold', L.size, w);
+      if (idx === cur) {
+        const k = 1 + 0.08 * Math.max(0, 1 - (lt - (cur ? L.cum[cur - 1] : 0) * sh.vlen * 0.92) / 0.12);
+        c.save(); c.translate(x + ww / 2, y - L.size * 0.36); c.scale(k, k);
+        rrp(-ww / 2 - 14, -L.size * 0.66, ww + 28, L.size * 1.3, L.size * 0.32); fill(col === WHITE ? WHITE : col);
+        c.fillStyle = css(INK); c.fillText(w, -ww / 2, L.size * 0.36); c.restore();
+      } else if (idx < cur) { c.fillStyle = css(col); c.fillText(w, x, y); }
+      x += ww + L.sp + G; idx++;
+    }
+  });
+  c.restore();
 }
 function caption(sh, lt) {
   if (!sh.cap) sh.cap = capLayout(sh);
   const L = sh.cap; if (!L.n || lt < 0) return;
+  if (UI.caption === 'karaoke') return karaoke(sh, L, lt);
   const s = 0.86 + 0.14 * back(Math.min(1, lt / 0.16)), lh = L.size * 1.28, pw = Math.max(...L.widths) + 64, ph = lh * L.rows.length + 34;
   c.save(); c.translate(540, 1560); c.scale(s, s);
   rrp(-pw / 2, -ph / 2, pw, ph, 36); fill([14, 12, 22], 215);
@@ -922,10 +964,10 @@ const clean = (s) => String(s || '').replace(/[*~]/g, '').replace(/\|/g, ' ').re
 function build(script) {
   let t = 0;
   const shots = (script.shots || []).map(src => {
-    const say = clean(src.say != null ? src.say : src.line), words = say ? say.split(' ').length : 0;
-    const speech = Math.max(1.6, 0.36 * words + 0.5);
+    const say = clean(src.say != null ? src.say : src.line), words = say ? say.split(' ').length : 0, ad = src.audio && +src.audio.dur > 0 ? +src.audio.dur : 0;
+    const speech = ad ? Math.max(1.6, ad + 0.35) : Math.max(1.6, 0.36 * words + 0.5);  // a recorded line sets the length
     const dur = src.duration != null ? +src.duration : Math.max(src.min || 0, speech) + (src.hold || 0);
-    const sh = Object.assign({}, src, { say, t0: t, dur, vlen: Math.min(dur, speech - 0.12) });
+    const sh = Object.assign({}, src, { say, sayN: words, t0: t, dur, vlen: Math.min(dur, ad || speech - 0.12) });
     t += dur; return sh;
   });
   return { shots, T: t };
@@ -951,20 +993,23 @@ function actorPose(a, lt) {
 }
 function headPos(a, lt, scale) {  // world position of an actor's head centre (camera framing)
   const p = actorPose(a, lt).pose, s = (a.s || 1) * scale, lean = (p.lean || 0) * (a.flip ? -1 : 1) * RAD;
-  const feetY = p.kneel ? 124 : p.sit ? 150 : Math.max(p.lf[1], p.rf[1]), hy = (a.g != null ? a.g : GROUND) - feetY * s;
-  return [actorX(a, lt) - Math.sin(lean) * HEADY * s, hy + Math.cos(lean) * HEADY * s, s];
+  const feetY = p.kneel ? 124 : p.sit || p.seat ? 150 : Math.max(p.lf[1], p.rf[1]), hy = (a.g != null ? a.g : GROUND) - feetY * s;
+  const d = a.depth || 0;
+  return [actorX(a, lt) - Math.sin(lean) * HEADY * s * (1 - 0.25 * d), hy - 170 * d + Math.cos(lean) * HEADY * s * (1 - 0.25 * d), s];
 }
-function actor(a, lt, talking, scale, wet) {
+function actor(a, lt, talking, scale, wet, turn = 0, close = false) {
   const { pose, ex } = actorPose(a, lt);
-  const x = actorX(a, lt), g = a.g != null ? a.g : GROUND, inT = a.in_t || 0;
+  const d = a.depth || 0, x = actorX(a, lt), g = (a.g != null ? a.g : GROUND) - 170 * d, inT = a.in_t || 0;
   if (a.in === 'pop' && lt < inT) return;
   const bob = Math.sin(lt * 5 + x) * (a.bob != null ? a.bob : 2);
-  let s = (a.s || 1) * scale;
+  let s = (a.s || 1) * scale * (1 - 0.25 * d);
   if (a.in === 'pop') s *= back(Math.min(1, (lt - inT) / 0.25));
   let prop = a.prop;
   if (Array.isArray(prop)) { let cur = null; for (const [kt, nm] of prop) if (lt >= kt) cur = nm; prop = cur; }
   const ph = ((a.who || '').length * 0.37 + (a.x || 0) * 0.013) % 1;
-  figure(x, g + bob, s, a.who, pose, ex, lt, a.talks && talking ? talkEnv(lt) : 0, !!a.flip, prop, a.trem || 0, { wet, ph });
+  DK = 1 - 0.3 * d;
+  figure(x, g + bob, s, a.who, pose, ex, lt, a.talks && talking ? talkEnv(lt) : 0, !!a.flip, prop, a.trem || 0, { wet, ph, close, seat: a.seat, turn: a.turn != null ? a.turn : turn });
+  DK = 1;
 }
 function effect(fx, lt, t) {
   const k = fx.k, t0 = fx.t || 0;
@@ -1015,8 +1060,13 @@ function frame(script, sh, i, lt, t, talking) {
       if (best) wet.set(best, { k: f.t ? lt - f.t : 9, col: f.col || [150, 20, 50] });
     }
     if (bg.dyn && st !== 'close') bg.dyn(t, m);
-    if ((st === 'close' || st === 'ots') && foc) actor(foc, lt, talking, scale, wet.get(foc));
-    else for (const a of sh.actors || []) actor(a, lt, talking, scale, wet.get(a));
+    const as = sh.actors || [], turnOf = (a) => {
+      let best = null, bd = 1e9; const ax = actorX(a, lt);
+      for (const b of as) if (b !== a) { const dd = Math.abs(actorX(b, lt) - ax); if (dd < bd) { bd = dd; best = b; } }
+      return best ? Math.sign(actorX(best, lt) - ax) * (a.talks ? 0.9 : 0.6) : 0;
+    };
+    if ((st === 'close' || st === 'ots') && foc) actor(foc, lt, talking, scale, wet.get(foc), turnOf(foc), st === 'close');
+    else for (const a of as.slice().sort((p, q) => (q.depth || 0) - (p.depth || 0))) actor(a, lt, talking, scale, wet.get(a), turnOf(a));
     if (tint) { c.globalCompositeOperation = 'multiply'; rect(-600, -600, W + 600, H + 600, tint); }
     c.globalCompositeOperation = 'lighter'; bg.lights(t, m); c.globalCompositeOperation = 'source-over';
     for (const fx of sh.fx || []) effect(fx, lt, t);
@@ -1051,13 +1101,31 @@ function pickVoice(lang) {
   voice = mine.find(v => /samantha|google us english|aria|jenny|zira/i.test(v.name)) || mine.find(v => v.localService) || mine[0] || null;
 }
 
+// recorded lines: one decoded episode sprite per game, played with WebAudio (shot.audio = {buf, o, dur})
+let ACX = null;
+function unlock(ac) {  // call on a tap with the page's AudioContext; iOS needs a sound started inside a tap
+  if (ac) ACX = ac;
+  if (!ACX) return;
+  if (ACX.state === 'suspended') ACX.resume();
+  try { const b = ACX.createBufferSource(); b.buffer = ACX.createBuffer(1, 1, 22050); b.connect(ACX.destination); b.start(0); } catch (e) {}
+}
 function play(canvas, script, opts = {}) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const { shots, T: total } = build(script);
   const synth = opts.speak && window.speechSynthesis ? speechSynthesis : null;
   if (synth) { pickVoice(script.lang); if (!voice) synth.addEventListener('voiceschanged', () => pickVoice(script.lang), { once: true }); }
   let time = 0, extra = 0, rate = 1, playing = true, raf = 0, last = 0, cur = -1, ended = false, done = false;
-  let utter = null, speaking = false, started = false, base = [1, 0, 0];
+  let utter = null, speaking = false, started = false, aud = false, base = [1, 0, 0];
+  let vnode = null, voff = 0, vat = 0;  // sprite playback: node, seconds into the line, context time of the last (re)start
+  const vline = () => VSH && VSH.audio;
+  function vpos() { return vnode ? voff + (ACX.currentTime - vat) * rate : voff; }
+  function vstop() { if (vnode) { voff = vpos(); vnode.onended = null; try { vnode.stop(); } catch (e) {} vnode = null; } }
+  function vstart() {
+    const a = vline(); if (!a || voff >= a.dur - 0.02) { aud = speaking = false; return; }
+    const n = ACX.createBufferSource(); n.buffer = a.buf; n.playbackRate.value = rate; n.connect(ACX.destination);
+    n.onended = () => { if (vnode === n) { vnode = null; voff = a.dur; aud = speaking = false; } };
+    vat = ACX.currentTime; n.start(0, a.o + voff, a.dur - voff); vnode = n;
+  }
 
   function resize() {
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1071,14 +1139,21 @@ function play(canvas, script, opts = {}) {
   if (ro) ro.observe(canvas); else window.addEventListener('resize', resize);
 
   const shotAt = (t) => { for (let i = 0; i < shots.length; i++) if (t < shots[i].t0 + shots[i].dur || i === shots.length - 1) return i; return 0; };
-  function hush() { if (utter) { utter.onend = utter.onerror = null; utter = null; } speaking = started = false; if (synth) synth.cancel(); }
+  function hush() { if (utter) { utter.onend = utter.onerror = utter.onboundary = null; utter = null; } speaking = started = false; SPOKEN = -1; if (synth) synth.cancel();
+    VSH = VPOS = null; vstop(); aud = false; }
   function speak(i) {
     hush();
+    const a = shots[i] && shots[i].audio;
+    if (opts.speak && ACX && a && a.buf) {  // a line from the episode sprite
+      aud = speaking = started = true; VSH = shots[i]; voff = 0; VPOS = vpos; vstart();
+      return;
+    }
     if (!synth || !shots[i] || !shots[i].say) return;
     const u = new SpeechSynthesisUtterance(shots[i].say);
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = script.lang || 'en-US';
     u.rate = Math.max(0.5, Math.min(2, 1.1 * rate));
     u.onstart = () => { if (utter === u) started = true; };
+    u.onboundary = (e) => { if (utter === u && e.name === 'word') SPOKEN = u.text.slice(0, e.charIndex).split(/\s+/).filter(Boolean).length; };
     u.onend = u.onerror = () => { if (utter === u) { speaking = false; utter = null; } };
     utter = u; speaking = true; synth.speak(u);
   }
@@ -1097,24 +1172,24 @@ function play(canvas, script, opts = {}) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)) * rate; last = now;
     const i = shotAt(time), sh = shots[i], end = sh.t0 + sh.dur;
     if (i !== cur) enter(i, true);
-    if (time + dt >= end && speaking && started && extra < 6) { time = Math.max(time, end - 1e-4); extra += dt; }
+    if (time + dt >= end && speaking && (started || aud) && extra < 6) { time = Math.max(time, end - 1e-4); extra += dt; }
     else time = Math.min(total, time + dt);
     const j = shotAt(time);
     if (j !== cur && time < total) enter(j, true);
     draw();
     if (ctl.ontime) ctl.ontime(time);
-    if (time >= total && !(speaking && started)) { playing = false; hush(); if (!done) { done = true; if (ctl.onend) ctl.onend(); } return; }
+    if (time >= total && !(speaking && (started || aud) && extra < 6)) { playing = false; hush(); if (!done) { done = true; if (ctl.onend) ctl.onend(); } return; }
     raf = requestAnimationFrame(tick);
   }
   function loop() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   const ctl = {
     onend: null, ontime: null,
-    pause() { if (!playing) return; playing = false; if (synth) synth.pause(); },
+    pause() { if (!playing) return; playing = false; if (synth) synth.pause(); if (aud) vstop(); },
     resume() {
       if (playing || ended) return;
       if (time >= total) { time = 0; done = false; cur = -1; }
-      playing = true; if (synth && speaking) synth.resume(); loop();
+      playing = true; if (synth && speaking) synth.resume(); if (aud && !vnode) vstart(); loop();
     },
     seek(sec) {
       time = Math.max(0, Math.min(total, +sec || 0)); done = false;
@@ -1122,7 +1197,13 @@ function play(canvas, script, opts = {}) {
     },
     get time() { return time; },
     get duration() { return total; },
-    set rate(r) { rate = Math.max(0.1, +r || 1); },
+    set rate(r) { if (vnode) { voff = vpos(); vat = ACX.currentTime; } rate = Math.max(0.1, +r || 1); if (vnode) vnode.playbackRate.value = rate; },
+    get paused() { return !playing; },
+    get shot() { return shotAt(time); },
+    next() { const i = shotAt(time); if (i >= shots.length - 1) return ctl.end(); hush(); time = shots[i + 1].t0; extra = 0; cur = -1; if (!playing && !ended) { playing = true; loop(); } },  // jump to the next shot
+    end() { hush(); time = total; extra = 0; cur = shots.length - 1;  // no last-line voice on skip
+      if (!playing && !ended) { playing = true; loop(); } },  // jump to the end (fires onend)
+    silence() { hush(); },
     get rate() { return rate; },
     stop() { ended = true; playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; hush(); if (ro) ro.disconnect(); else window.removeEventListener('resize', resize); },
   };
@@ -1130,5 +1211,17 @@ function play(canvas, script, opts = {}) {
   return ctl;
 }
 
-window.Stick = { play, duration: (s) => build(s).T };
+function warm(canvas, script, n = 4) {  // pre-build background caches for the first n backgrounds of a script, in idle time
+  const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), k = Math.min(r.width * dpr / W, r.height * dpr / H);
+  if (!(k > 0)) return;
+  const todo = [], seen = new Set();
+  for (const sh of script.shots || []) {
+    const b = BG[sh.bg] ? sh.bg : 'office', m = MOODS[sh.mood] ? sh.mood : BG[b].mood, key = b + m + !!sh.party;
+    if (!seen.has(key) && todo.length < n) { seen.add(key); todo.push([b, m, sh.party]); }
+  }
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+  const next = () => { const j = todo.shift(); if (!j) return; CS = Math.min(1, Math.max(0.4, Math.round(k * 1.3 * 10) / 10)); getBg(j[0], j[1], j[2]); idle(next); };
+  idle(next);
+}
+window.Stick = { play, warm, unlock, duration: (s) => build(s).T };
 })();
