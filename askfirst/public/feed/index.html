@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AskFirst: Can You Survive? 10 choices. One wrong move and it's over.</title>
-<meta name="description" content="30-second survival games. Swipe left or right to choose. Survive a first date, a scam call, a new puppy. Learn by playing. Free to play.">
+<meta name="description" content="Interactive drama you control. 30 seconds of story, then you choose. One wrong pick and it is over. Free to play.">
 <link rel="canonical" href="https://askfirst.now/">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="AskFirst">
 <meta property="og:site_name" content="AskFirst"><meta property="og:url" content="https://askfirst.now/">
 <meta property="og:title" content="Can You Survive? 10 choices. One wrong move and it's over.">
-<meta property="og:description" content="30-second survival games. Swipe left or right. Free to play.">
+<meta property="og:description" content="Interactive drama you control. 30 seconds of story, then you choose. Free to play.">
 <meta property="og:image" content="https://askfirst.now/feed/og.png"><meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://askfirst.now/feed/og.png">
 <link rel="icon" href="/feed/icon.png" type="image/png"><link rel="apple-touch-icon" href="/feed/icon.png">
@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .res.on{display:flex;animation:up .25s ease-out}
 .res .em{font-size:64px;text-align:center;line-height:1}.res h2{font:400 46px/1 Anton,Impact,sans-serif;text-align:center;margin:8px 0 4px;text-transform:uppercase}
 .res .pc{text-align:center;font-weight:800;margin-bottom:12px;opacity:.9}.res .row{text-align:center;font-size:20px;letter-spacing:2px;margin-bottom:12px}
-.why{background:#ffffff14;border-left:4px solid #3ddc84;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}.why b{display:block;font-size:11px;letter-spacing:.08em;color:#3ddc84;margin-bottom:3px}
+.why{background:#ffffff14;border-left:4px solid #3ddc84;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}.why .src{color:#9fd8ff;font-size:12px}.why b{display:block;font-size:11px;letter-spacing:.08em;color:#3ddc84;margin-bottom:3px}
 .res .btns{display:grid;gap:9px}.res .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .endc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:radial-gradient(circle at 50% 30%,#ff2d5533,#000 70%)}
 .endc h2{font:400 40px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:10px 0}
@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <body>
 <div id="top">
   <button class="chip" id="coins" aria-label="Credits">🪙 <span id="cn">0</span></button>
-  <nav id="tabs" role="tablist"><button data-c="all" class="on">For You</button><button data-c="drama">Drama</button><button data-c="learn">Learn</button><button data-c="pets">Pets</button></nav>
+  <nav id="tabs" role="tablist"><button data-c="all" class="on">For You</button><button data-c="drama">Drama</button><button data-c="learn">Learn</button></nav>
   <button class="chip" id="mute" aria-label="Sound">🔊</button>
 </div>
 <main id="feed"></main>
@@ -98,7 +98,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>(
 // ---- local state (device id kept from the old app so bought credits stay) ----
 const store=(()=>{let s={};try{s=JSON.parse(localStorage.getItem("cliff")||"{}")}catch(e){}
   if(!/^[a-zA-Z0-9-]{8,64}$/.test(s.device||""))s.device=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));
-  s.liked=s.liked||{};s.saved=s.saved||{};s.best=s.best||{};return s})();
+  s.liked=s.liked||{};s.saved=s.saved||{};s.best=s.best||{};if(!s.streak||typeof s.streak.last!=="number")s.streak={n:0,last:0};return s})();
 const save=()=>{try{localStorage.setItem("cliff",JSON.stringify(store))}catch(e){}};save();
 function track(e,s,ep,extra){try{const b=JSON.stringify(Object.assign({e,s,ep:ep==null?undefined:String(ep)},extra||{}));
   if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/event",b)))fetch("/api/event",{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(err){}}
@@ -139,7 +139,9 @@ async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get(
 let G=[],STATS={},CAT="all",cards=[],cur=-1,stickP=null,gestured=false;
 const dayNo=()=>Math.floor((Date.now()+7*3600e3)/86400e3); // daily game rolls at midnight Vietnam/Thailand time
 const daily=()=>G.length?G[dayNo()%G.length].id:"";
-const loadStick=()=>stickP||(stickP=Promise.all([new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick.js";s.onload=ok;s.onerror=()=>{stickP=null;no()};document.head.appendChild(s)}),
+const streak=()=>store.streak.last>=dayNo()-1?store.streak.n:0;
+function tickStreak(){const t=dayNo(),k=store.streak;if(k.last===t)return;k.n=k.last===t-1?k.n+1:1;k.last=t;save();if(k.n>1)toast(`🔥 ${k.n}-day streak!`)}
+const loadStick=()=>stickP||(stickP=Promise.all([new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick.js?v=4";s.onload=ok;s.onerror=()=>{stickP=null;no()};document.head.appendChild(s)}),
   document.fonts?Promise.all(["800 40px Poppins","900 40px Poppins","40px Anton"].map(f=>document.fonts.load(f))).catch(()=>{}):0]));
 const FAST=+new URL(location.href).searchParams.get("fast")||0; // test only
 const UI={tag:"CAN YOU SURVIVE?",credit:"Animated original · AI voice"};
@@ -149,7 +151,7 @@ function order(){let list=CAT==="all"?G.slice():G.filter(g=>g.cat===CAT);const d
 function build(){if(cur>=0&&cards[cur])cards[cur].run.stop();const f=$("#feed");f.innerHTML="";cards=[];cur=-1;
   order().forEach(g=>{const el=document.createElement("section");el.className="card";f.appendChild(el);const c={g,el};c.run=new Run(c);cards.push(c)});
   const e=document.createElement("section");e.className="card endc";
-  e.innerHTML=`<div style="font-size:64px">🔥</div><h2>New games<br>every day</h2><p style="opacity:.8">Come back tomorrow for a new daily challenge.</p><button class="big" style="max-width:320px;margin-top:14px" onclick="document.querySelector('#feed').scrollTo({top:0,behavior:'smooth'})">Back to the top</button>`;
+  e.innerHTML=`<div style="font-size:64px">${cards.length?"🎬":"📚"}</div><h2>${cards.length?"Episode 2<br>is coming":"Learn episodes<br>are coming"}</h2><p style="opacity:.8">${cards.length?"Leo's story continues soon.":"Real-life survival stories, drawn the same way."}</p><button class="big" style="max-width:320px;margin-top:14px" onclick="${cards.length?"document.querySelector('#feed').scrollTo({top:0,behavior:'smooth'})":"document.querySelector('#tabs button').click()"}">${cards.length?"Back to the top":"Watch Episode 1"}</button>`;
   f.appendChild(e);f.scrollTop=0;observe()}
 let io=null;function observe(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const i=cards.findIndex(c=>c.el===en.target);if(i!==cur)activate(i)}}),{threshold:[.6]});
   cards.forEach(c=>io.observe(c.el));document.querySelectorAll(".endc").forEach(x=>io.observe(x))}
@@ -169,22 +171,23 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
   el.querySelector(".sv").onclick=e=>{const on=!store.saved[g.id];store.saved[g.id]=on;save();e.currentTarget.classList.toggle("on",on);if(on){track("save",g.id,0);toast("Saved")}};
   el.querySelector(".sh").onclick=()=>share(null);
   const stopCtl=()=>{if(ctl){ctl.onend=null;ctl.stop();ctl=null}};
-  function seg(shot,then){stopCtl();ctl=Stick.play(cv,{shots:[shot],scale:1.25,ui:UI},{speak:!muted&&!FAST});if(FAST)ctl.rate=FAST;ctl.onend=then}
+  const L=x=>Array.isArray(x)?x:[x],last=x=>L(x)[L(x).length-1];
+  function seg(shot,then){stopCtl();ctl=Stick.play(cv,{shots:L(shot),scale:1.25,ui:UI},{speak:!muted&&!FAST});if(FAST)ctl.rate=FAST;ctl.onend=then}
   function paintDots(){dots.forEach((x,k)=>x.className=path[k]||(k===i&&alive?"now":""))}
   this.cover=()=>{this.stop();const x=STATS[g.id]||{},pc=rate(g);
-    cov.innerHTML=`<div class="tag">${d?'<span class="tg d">DAILY</span>':""}<span class="tg">${esc(g.cat.toUpperCase())}</span></div><h2>${esc(g.title)}</h2><p>${esc(g.hook)}</p>
+    cov.innerHTML=`<div class="tag">${d?`<span class="tg d">DAILY${streak()?` · 🔥 ${streak()}`:""}</span>`:""}<span class="tg">${esc(g.cat.toUpperCase())}</span></div><h2>${esc(g.title)}</h2>${g.ep?`<div class="st">Episode ${g.ep}</div>`:""}<p>${esc(g.hook)}</p>
       <div class="st">${pc!=null?`🔥 ${x.run} plays · only ${pc}% survive`:"New game · be one of the first to survive"}${store.best[g.id]!=null?` · your best ${store.best[g.id]}/${N}`:""}</div><button class="big">▶ Play</button>`;
     cov.style.display="flex";cov.querySelector(".big").onclick=()=>{gestured=true;au();this.start()};
-    loadStick().then(()=>{if(alive||cov.style.display==="none")return;stopCtl();ctl=Stick.play(cv,{shots:[Object.assign({},g.intro,{nocap:true})],scale:1.25,ui:UI},{speak:false});ctl.pause();ctl.seek(1.2)}).catch(()=>{})};
+    loadStick().then(()=>{if(alive||cov.style.display==="none")return;stopCtl();ctl=Stick.play(cv,{shots:[Object.assign({},L(g.intro)[0],{nocap:true})],scale:1.25,ui:UI},{speak:false});ctl.pause();ctl.seek(1.2)}).catch(()=>{})};
   this.start=async()=>{try{await loadStick()}catch(e){toast("Couldn't load. Check your connection.");return}
-    cov.style.display="none";res.classList.remove("on");el.classList.add("playing");alive=true;i=0;path=[];paintDots();track("run",g.id,0);
+    cov.style.display="none";res.classList.remove("on");el.classList.add("playing");alive=true;i=0;path=[];paintDots();track("run",g.id,0);if(d)tickStreak();
     seg(g.intro,()=>step(0))};
   this.stop=()=>{alive=false;picking=false;clearTimeout(timer);clearInterval(tick);stopCtl();ch.classList.remove("on");res.classList.remove("on");el.classList.remove("playing");if(window.speechSynthesis)speechSynthesis.cancel()};
   const step=k=>{if(!alive)return;i=k;paintDots();const s=g.steps[k];track("step",g.id,k+1);
     fetch("/api/vote?poll="+g.id+"-"+(k+1)).then(r=>r.ok?r.json():null).then(j=>{if(j)counts[k]=j}).catch(()=>{});
-    seg(s.shot,()=>ask(k))};
+    seg(s.scene||s.shot,()=>ask(k))};
   function still(shot){stopCtl();ctl=Stick.play(cv,{shots:[Object.assign({},shot,{nocap:true})],scale:1.25,ui:UI},{speak:false});ctl.pause();ctl.seek(Stick.duration({shots:[shot]})-.05)}
-  function ask(k){if(!alive)return;const s=g.steps[k];still(s.shot);ch.querySelector("h3").textContent=s.q;const [oa,ob]=ch.querySelectorAll(".opt");
+  function ask(k){if(!alive)return;const s=g.steps[k];still(last(s.scene||s.shot));ch.querySelector("h3").textContent=s.q;const [oa,ob]=ch.querySelectorAll(".opt");
     oa.querySelector("span").textContent=s.a;ob.querySelector("span").textContent=s.b;oa.classList.remove("hot");ob.classList.remove("hot");ch.classList.add("on");picking=true;
     const T=k===0?9000:7000,bar=ch.querySelector(".timer i");bar.style.transition="none";bar.style.transform="scaleX(1)";requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`transform ${T}ms linear`;bar.style.transform="scaleX(0)"}));
     let left=T;clearInterval(tick);tick=setInterval(()=>{left-=1000;if(left<=3000&&left>0)sfx.tick()},1000);
@@ -202,7 +205,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
     const free=hasPass(),can=free||W.credits>=W.cost;
     res.innerHTML=`<div class="em">💀</div><h2>You made it ${made()}/${N}</h2>
       <div class="pc">${tot>=5?`${same}% of players picked this too`:"Most people fall for this one"}</div>
-      <div class="why"><b>WHY</b>${esc(s.why)}</div>
+      <div class="why"><b>WHY</b>${esc(s.why)}${/^https:\/\//.test(s.src||"")?` <a class="src" href="${esc(s.src)}" target="_blank" rel="noopener">Source</a>`:""}</div>
       <div class="btns"><button class="big y co">⏩ Continue from here · ${free?"free with pass":W.cost+" credits"}</button>
       <div class="two"><button class="big g rt">↻ Try again</button><button class="big g sh2">Share</button></div></div>`;
     res.classList.add("on");
@@ -216,9 +219,9 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
   const win=()=>{best();i=N;paintDots();sfx.win();buzz([30,30,30,30,80]);track("win",g.id,0);
     seg(g.end,()=>{if(!alive)return;const pc=rate(g);
       res.innerHTML=`<div class="em">🏆</div><h2>You survived!</h2><div class="pc">${pc!=null?`Only ${pc}% of players make it`:"You're one of the first survivors"}</div><div class="row">${rowOf()}</div>
-        <div class="btns"><button class="big sh2">Challenge a friend</button><div class="two"><button class="big g rt">↻ Play again</button><button class="big g nx">Next game ↓</button></div></div>`;
+        <div class="btns"><button class="big sh2">Challenge a friend</button><div class="two"><button class="big g rt">↻ Play again</button><button class="big g nx">${g.next&&cards.some(c=>c.g.id===g.next)?"Next episode ▶":"Next game ↓"}</button></div></div>`;
       res.classList.add("on");res.querySelector(".sh2").onclick=()=>share(null);res.querySelector(".rt").onclick=()=>this.start();
-      res.querySelector(".nx").onclick=()=>{const n=cards[cur+1];(n?n.el:document.querySelector(".endc")).scrollIntoView({behavior:"smooth"})}})};
+      res.querySelector(".nx").onclick=()=>{const nn=g.next&&cards.find(c=>c.g.id===g.next);if(nn){nn.el.scrollIntoView({behavior:"smooth"});setTimeout(()=>nn.run.start(),700);return}const n=cards[cur+1];(n?n.el:document.querySelector(".endc")).scrollIntoView({behavior:"smooth"})}})};
   const rowOf=()=>g.steps.map((_,k)=>({ok:"✅",x:"💀",c:"⏩"}[path[k]]||"⬜")).join("");
   // horizontal swipe = pick; vertical stays native scrolling
   let x0=null,y0=0,pid=null,ax=null;
@@ -248,7 +251,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
 // keyboard on desktop: ← → pick, ↑ ↓ scroll
 addEventListener("keydown",e=>{const c=cards[cur];if(!c)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const o=c.el.querySelector(`.choice.on .opt[data-c="${e.key==="ArrowLeft"?"a":"b"}"]`);if(o)o.click()}});
 // ---- boot ----
-(async()=>{try{const [gj,st]=await Promise.all([fetch("/feed/games.json").then(r=>r.json()),fetch("/api/feed").then(r=>r.ok?r.json():{}).catch(()=>({}))]);G=gj.games;STATS=st||{}}catch(e){toast("Couldn't load games. Pull to refresh.",5000);return}
+(async()=>{try{const [gj,st]=await Promise.all([fetch("/feed/games.json").then(r=>r.json()),fetch("/api/feed").then(r=>r.ok?r.json():{}).catch(()=>({}))]);G=gj.games.some(g=>g.ep)?gj.games.filter(g=>g.ep):gj.games;STATS=st||{}}catch(e){toast("Couldn't load games. Pull to refresh.",5000);return}
   build();wallet().then(claimPaid);loadStick().catch(()=>{});
   const h=location.hash.slice(1).match(/^([a-z0-9-]+)-\d+$/);if(h){const i=cards.findIndex(c=>c.g.id===h[1]);if(i>0)cards[i].el.scrollIntoView()}
   if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})})();
