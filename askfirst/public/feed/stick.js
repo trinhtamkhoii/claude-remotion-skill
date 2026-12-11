@@ -1,5 +1,6 @@
 /* stick.js v2: code-drawn 2D reels on a canvas from a JSON script.
-   Stick.play(canvas, script, {speak, env}) -> {pause, resume, seek, time, duration, rate, stop, onend, ontime}
+   Stick.play(canvas, script, {speak, env, safe})
+   safe {top, bottom, left, right}: px of the 1080x1920 frame kept clear of captions, logo and AI label (or set window.STICK_SAFE before play) -> {pause, resume, seek, time, duration, rate, stop, onend, ontime}
    Shot fields: bg, mood (day|sunset|night|dawn), shot (wide|close|ots|insert|peep), focus, zoom, dof, insert{...},
    cam {z0,z1,x,x1,cy}, actors, fx, line/say, hold, min, duration, shake, nocap. */
 (() => {
@@ -9,7 +10,7 @@ const INK = [24, 20, 30], LIME = [190, 242, 40], RED = [255, 64, 72], WHITE = [2
 const FONTS = { bold: '800 #px Poppins, system-ui, sans-serif', black: '900 #px Poppins, system-ui, sans-serif',
   anton: '#px Anton, Impact, "Arial Narrow Bold", sans-serif', emo: '#px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif' };
 let c = null, UI = {};
-let LVL = 0, AUD = false;  // voice level 0..1 of the line now playing (mouths), and whether a level curve drives them
+let LVL = 0, AUD = false, SAFE = null;  // voice level 0..1 of the line now playing (mouths), and whether a level curve drives them
 const T = (k, d) => UI[k] || d;
 
 // ---------------------------------------------------------------- drawing kit
@@ -142,10 +143,10 @@ const LOOKS = {
   cw_blue: { skin: SK.d, hair: [26, 22, 22], style: 'short', outfit: 'vest', top: [32, 30, 40], shirt: [250, 250, 250], pants: [32, 30, 40], bow: 1, poses: { beg: 'bow' } },
   dan: { skin: SK.e, hair: [22, 20, 20], style: 'capback', cap: [210, 44, 54], outfit: 'tee', top: [36, 36, 44], pants: [64, 92, 140], stubble: 1, shoes: [236, 236, 240] },
   boss: { skin: SK.b, hair: [168, 168, 176], style: 'bald', outfit: 'suit', top: [40, 40, 52], shirt: WHITE, tie: [200, 30, 44], pants: [40, 40, 52], mustache: 1, glasses: 1, watch: 1, bw: 118 },
-  me: { skin: SK.a, hair: [112, 68, 38], style: 'bun', outfit: 'tee', top: [88, 196, 170], pants: [60, 70, 104], glasses: 1 },
+  me: { skin: SK.a, hair: [112, 68, 38], style: 'bun', outfit: 'tee', top: [88, 196, 170], pants: [60, 70, 104], glasses: 1, lips: 1, lash: 1, earring: 1 },
   me_suit: { skin: SK.a, hair: [112, 68, 38], style: 'bun', outfit: 'suit', top: [34, 34, 44], shirt: WHITE, pants: [34, 34, 44], glasses: 1, lips: 1, lash: 1 },
   nephew: { skin: SK.a, hair: [250, 206, 70], style: 'swoop', outfit: 'hoodie', top: [146, 84, 206], pants: [40, 44, 60], shades: 1, chain: 1 },
-  cw_red: { skin: SK.a, hair: [214, 60, 44], style: 'bob', outfit: 'tee', top: [150, 92, 210], lash: 1, lips: 1 },
+  cw_red: { skin: SK.a, hair: [214, 60, 44], style: 'bob', outfit: 'blazer', top: [118, 70, 170], shirt: [246, 240, 250], pants: [44, 40, 58], lash: 1, lips: 1, earring: 1 },
   cw_beard: { skin: SK.c, hair: [110, 66, 34], style: 'short', outfit: 'tee', top: [250, 196, 30], beard: 1, bw: 104 },
   guard: { skin: SK.c, hair: [30, 26, 26], style: 'cap', cap: [40, 56, 104], outfit: 'tee', top: [40, 56, 104], badge: 1, bw: 106 },
   sam: { skin: SK.a, hair: [200, 140, 60], style: 'short', outfit: 'tee', top: [70, 160, 230], glasses: 1 },
@@ -219,7 +220,7 @@ function face(lk, r, ex, t, talk, ph = 0, turn = 0) {
   const ey = r * 0.04, big = ex === 'shock' || ex === 'scared';
   const per = 2 + ph * 2, blink = ((t + ph * 3.1) % per < 0.13 && !big) || ex === 'bow';
   const brow = lk.hair[0] + lk.hair[1] > 330 ? mix(lk.hair, INK, 0.45) : shade(lk.hair, 0.75);
-  if (ex === 'smile' || ex === 'laugh' || lk.lips) for (const sx of [-1, 1]) { oval(sx * r * 0.56, r * 0.4, r * 0.15, r * 0.08); fill([255, 120, 130], 80); }
+  if (ex === 'smile' || ex === 'laugh') for (const sx of [-1, 1]) { oval(sx * r * 0.56, r * 0.4, r * 0.15, r * 0.08); fill([255, 120, 130], 45); }
   for (const sx of [-1, 1]) {
     const x = sx * r * 0.35;
     if (ex === 'laugh' || blink) { c.beginPath(); c.moveTo(x - r * 0.16, ey + r * 0.04); c.quadraticCurveTo(x, ey - r * 0.16, x + r * 0.16, ey + r * 0.04); stroke(INK, 7); }
@@ -303,7 +304,9 @@ function face(lk, r, ex, t, talk, ph = 0, turn = 0) {
   }
 }
 
-const HR = 112, TOP = -172, HEADY = TOP - HR * 0.84;  // head radius, shoulder line, head centre (all relative to the hip)
+const HR = 98, TOP = -196, HEADY = TOP - HR * 0.84, LEGK = 1.22;  // adult build (~4 heads tall): head radius, shoulder line, head centre (relative to the hip), leg stretch
+const feetOf = (p) => p.kneel ? 124 : p.sit || p.seat ? 150 : Math.max(p.lf[1], p.rf[1]) * LEGK;
+const footT = (p, key) => p.kneel || p.sit || p.seat ? p[key] : [p[key][0], p[key][1] * LEGK];  // head radius, shoulder line, head centre (all relative to the hip)
 function torsoPath(bw, top) {
   c.beginPath(); c.moveTo(-bw / 2 + 14, top); c.quadraticCurveTo(-bw / 2 - 4, top + 2, -bw / 2 - 2, top + 38);
   c.lineTo(-bw * 0.45, 14); c.quadraticCurveTo(0, 22, bw * 0.45, 14); c.lineTo(bw / 2 + 2, top + 38);
@@ -368,7 +371,7 @@ function drips(r, w) {
 function figure(x, g, s, look, pose, ex, t, talk, flip, prop, trem, o = {}) {
   const lk = LOOKS[look] || LOOKS.me, bw = lk.bw || 100, p = Object.assign({}, pose), pants = lk.pants || [52, 58, 80], ph = o.ph || 0;
   if (flip) { for (const k of PK) p[k] = [-p[k][0], p[k][1]]; p.lean = -(p.lean || 0); p.tilt = -(p.tilt || 0); }
-  const feetY = p.kneel ? 124 : p.sit || p.seat ? 150 : Math.max(p.lf[1], p.rf[1]), turn = o.turn || 0;
+  const feetY = feetOf(p), turn = o.turn || 0;
   const X = x + (trem ? uni(-trem, trem) : 0), Y = g - feetY * s;
   oval(X, g + 4, 120 * s, 20 * s); fill(INK, 70);
   c.save(); c.translate(X, Y); c.scale(s, s);
@@ -381,7 +384,7 @@ function figure(x, g, s, look, pose, ex, t, talk, flip, prop, trem, o = {}) {
   const dress = lk.outfit === 'dress';
   for (const [side, key] of [[-1, 'lf'], [1, 'rf']]) {
     const hp = [side * 26, 0];
-    let [knee, foot] = ik(hp, p[key], 118, 118, -side * (p.sit ? -1 : 1));
+    let [knee, foot] = p.sit ? ik(hp, p[key], 118, 118, side) : ik(hp, footT(p, key), 118 * LEGK, 118 * LEGK, -side);
     if (p.kneel) { knee = [side * 34, 112]; foot = [side * 40, 122]; }
     if (p.seat) { knee = [side * 44, 26]; foot = p[key]; }  // thighs point at the camera
     limb([hp, knee, foot], dress ? lk.skin : pants, dress ? 20 : 50);
@@ -763,10 +766,16 @@ function stamp(txt, x, y, k, rot = -12, col = RED) {
   rrp(-w / 2 - 36, -120, w + 72, 160, 18); fill(WHITE, 235); stroke(col, 14);
   text(txt, -w / 2, 18, 'anton', 150, col, 0, INK, 255, 'left'); c.restore();
 }
+function topBox(w, h) {  // with a safe box: fit a top-centre box (w x h, drawn around its centre) left of the logo; [] = phone layout
+  if (!SAFE) return [0, 0, 1];
+  const x0 = SAFE.left + 8, x1 = W - SAFE.right - 8 - (measure('anton', 92, 'ASKFIRST') + 44) * 0.62 - 28, k = Math.min(1, (x1 - x0) / w);
+  return [x0 + w * k / 2, SAFE.top + 16 + h * k / 2, k];
+}
 function bank(v, red, k) {
   if (k <= 0) return;
   const s = back(Math.min(1, k / 0.25));
-  c.save(); c.translate(540, 330); c.scale(s, s);
+  const [bx, by, bs] = topBox(540, 172);
+  c.save(); c.translate(bx || 540, by || 330); c.scale(s * bs, s * bs);
   rrp(-270, -86, 540, 172, 34); fill(WHITE); stroke(INK, 8);
   text(T('bank', 'MY BANK ACCOUNT'), 0, -36, 'bold', 34, [120, 120, 130]);
   text('$' + Math.trunc(v).toLocaleString('en-US'), 0, 58, 'anton', 96, red ? RED : v > 1000 ? [30, 180, 80] : INK);
@@ -774,13 +783,17 @@ function bank(v, red, k) {
 }
 function meter(items, k) {
   if (k <= 0) return;
-  let x = 40;
+  let x = 40, tw = -18;
+  for (const [lab, val] of items) tw += Math.max(measure('bold', 24, String(lab)), measure('anton', 64, String(val))) + 66;
+  const [mx, my, ms] = topBox(tw, 126);
+  c.save(); if (ms !== 1 || mx) { c.translate(mx - tw * ms / 2, my - 63 * ms); c.scale(ms, ms); c.translate(-40, -268); }
   for (const [lab, val] of items) {
     const w = Math.max(measure('bold', 24, String(lab)), measure('anton', 64, String(val))) + 48;
     rrp(x, 268, w, 126, 20); fill([24, 28, 40], 225); stroke(WHITE, 4, 120);
     text(String(lab), x + w / 2, 304, 'bold', 24, [200, 206, 220]); text(String(val), x + w / 2, 376, 'anton', 64, LIME);
     x += w + 18;
   }
+  c.restore();
 }
 let money = null;
 function moneyRain(t) {
@@ -906,12 +919,15 @@ function shoulder(who, left) {
 }
 
 // ---------------------------------------------------------------- pill captions (sentence case, keywords lime / red)
+const SX = () => SAFE ? (SAFE.left - SAFE.right) / 2 + 540 : 540;   // centre of the clean area
+const SLAB = () => SAFE ? H - SAFE.bottom - 14 : 1900;               // AI label baseline
+const SCAP = (ph) => SAFE ? SLAB() - 40 - ph / 2 : 1560;              // caption box centre for a box of height ph
 function capLayout(sh) {
   const words = String(sh.line || '').replace(/\|/g, ' ').split(/\s+/).filter(Boolean).map(w => [w.replace(/[*~]/g, ''), w.includes('~') ? RED : w.includes('*') ? LIME : WHITE]);
   let size = 58, rows;
   for (;;) {
     rows = [[]]; let wsum = 0; const sp = measure('bold', size, ' ') + (UI.caption === 'karaoke' ? 24 : 0);  // karaoke needs room for the word pill
-    for (const wc of words) { const ww = measure('bold', size, wc[0]); if (rows[rows.length - 1].length && wsum + sp + ww > 880) { rows.push([]); wsum = 0; } wsum += (rows[rows.length - 1].length ? sp : 0) + ww; rows[rows.length - 1].push(wc); }
+    for (const wc of words) { const ww = measure('bold', size, wc[0]); if (rows[rows.length - 1].length && wsum + sp + ww > (SAFE ? Math.min(880, W - SAFE.left - SAFE.right - 110) : 880)) { rows.push([]); wsum = 0; } wsum += (rows[rows.length - 1].length ? sp : 0) + ww; rows[rows.length - 1].push(wc); }
     if (rows.length <= 2 || size <= 40) break; size -= 4;
   }
   const sp = measure('bold', size, ' '), widths = rows.map(r => r.reduce((s, [w]) => s + measure('bold', size, w), 0) + sp * (r.length - 1));
@@ -926,7 +942,7 @@ function karaoke(sh, L, lt) {  // current word in a white pill, spoken words whi
   const G = 24, lh = L.size * 1.34, rw = L.widths.map((w, i) => w + G * (L.rows[i].length - 1)), pw = Math.max(...rw) + 72;  // G: room for the word pill
   let idx = 0, rowsShown = 0; L.rows.forEach((r) => { if (idx <= cur) rowsShown++; idx += r.length; });
   const ph = lh * rowsShown + 34;
-  c.save(); c.translate(540, 1560 - (L.rows.length - rowsShown) * lh / 2);
+  c.save(); c.translate(SX(), SCAP(lh * L.rows.length + 34) - (L.rows.length - rowsShown) * lh / 2);
   rrp(-pw / 2, -ph / 2, pw, ph, 36); fill([14, 12, 22], 215);
   font('bold', L.size); c.textAlign = 'left'; idx = 0;
   L.rows.forEach((row, ri) => {
@@ -949,7 +965,7 @@ function caption(sh, lt) {
   const L = sh.cap; if (!L.n || lt < 0) return;
   if (UI.caption === 'karaoke') return karaoke(sh, L, lt);
   const s = 0.86 + 0.14 * back(Math.min(1, lt / 0.16)), lh = L.size * 1.28, pw = Math.max(...L.widths) + 64, ph = lh * L.rows.length + 34;
-  c.save(); c.translate(540, 1560); c.scale(s, s);
+  c.save(); c.translate(SX(), SCAP(ph)); c.scale(s, s);
   rrp(-pw / 2, -ph / 2, pw, ph, 36); fill([14, 12, 22], 215);
   font('bold', L.size); c.textAlign = 'left';
   let idx = 0; const shown = L.n * clamp01(lt / Math.max(0.3, sh.vlen * 0.8)) + 1;
@@ -994,7 +1010,7 @@ function actorPose(a, lt) {
 }
 function headPos(a, lt, scale) {  // world position of an actor's head centre (camera framing)
   const p = actorPose(a, lt).pose, s = (a.s || 1) * scale, lean = (p.lean || 0) * (a.flip ? -1 : 1) * RAD;
-  const feetY = p.kneel ? 124 : p.sit || p.seat ? 150 : Math.max(p.lf[1], p.rf[1]), hy = (a.g != null ? a.g : GROUND) - feetY * s;
+  const feetY = feetOf(p), hy = (a.g != null ? a.g : GROUND) - feetY * s;
   const d = a.depth || 0;
   return [actorX(a, lt) - Math.sin(lean) * HEADY * s * (1 - 0.25 * d), hy - 170 * d + Math.cos(lean) * HEADY * s * (1 - 0.25 * d), s];
 }
@@ -1047,7 +1063,7 @@ function frame(script, sh, i, lt, t, talking) {
     let z, fx_, fy_, px = 540, py;
     if (foc) {
       const [hx, hy, hs] = headPos(foc, lt, scale);
-      if (st === 'close') { z = (sh.zoom || 2.1) * lerp(1, 1.06, prog); fx_ = hx; fy_ = hy + HR * hs * 0.35; py = 760; }
+      if (st === 'close') { z = (sh.zoom || 2.1) * (112 / HR) * lerp(1, 1.06, prog); fx_ = hx; fy_ = hy + HR * hs * 0.35; py = 760; }
       else { z = (sh.zoom || 1.7) * lerp(1, 1.05, prog); fx_ = hx; fy_ = hy + 150; px = hx >= 540 ? 660 : 420; py = 860; }
     } else {
       z = lerp(cam.z0 != null ? cam.z0 : 1, cam.z1 != null ? cam.z1 : 1.07, prog) * (st === 'peep' ? 1.15 : 1);
@@ -1088,8 +1104,8 @@ function frame(script, sh, i, lt, t, talking) {
     } else if (fx.k === 'meter') meter(fx.items || [], lt - (fx.t || 0) + 0.3);
   }
   if (!sh.nocap) caption(sh, lt);
-  logo(1050, 70, 0.62);
-  text(T('credit', 'Animated original story · AI voice'), 540, 1900, 'bold', 20, WHITE, 4, INK, 150);
+  logo(SAFE ? W - SAFE.right - 8 : 1050, SAFE ? SAFE.top + 16 : 70, 0.62);
+  text(T('credit', 'Animated original story · AI voice'), SX(), SLAB(), 'bold', 20, WHITE, 4, INK, 150);
   if (lt < 0.08 && i > 0) rect(0, 0, W, H, WHITE, 200 * (1 - lt / 0.08));
   c.restore();
 }
@@ -1117,7 +1133,7 @@ function play(canvas, script, opts = {}) {
   if (synth) { pickVoice(script.lang); if (!voice) synth.addEventListener('voiceschanged', () => pickVoice(script.lang), { once: true }); }
   let time = 0, extra = 0, rate = 1, playing = true, raf = 0, last = 0, cur = -1, ended = false, done = false;
   let utter = null, speaking = false, started = false, aud = false, base = [1, 0, 0];
-  let vnode = null, voff = 0, vat = 0; const ENV = opts.env || null;  // opts.env: voice level curve of the sprite, 60 values per second  // sprite playback: node, seconds into the line, context time of the last (re)start
+  let vnode = null, voff = 0, vat = 0; const ENV = opts.env || null, SAFE0 = (() => { const o = opts.safe || window.STICK_SAFE; return o ? { top: +o.top || 0, bottom: +o.bottom || 0, left: +o.left || 0, right: +o.right || 0 } : null; })();  // opts.env: voice level curve of the sprite, 60 values per second  // sprite playback: node, seconds into the line, context time of the last (re)start
   const vline = () => VSH && VSH.audio;
   function vpos() { return vnode ? voff + (ACX.currentTime - vat) * rate : voff; }
   function vstop() { if (vnode) { voff = vpos(); vnode.onended = null; try { vnode.stop(); } catch (e) {} vnode = null; } }
@@ -1163,6 +1179,7 @@ function play(canvas, script, opts = {}) {
   function draw() {
     if (!shots.length) return;
     c = ctx; UI = script.ui || {}; AUD = aud && !!ENV;
+    SAFE = SAFE0;
     if (AUD && vnode && VSH) LVL = Math.min(1, (ENV[((VSH.audio.o + vpos()) * 60) | 0] || 0) * 4.5); else LVL *= 0.7;
     const i = shotAt(time), sh = shots[i], lt = Math.min(time - sh.t0, sh.dur) + extra;
     ctx.setTransform(base[0], 0, 0, base[0], base[1], base[2]); ctx.lineCap = ctx.lineJoin = 'round';

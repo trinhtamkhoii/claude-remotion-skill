@@ -197,7 +197,7 @@ const dayNo=()=>Math.floor((Date.now()+7*3600e3)/86400e3); // daily game rolls a
 const daily=()=>{const e=G.filter(g=>(g.ep||1)===1);return e.length?e[dayNo()%e.length].id:""};
 const streak=()=>store.streak.last>=dayNo()-1?store.streak.n:0;
 function tickStreak(){const t=dayNo(),k=store.streak;if(k.last===t)return;k.n=k.last===t-1?k.n+1:1;k.last=t;save();if(k.n>1)toast(`🔥 ${k.n}-day streak!`)}
-const loadStick=()=>stickP||(stickP=Promise.all([new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick.js?v=10";s.onload=ok;s.onerror=()=>{stickP=null;no()};document.head.appendChild(s)}),
+const loadStick=()=>stickP||(stickP=Promise.all([new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick.js?v=12";s.onload=ok;s.onerror=()=>{stickP=null;no()};document.head.appendChild(s)}),
   document.fonts?Promise.all(["800 40px Poppins","900 40px Poppins","40px Anton"].map(f=>document.fonts.load(f))).catch(()=>{}):0]));
 const FAST=+new URL(location.href).searchParams.get("fast")||0; // test only
 const UI={tag:"CAN YOU SURVIVE?",credit:"Animated original · AI voice"};

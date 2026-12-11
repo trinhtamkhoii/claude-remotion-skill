@@ -19,7 +19,11 @@ button,a.b{appearance:none;border:0;border-radius:16px;padding:16px 20px;font:90
 .g{background:#fff;color:#000}.row{display:flex;gap:10px;width:min(320px,86vw)}.row a.b{flex:1;width:auto;padding:12px 0}
 .q{font:900 24px Poppins,sans-serif;max-width:330px}
 .rq{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 17%);display:none;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
-.rq.on{display:flex;animation:pop .35s cubic-bezier(.3,1.5,.6,1)}.rq .q{text-shadow:0 2px 12px #000}.rq span{border-radius:14px;padding:10px 16px;font:900 17px Poppins,sans-serif;background:#ff2d55;width:min(300px,80vw)}.rq span+span{background:#fff;color:#000}
+.rq.on{display:flex;animation:pop .35s cubic-bezier(.3,1.5,.6,1)}.rq span{border-radius:11px;padding:7px 8px;font:900 13px/1.25 Poppins,sans-serif;background:#ff2d55;flex:1}.rq span+span{background:#fff;color:#000}
+/* reel outro: compact panel in the caption zone (faces sit at 25-50% of the height), above the AI label, inside the export safe box (--sl/--sr) */
+.card .rq.on{top:auto!important;bottom:27.2%;left:var(--sl,6%);right:var(--sr,6%);gap:6px}
+.rq .q{font:900 17px/1.25 Poppins,sans-serif;max-width:none;text-shadow:0 2px 10px #000,0 0 3px #000}.rq .ab{display:flex;gap:6px;width:100%}
+.card .rq .xnote{margin:0;max-width:none;font-size:11px;padding:5px 8px}
 @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
@@ -28,7 +32,7 @@ button,a.b{appearance:none;border:0;border-radius:16px;padding:16px 20px;font:90
 <div class="card"><canvas id="cv"></canvas><div class="dots"><i></i></div>
 <div class="cover on"><h1 id="ttl">Look</h1><p id="sub"></p><button class="big" id="go">▶ Tap to play</button></div>
 <div class="choice"><div class="q" id="q"></div><button class="opt" data-c="a" id="ba"></button><button class="opt g" data-c="b" id="bb"></button></div>
-<div class="rq"><div class="q" id="rq"></div><span id="ra"></span><span id="rb"></span></div>
+<div class="rq"><div class="q" id="rq"></div><div class="ab"><span id="ra"></span><span id="rb"></span></div></div>
 <div class="res"><h1 id="et"></h1><p id="ew"></p><button id="again">↻ Replay</button><div class="row" id="looks"></div></div></div>
 <script>
 const P=new URL(location.href).searchParams,GID=P.get("g")||"first-date",LOOK=(P.get("look")||"a").toLowerCase().replace(/[^abc]/g,"")||"a";
@@ -38,7 +42,7 @@ const vnorm=t=>String(t||"").replace(/[*~|]/g,"").replace(/\s+/g," ").trim().toL
 const mark=(e,ep)=>{if(window.__marks)navigator.sendBeacon("/lab",JSON.stringify({e,ep:String(ep)}))};  // only the exporter listens; the lab sends no stats
 let AC=null;const actx=()=>{if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(K){try{AC=new K({sampleRate:22050})}catch(e){AC=new K()}}}return AC};
 const j=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-const load=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick-lab.js?v=7";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const load=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick-lab.js?v=9";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const fonts=document.fonts?Promise.all(["800 40px Poppins","900 40px Poppins"].map(f=>document.fonts.load(f))).catch(()=>{}):0;
 const data=Promise.all([j("/feed/games.json"),j("/feed/lab.json")]).then(([a,b])=>{const L=x=>!x?[]:Array.isArray(x)?x:x.games||[];return L(b).concat(L(a)).find(g=>g.id===GID)});
 const vox=j(`/feed/voice/${GID}.json?v=2`).then(m=>{const o={};let sp="";for(const k in m||{}){const v=m[k]||{};if(v.s&&+v.d>0&&v.o>=0){o[vnorm(k)]={o:+v.o,d:+v.d};sp=sp||v.s}}return{map:o,sprite:sp}});
@@ -48,6 +52,7 @@ const spr=vox.then(v=>v.sprite?fetch("/feed/voice/"+v.sprite).then(r=>r.arrayBuf
   if(buf.getChannelData)env=Stick.level(buf);else{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(O)env=Stick.level(await dec(new O(1,1,22050),ab2))}}).catch(()=>null);
 const A=x=>!x?[]:Array.isArray(x)?x:[x];
 let ctl=null,G=null,V={},T0=0;window.LAB={};
+if(window.STICK_SAFE){const r=document.documentElement.style,S=window.STICK_SAFE;r.setProperty('--sl',S.left/10.8+'%');r.setProperty('--sr',S.right/10.8+'%')}
 const shots=list=>list.map(s=>{const o=Object.assign({},s);if(o.hold!=null&&!G.reel)o.hold=Math.min(o.hold,.12);let v=buf&&V[vnorm(o.say??o.line)];if(v){if(env)v=Stick.trim(env,v.o,v.d);o.audio={buf,o:v.o,dur:v.d}}return o});
 function run(list,then,at){if(ctl)ctl.stop();ctl=Stick.play(cv,{shots:shots(list),scale:1.25,ui:UI,look:LOOK},{speak:true,env});ctl.onend=then;if(at)ctl.ontime=at}
 data.then(g=>{G=g;$("#ttl").textContent=g?g.title:"Not found: "+GID;$("#sub").textContent="Look "+NAMES[LOOK]+(g&&g.reel?" · reel":"")});
@@ -57,7 +62,7 @@ $("#go").onclick=async()=>{const a=actx();if(a&&a.state==="suspended")a.resume()
 function start(){$(".res").classList.remove("on");$(".rq").classList.remove("on");card.classList.add("playing");$(".dots i").className="now";T0=performance.now();mark("run",0);
   const s0=G.steps[0],open=A(G.intro).concat(A(s0.scene||s0.shot)),n0=A(G.intro).length;
   if(G.reel){  // a reel: story, then the question stays on screen while the narrator reads A, B and the call to action
-    const out=A(G.outro),tq=Stick.duration({shots:shots(open)});$("#rq").textContent=s0.q;$("#ra").textContent="A · "+s0.a;$("#rb").textContent="B · "+s0.b;
+    const out=A(G.outro).map(s=>Object.assign({},s,{nocap:true})),tq=Stick.duration({shots:shots(open)});$("#rq").textContent=s0.q;$("#ra").textContent="A · "+s0.a;$("#rb").textContent="B · "+s0.b;
     run(open.concat(out),()=>{LAB.reelEnd=(performance.now()-T0)/1000;mark("win",0)},t=>{if(t>=tq&&!$(".rq").classList.contains("on")){LAB.toChoice=(performance.now()-T0)/1000;$(".rq").classList.add("on")}});return}
   const t1=Stick.duration({shots:shots(A(G.intro))});let m1=false;
   run(open,()=>{LAB.toChoice=(performance.now()-T0)/1000;$("#q").textContent=s0.q;$("#ba").textContent="⬅ "+s0.a;$("#bb").textContent=s0.b+" ➡";$(".choice").classList.add("on")},
