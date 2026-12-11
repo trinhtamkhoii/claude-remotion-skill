@@ -1,5 +1,5 @@
 /* stick.js v2: code-drawn 2D reels on a canvas from a JSON script.
-   Stick.play(canvas, script, {speak}) -> {pause, resume, seek, time, duration, rate, stop, onend, ontime}
+   Stick.play(canvas, script, {speak, env}) -> {pause, resume, seek, time, duration, rate, stop, onend, ontime}
    Shot fields: bg, mood (day|sunset|night|dawn), shot (wide|close|ots|insert|peep), focus, zoom, dof, insert{...},
    cam {z0,z1,x,x1,cy}, actors, fx, line/say, hold, min, duration, shake, nocap. */
 (() => {
@@ -9,6 +9,7 @@ const INK = [24, 20, 30], LIME = [190, 242, 40], RED = [255, 64, 72], WHITE = [2
 const FONTS = { bold: '800 #px Poppins, system-ui, sans-serif', black: '900 #px Poppins, system-ui, sans-serif',
   anton: '#px Anton, Impact, "Arial Narrow Bold", sans-serif', emo: '#px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif' };
 let c = null, UI = {};
+let LVL = 0, AUD = false;  // voice level 0..1 of the line now playing (mouths), and whether a level curve drives them
 const T = (k, d) => UI[k] || d;
 
 // ---------------------------------------------------------------- drawing kit
@@ -965,7 +966,7 @@ function build(script) {
   let t = 0;
   const shots = (script.shots || []).map(src => {
     const say = clean(src.say != null ? src.say : src.line), words = say ? say.split(' ').length : 0, ad = src.audio && +src.audio.dur > 0 ? +src.audio.dur : 0;
-    const speech = ad ? Math.max(1.6, ad + 0.35) : Math.max(1.6, 0.36 * words + 0.5);  // a recorded line sets the length
+    const speech = ad ? Math.max(0.6, ad + 0.02) : Math.max(1.6, 0.36 * words + 0.5);  // a recorded line sets the length; the script's hold is the only pause
     const dur = src.duration != null ? +src.duration : Math.max(src.min || 0, speech) + (src.hold || 0);
     const sh = Object.assign({}, src, { say, sayN: words, t0: t, dur, vlen: Math.min(dur, ad || speech - 0.12) });
     t += dur; return sh;
@@ -1008,7 +1009,7 @@ function actor(a, lt, talking, scale, wet, turn = 0, close = false) {
   if (Array.isArray(prop)) { let cur = null; for (const [kt, nm] of prop) if (lt >= kt) cur = nm; prop = cur; }
   const ph = ((a.who || '').length * 0.37 + (a.x || 0) * 0.013) % 1;
   DK = 1 - 0.3 * d;
-  figure(x, g + bob, s, a.who, pose, ex, lt, a.talks && talking ? talkEnv(lt) : 0, !!a.flip, prop, a.trem || 0, { wet, ph, close, seat: a.seat, turn: a.turn != null ? a.turn : turn });
+  figure(x, g + bob, s, a.who, pose, ex, lt, a.talks && talking ? (AUD ? Math.min(1, LVL * 1.15) : talkEnv(lt)) : 0, !!a.flip, prop, a.trem || 0, { wet, ph, close, seat: a.seat, turn: a.turn != null ? a.turn : turn });
   DK = 1;
 }
 function effect(fx, lt, t) {
@@ -1116,7 +1117,7 @@ function play(canvas, script, opts = {}) {
   if (synth) { pickVoice(script.lang); if (!voice) synth.addEventListener('voiceschanged', () => pickVoice(script.lang), { once: true }); }
   let time = 0, extra = 0, rate = 1, playing = true, raf = 0, last = 0, cur = -1, ended = false, done = false;
   let utter = null, speaking = false, started = false, aud = false, base = [1, 0, 0];
-  let vnode = null, voff = 0, vat = 0;  // sprite playback: node, seconds into the line, context time of the last (re)start
+  let vnode = null, voff = 0, vat = 0; const ENV = opts.env || null;  // opts.env: voice level curve of the sprite, 60 values per second  // sprite playback: node, seconds into the line, context time of the last (re)start
   const vline = () => VSH && VSH.audio;
   function vpos() { return vnode ? voff + (ACX.currentTime - vat) * rate : voff; }
   function vstop() { if (vnode) { voff = vpos(); vnode.onended = null; try { vnode.stop(); } catch (e) {} vnode = null; } }
@@ -1161,7 +1162,8 @@ function play(canvas, script, opts = {}) {
 
   function draw() {
     if (!shots.length) return;
-    c = ctx; UI = script.ui || {};
+    c = ctx; UI = script.ui || {}; AUD = aud && !!ENV;
+    if (AUD && vnode && VSH) LVL = Math.min(1, (ENV[((VSH.audio.o + vpos()) * 60) | 0] || 0) * 4.5); else LVL *= 0.7;
     const i = shotAt(time), sh = shots[i], lt = Math.min(time - sh.t0, sh.dur) + extra;
     ctx.setTransform(base[0], 0, 0, base[0], base[1], base[2]); ctx.lineCap = ctx.lineJoin = 'round';
     frame(script, sh, i, lt, time + extra, started ? speaking : lt < sh.vlen);
@@ -1223,5 +1225,19 @@ function warm(canvas, script, n = 4) {  // pre-build background caches for the f
   const next = () => { const j = todo.shift(); if (!j) return; CS = Math.min(1, Math.max(0.4, Math.round(k * 1.3 * 10) / 10)); getBg(j[0], j[1], j[2]); idle(next); };
   idle(next);
 }
-window.Stick = { play, warm, unlock, duration: (s) => build(s).T };
+function level(b) {  // voice level curve of a decoded sprite: 60 values per second, fast attack, short release
+  const d = b.getChannelData(0), hop = Math.max(1, Math.round(b.sampleRate / 60)), n = Math.floor(d.length / hop), e = new Float32Array(n);
+  let l = 0;
+  for (let i = 0; i < n; i++) { let q = 0; for (let k = i * hop; k < (i + 1) * hop; k += 2) q += d[k] * d[k]; const v = Math.sqrt(q / (hop / 2)); l += (v - l) * (v > l ? 0.6 : 0.3); e[i] = l; }
+  return e;
+}
+function trim(env, o, d) {  // the part of a line [o, o+d] where the voice sounds: silence before and after is cut
+  const i0 = Math.max(0, Math.floor(o * 60)), i1 = Math.min(env.length, Math.ceil((o + d) * 60));
+  let pk = 0; for (let i = i0; i < i1; i++) pk = Math.max(pk, env[i]);
+  const th = Math.max(0.01, pk * 0.08); let a = i0, b = i1 - 1;
+  while (a < b && env[a] < th) a++; while (b > a && env[b] < th) b--;
+  const s = Math.max(o, a / 60 - 0.02), e = Math.min(o + d, (b + 1) / 60 + 0.03);
+  return e - s > 0.2 ? { o: s, d: e - s } : { o, d };
+}
+window.Stick = { play, warm, unlock, level, trim, duration: (s) => build(s).T };
 })();

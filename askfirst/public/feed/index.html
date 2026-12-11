@@ -132,7 +132,7 @@ let tT=0;function toast(t,ms=2200){const e=$("#toast");e.textContent=t;e.classLi
 (function(){const u=new URL(location.href),s=(u.searchParams.get("s")||"").toLowerCase(),ok=/^[a-z0-9-]{1,40}$/.test(s);
   if(ok){u.searchParams.delete("s");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!store.src){store.src=s;save()}}track("visit",ok?s:undefined,ok?"0":undefined);
   // ret1: first visit was on an earlier day (dates only, once per day)
-  const d=new Date().toISOString().slice(0,10);let f={};try{f=JSON.parse(localStorage.getItem("af_seen")||"{}")}catch(e){}
+  const d=new Date().toISOString().slice(0,10);let f={};try{f=JSON.parse(localStorage.getItem("af_seen")||"{}")}catch(e){}if(!f||typeof f!=="object")f={};
   if(!f.f)f.f=d;else if(f.f<d&&f.r!==d){f.r=d;track("ret1")}try{localStorage.setItem("af_seen",JSON.stringify(f))}catch(e){}})();
 // ---- sound: tiny synth, no files ----
 let AC=null,muted=!!store.muted;
@@ -181,6 +181,7 @@ function renderMe(){const m=$("#me"),k=streak();
    <div class="row"><span>Playback speed<small>Tip: press and hold any video for 2x.</small></span><div class="spd">${SPEEDS.map(v=>`<button data-v="${v}" class="${v===spd()?"on":""}">${v}x</button>`).join("")}</div></div>
    <div class="row"><span>Sound<small>Voice and effects.</small></span><button class="sw${muted?"":" on"}" id="setSnd">${muted?"Off":"On"}</button></div>
    <div class="row"><span>Credits<small>${hasPass()?"Unlimited pass active":W.credits+" credits"}</small></span><button class="sw on" id="setBuy">Get more</button></div>
+   <p class="fine" style="font-size:13px">Stories AI-assisted · AI voice</p>
    <p class="fine" style="font-size:13px"><a href="/feed/legal/help.html">Help</a> · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a></p>`;
   m.querySelectorAll(".spd button").forEach(b=>b.onclick=()=>{store.speed=+b.dataset.v;save();const c=cards[cur];if(c)c.run.rate();renderMe()});
   $("#setSnd").onclick=()=>{$("#mute").click();renderMe()};$("#setBuy").onclick=()=>openShop()}
@@ -196,7 +197,7 @@ const dayNo=()=>Math.floor((Date.now()+7*3600e3)/86400e3); // daily game rolls a
 const daily=()=>{const e=G.filter(g=>(g.ep||1)===1);return e.length?e[dayNo()%e.length].id:""};
 const streak=()=>store.streak.last>=dayNo()-1?store.streak.n:0;
 function tickStreak(){const t=dayNo(),k=store.streak;if(k.last===t)return;k.n=k.last===t-1?k.n+1:1;k.last=t;save();if(k.n>1)toast(`🔥 ${k.n}-day streak!`)}
-const loadStick=()=>stickP||(stickP=Promise.all([new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick.js?v=9";s.onload=ok;s.onerror=()=>{stickP=null;no()};document.head.appendChild(s)}),
+const loadStick=()=>stickP||(stickP=Promise.all([new Promise((ok,no)=>{const s=document.createElement("script");s.src="/feed/stick.js?v=10";s.onload=ok;s.onerror=()=>{stickP=null;no()};document.head.appendChild(s)}),
   document.fonts?Promise.all(["800 40px Poppins","900 40px Poppins","40px Anton"].map(f=>document.fonts.load(f))).catch(()=>{}):0]));
 const FAST=+new URL(location.href).searchParams.get("fast")||0; // test only
 const UI={tag:"CAN YOU SURVIVE?",credit:"Animated original · AI voice"};
@@ -206,7 +207,10 @@ function voices(id){return VOX[id]||(VOX[id]=fetch(`/feed/voice/${id}.json?v=2`)
   for(const k in m){const v=m[k]||{};if(v.s&&+v.d>0&&v.o>=0){o[vnorm(k)]={o:+v.o,d:+v.d};sp=sp||v.s}}return{map:o,sprite:sp}}))}
 function sprite(id){if(SPR.has(id))return SPR.get(id);  // fetch + decode once; keep the last 2 episodes in memory
   const p=voices(id).then(v=>v.sprite?fetch("/feed/voice/"+v.sprite):Promise.reject()).then(r=>r.arrayBuffer())
-    .then(ab=>new Promise((ok,no)=>{const a=actx();if(!a)return no();const q=a.decodeAudioData(ab,ok,no);if(q&&q.catch)q.catch(no)}));
+    .then(async ab=>{const ab2=ab.slice(0),dec=(c,x)=>new Promise((ok,no)=>{const q=c.decodeAudioData(x,ok,no);if(q&&q.catch)q.catch(no)});
+      const a=actx();if(!a)throw 0;const buf=await dec(a,ab);await loadStick();let env=null;  // env: voice level curve (mouths, silence trimming)
+      try{if(buf.getChannelData)env=Stick.level(buf);else{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(O)env=Stick.level(await dec(new O(1,1,22050),ab2))}}catch(e){}
+      return{buf,env}});
   p.catch(()=>SPR.delete(id));SPR.set(id,p);if(SPR.size>2)SPR.delete(SPR.keys().next().value);return p}
 // first tap unlocks audio (iOS needs a tap before any sound)
 ["touchend","click"].forEach(ev=>addEventListener(ev,()=>{const a=au();if(window.Stick&&Stick.unlock)Stick.unlock(a)},true));
@@ -231,7 +235,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
    <div class="rail"><button class="rb lk${store.liked[g.id]?" on":""}"><svg><use href="#i-heart"/></svg>Like</button><button class="rb sv${store.saved[g.id]?" on":""}"><svg><use href="#i-save"/></svg>Save</button><button class="rb sh"><svg><use href="#i-share"/></svg>Share</button></div>
    <div class="prog"><i></i></div><div class="pz"></div><div class="x2">2x ▸▸</div><button class="skip">Skip ▸▸</button>
    <div class="cover"></div>
-   <div class="choice"><h3></h3><div class="opts"><button class="opt" data-c="a"><b>⬅</b><span></span></button><button class="opt" data-c="b"><b>➡</b><span></span></button></div><div class="timer"><i></i></div><div class="hint">Swipe left or right · or tap</div></div>
+   <div class="choice"><h3></h3><div class="opts"><button class="opt" data-c="a"><b>⬅</b><span></span></button><button class="opt" data-c="b"><b>➡</b><span></span></button></div><div class="timer"><i></i></div><div class="hint">Tap left or right</div></div>
    <div class="res"></div>`;
   const cv=el.querySelector("canvas"),ch=el.querySelector(".choice"),res=el.querySelector(".res"),cov=el.querySelector(".cover"),dots=[...el.querySelectorAll(".dots i")];
   el.querySelector(".lk").onclick=e=>{const on=!store.liked[g.id];store.liked[g.id]=on;save();e.currentTarget.classList.toggle("on",on);if(on){track("like",g.id,0);buzz(15)}};
@@ -240,10 +244,10 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
   const stopCtl=()=>{if(ctl){ctl.onend=null;ctl.stop();ctl=null}};
   const L=x=>Array.isArray(x)?x:[x],last=x=>L(x)[L(x).length-1];
   const pbar=el.querySelector(".prog i"),curRate=()=>FAST||(held?2:spd());
-  let vbuf=null; // decoded sprite; until it's ready, lines use the robot voice
-  const withVoice=s=>{const v=vbuf&&vox&&vox[vnorm(s.say!=null?s.say:s.line)];return v?Object.assign({},s,{audio:{buf:vbuf,o:v.o,dur:v.d}}):s};
+  let vbuf=null,venv=null; // decoded sprite + its level curve; until ready, lines use the robot voice
+  const withVoice=s=>{let v=vbuf&&vox&&vox[vnorm(s.say!=null?s.say:s.line)];if(!v)return s;if(venv)v=Stick.trim(venv,v.o,v.d);return Object.assign({},s,{audio:{buf:vbuf,o:v.o,dur:v.d}})};
   function seg(shot,then,ph){stopCtl();if(paused)setPaused(false);phase=ph||"";el.classList.toggle("scene",ph==="intro"||ph==="scene");
-    ctl=Stick.play(cv,{shots:L(shot).map(withVoice),scale:1.25,ui:UI},{speak:!muted&&!FAST});ctl.rate=curRate();
+    ctl=Stick.play(cv,{shots:L(shot).map(withVoice),scale:1.25,ui:UI},{speak:!muted&&!FAST,env:venv});ctl.rate=curRate();
     const me=ctl;ctl.ontime=t=>{pbar.style.transform=`scaleX(${Math.min(1,t/me.duration)})`};ctl.onend=()=>{el.classList.remove("scene");then()}}
   function setPaused(p){if(!alive||p===paused)return false;paused=p;el.classList.toggle("paused",p);if(p)setHeld(false);
     if(picking){if(p)cdStop();else cdStart(cdLeft)}else if(ctl){p?ctl.pause():ctl.resume()}return true}
@@ -256,7 +260,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
     cov.innerHTML=`<div class="tag">${d?`<span class="tg d">DAILY${streak()?` · 🔥 ${streak()}`:""}</span>`:""}<span class="tg">${esc(g.cat.toUpperCase())}</span></div><h2>${esc(g.title)}</h2>${g.ep?`<div class="st">Episode ${g.ep}</div>`:""}<p>${esc(g.hook)}</p>
       <div class="st">${pc!=null?`🔥 ${x.run} plays · only ${pc}% survive`:"New game · be one of the first to survive"}${store.best[g.id]!=null?` · your best ${store.best[g.id]}/${N}`:""}</div><button class="big">▶ Play</button>`;
     cov.style.display="flex";cov.querySelector(".big").onclick=()=>{gestured=true;const a=au();if(window.Stick&&Stick.unlock)Stick.unlock(a);this.start()};
-    voices(g.id).then(v=>{vox=v.map;return sprite(g.id)}).then(b=>{vbuf=b}).catch(()=>{});
+    voices(g.id).then(v=>{vox=v.map;return sprite(g.id)}).then(b=>{vbuf=b.buf;venv=b.env}).catch(()=>{});
     loadStick().then(()=>{if(alive||cov.style.display==="none")return;stopCtl();ctl=Stick.play(cv,{shots:[Object.assign({},L(g.intro)[0],{nocap:true})],scale:1.25,ui:UI},{speak:false});ctl.pause();ctl.seek(1.2);if(Stick.warm)Stick.warm(cv,{shots:L(g.intro).concat(...(g.steps||[]).map(s=>L(s.scene||s.shot)))})}).catch(()=>{})};
   this.start=async()=>{try{await loadStick()}catch(e){toast("Couldn't load. Check your connection.");return}
     cov.style.display="none";res.classList.remove("on");el.classList.add("playing");alive=true;i=0;path=[];paintDots();track("run",g.id,0);if(d)tickStreak();
