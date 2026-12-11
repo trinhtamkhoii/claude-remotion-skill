@@ -90,6 +90,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tile b{font:400 22px/1.05 Anton,Impact,sans-serif;text-transform:uppercase}.tile small{opacity:.8;font-size:12px}.tile .tg{position:absolute;top:10px;left:10px}
 .tile.soon{background:var(--s2)!important;opacity:.75}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:50;background:#fff;color:#000;font-weight:800;padding:10px 16px;border-radius:99px;display:none;max-width:90vw;text-align:center}#toast.on{display:block;animation:up .2s}
+#team{position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:60;width:8px;height:8px;border-radius:50%;background:#ffd400;pointer-events:none}
 </style>
 </head>
 <body>
@@ -119,13 +120,20 @@ const store=(()=>{let s={};try{s=JSON.parse(localStorage.getItem("cliff")||"{}")
   if(!/^[a-zA-Z0-9-]{8,64}$/.test(s.device||""))s.device=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));
   s.liked=s.liked||{};s.saved=s.saved||{};s.best=s.best||{};if(!s.streak||typeof s.streak.last!=="number")s.streak={n:0,last:0};return s})();
 const save=()=>{try{localStorage.setItem("cliff",JSON.stringify(store))}catch(e){}};save();
-function track(e,s,ep,extra){try{const b=JSON.stringify(Object.assign({e,s,ep:ep==null?undefined:String(ep)},extra||{}));
+// ---- team switch: /?team=1 marks this device as ours (no events), /?team=0 clears it ----
+const TEAM=(()=>{const u=new URL(location.href),t=u.searchParams.get("team");try{if(t==="1")localStorage.setItem("af_team","1");if(t==="0")localStorage.removeItem("af_team")}catch(e){}
+  if(t!==null){u.searchParams.delete("team");history.replaceState(null,"",u.pathname+u.search+u.hash)}try{return localStorage.getItem("af_team")==="1"}catch(e){return false}})();
+if(TEAM)document.body.insertAdjacentHTML("beforeend",'<div id="team" title="team"></div>');
+function track(e,s,ep,extra){if(TEAM)return;try{const b=JSON.stringify(Object.assign({e,s,ep:ep==null?undefined:String(ep)},extra||{}));
   if(!(navigator.sendBeacon&&navigator.sendBeacon("/api/event",b)))fetch("/api/event",{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(err){}}
 const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
 let tT=0;function toast(t,ms=2200){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
 // ---- traffic source (?s=reelid) ----
-(function(){const u=new URL(location.href),s=(u.searchParams.get("s")||"").toLowerCase();if(!/^[a-z0-9-]{1,40}$/.test(s))return;
-  u.searchParams.delete("s");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!store.src){store.src=s;save()}track("visit",s,"0")})();
+(function(){const u=new URL(location.href),s=(u.searchParams.get("s")||"").toLowerCase(),ok=/^[a-z0-9-]{1,40}$/.test(s);
+  if(ok){u.searchParams.delete("s");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!store.src){store.src=s;save()}}track("visit",ok?s:undefined,ok?"0":undefined);
+  // ret1: first visit was on an earlier day (dates only, once per day)
+  const d=new Date().toISOString().slice(0,10);let f={};try{f=JSON.parse(localStorage.getItem("af_seen")||"{}")}catch(e){}
+  if(!f.f)f.f=d;else if(f.f<d&&f.r!==d){f.r=d;track("ret1")}try{localStorage.setItem("af_seen",JSON.stringify(f))}catch(e){}})();
 // ---- sound: tiny synth, no files ----
 let AC=null,muted=!!store.muted;
 const actx=()=>{if(!AC){const K=window.AudioContext||window.webkitAudioContext;try{AC=new K({sampleRate:22050})}catch(e){try{AC=new K()}catch(e2){}}}return AC}; // 22 kHz: voice sounds the same, sprites use half the memory
@@ -174,7 +182,7 @@ function renderMe(){const m=$("#me"),k=streak();
    <div class="row"><span>Sound<small>Voice and effects.</small></span><button class="sw${muted?"":" on"}" id="setSnd">${muted?"Off":"On"}</button></div>
    <div class="row"><span>Credits<small>${hasPass()?"Unlimited pass active":W.credits+" credits"}</small></span><button class="sw on" id="setBuy">Get more</button></div>
    <p class="fine" style="font-size:13px"><a href="/feed/legal/help.html">Help</a> · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a></p>`;
-  m.querySelectorAll(".spd button").forEach(b=>b.onclick=()=>{store.speed=+b.dataset.v;save();track("speed_"+b.dataset.v);const c=cards[cur];if(c)c.run.rate();renderMe()});
+  m.querySelectorAll(".spd button").forEach(b=>b.onclick=()=>{store.speed=+b.dataset.v;save();const c=cards[cur];if(c)c.run.rate();renderMe()});
   $("#setSnd").onclick=()=>{$("#mute").click();renderMe()};$("#setBuy").onclick=()=>openShop()}
 $("#nMe").onclick=()=>{renderMe();openSheet("#me")};
 async function checkout(p,back){track("checkout",undefined,undefined,{pack:p.id});
@@ -212,7 +220,7 @@ function build(){if(cur>=0&&cards[cur])cards[cur].run.stop();const f=$("#feed");
   f.appendChild(e);f.scrollTop=0;observe()}
 let io=null;function observe(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const i=cards.findIndex(c=>c.el===en.target);if(i!==cur)activate(i)}}),{threshold:[.6]});
   cards.forEach(c=>io.observe(c.el));document.querySelectorAll(".endc").forEach(x=>io.observe(x))}
-function activate(i){if(cur>=0&&cards[cur])cards[cur].run.stop();cur=i;if(i<0)return;const r=cards[i].run;r.cover();if(gestured)r.start()}
+function activate(i){if(cur>=0&&cards[cur])cards[cur].run.stop();cur=i;if(i<0||cards[i].el.classList.contains("playing"))return;const r=cards[i].run;r.cover();if(gestured)r.start()}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{CAT=b.dataset.c;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));track("tab",CAT);build()});
 
 // ---- one run of a game, inside its card ----
@@ -297,7 +305,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
       res.innerHTML=`<div class="em">🏆</div><h2>You survived!</h2><div class="pc">${pc!=null?`Only ${pc}% of players make it`:"You're one of the first survivors"}</div><div class="row">${rowOf()}</div>
         <div class="btns"><button class="big sh2">Challenge a friend</button><div class="two"><button class="big g rt">↻ Play again</button><button class="big g nx">${g.next&&cards.some(c=>c.g.id===g.next)?"Next episode ▶":"Next game ↓"}</button></div></div>`;
       res.classList.add("on");res.querySelector(".sh2").onclick=()=>share(null);res.querySelector(".rt").onclick=()=>this.start();
-      res.querySelector(".nx").onclick=()=>{const nn=g.next&&cards.find(c=>c.g.id===g.next);if(nn){nn.el.scrollIntoView({behavior:"smooth"});setTimeout(()=>nn.run.start(),700);return}const n=cards[cur+1];(n?n.el:document.querySelector(".endc")).scrollIntoView({behavior:"smooth"})}})};
+      res.querySelector(".nx").onclick=()=>{const nn=g.next&&cards.find(c=>c.g.id===g.next);if(nn){track("next",nn.g.id,0);nn.el.scrollIntoView({behavior:"smooth"});setTimeout(()=>{if(!nn.el.classList.contains("playing"))nn.run.start()},700);return}const n=cards[cur+1];(n?n.el:document.querySelector(".endc")).scrollIntoView({behavior:"smooth"})}})};
   const rowOf=()=>g.steps.map((_,k)=>({ok:"✅",x:"💀",c:"⏩"}[path[k]]||"⬜")).join("");
   // horizontal swipe = pick; vertical stays native scrolling
   let x0=null,y0=0,pid=null,ax=null;
