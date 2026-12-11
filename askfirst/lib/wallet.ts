@@ -5,7 +5,7 @@ import { getRedis } from "@/lib/redis";
  * - The first FREE_EPISODES episodes of every series are free.
  * - Each later episode costs EPISODE_COST credits to unlock, once, forever.
  * - An Unlimited pass (7 or 30 days, paid once, never auto-renews) unlocks everything while it lasts.
- * - A subscription (weekly / monthly, auto-renews, 30% cheaper than the passes) extends the same pass to each paid period's end.
+ * - Subscriptions are not sold (until Gate 5); extendSub / endSub only keep any existing one working.
  * Wallet IDs are "d:<device id>" (guest) for now; signed-in accounts can merge into "u:<user id>" later.
  */
 export const FREE_EPISODES = Number(process.env.FREE_EPISODES ?? 3);
@@ -22,12 +22,6 @@ export const PACKS: Pack[] = [
 ];
 export const packById = (id: unknown) => PACKS.find((p) => p.id === id);
 
-export type Sub = { id: string; label: string; cents: number; interval: "week" | "month"; save: number; tag?: string };
-export const SUBS: Sub[] = [
-  { id: "sub_week", label: "Weekly", cents: 489, interval: "week", save: 2 },
-  { id: "sub_month", label: "Monthly", cents: 1399, interval: "month", save: 30, tag: "Best value" },
-];
-export const subById = (id: unknown) => SUBS.find((s) => s.id === id);
 export const WALLET_RE = /^(u:[0-9a-f]{24}|d:[a-zA-Z0-9-]{8,64})$/;
 
 /** Has this wallet bought anything yet? (The Starter pack is for first purchases only.) */
