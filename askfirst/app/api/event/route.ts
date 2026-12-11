@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
  * Daily hash ev:{YYYY-MM-DD}: "{event}" and "{event}:{game}:{step}". All-time hash fs:{game}: run, win, share, like, save.
  */
 const EVENTS = new Set(["run", "step", "die", "win", "timeout", "cont", "cont_try", "retry", "share", "like", "save", "tab",
-  "shop_open", "checkout", "paid", "visit", "install"]);
+  "shop_open", "checkout", "paid", "visit", "install", "next", "ret1", "skip", "hold_2x"]);
 const GAME_LEVEL = new Set(["run", "win", "share", "like", "save", "cont"]);
 const GAME_RE = /^[a-z0-9-]{1,40}$/;
 const EP_RE = /^[a-z0-9]{1,8}$/;
