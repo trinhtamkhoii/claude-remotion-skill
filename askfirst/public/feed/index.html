@@ -71,6 +71,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sheet.on{transform:none}.sheet h4{margin:0 0 4px;font-size:19px;font-weight:900}.sheet .sub{opacity:.7;font-size:13px;margin:0 0 12px}
 .pk{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;border-radius:14px;background:var(--s2);margin-bottom:8px;text-align:left}
 .pk small{display:block;opacity:.65;font-size:12px}.pk .pr{font-weight:900;font-size:17px}.pk .t{font-size:10px;font-weight:900;background:var(--ac);border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.pk.hero{background:linear-gradient(135deg,#ff2d55,#a3102f);padding:18px 14px;box-shadow:0 6px 24px #ff2d5555}
+.pk.hero .t{background:#fff;color:#d1143f}
+.pk.hero small{opacity:.92}
+.pk.hero .pr{font-size:21px}
+.pk.pop{box-shadow:inset 0 0 0 2px var(--ac)}
+.pk.busy{opacity:.6;pointer-events:none}
+.trust{font-size:12px;opacity:.8;text-align:center;margin:10px 0 0}
 .fine{font-size:11px;opacity:.55;text-align:center;margin-top:10px}.fine a{color:inherit}
 #scrim{position:fixed;inset:0;z-index:39;background:#0009;display:none}#scrim.on{display:block}
 #nav{position:fixed;left:0;right:0;bottom:0;height:var(--nb);padding-bottom:env(safe-area-inset-bottom);display:flex;background:#000;border-top:1px solid #ffffff1a;z-index:41}
@@ -102,7 +109,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <main id="feed"></main>
 <div id="scrim"></div>
 <div class="sheet" id="shop"><h4>Get credits</h4><p class="sub">Continue from where you died for <b id="ccost">10</b> credits. Or go unlimited.</p><div id="packs"></div>
-  <p class="fine">One-time payments, no auto-renew. Credits never expire. <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p></div>
+  <p class="trust">🔒 Secure checkout by Stripe</p><p class="fine">One-time payments, no auto-renew. Credits never expire. <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p></div>
 <div class="sheet" id="eps"><h4>Episodes</h4><p class="sub">Survive every choice to unlock the next one.</p><div class="grid" id="epgrid"></div></div>
 <div class="sheet" id="me"></div>
 <div id="toast"></div>
@@ -151,10 +158,14 @@ function coins(){$("#cn").textContent=hasPass()?"∞":W.credits}
 async function wallet(){try{const r=await fetch("/api/wallet?device="+store.device);if(r.ok){W=Object.assign(W,await r.json());coins();$("#ccost").textContent=W.cost}}catch(e){}}
 const usd=c=>"$"+(c/100).toFixed(2);
 function openShop(back){track("shop_open");const box=$("#packs");box.innerHTML="";
-  (W.packs||[]).filter(p=>p.id!=="first"||W.firstBuy).forEach(p=>{const b=document.createElement("button");b.className="pk";
-    const what=p.days?`Unlimited continues for ${p.days} days`:`${p.credits+(p.bonus||0)} credits · ${Math.floor((p.credits+(p.bonus||0))/W.cost)} continues`;
-    b.innerHTML=`<span>${esc(p.days?(p.days===7?"Week pass":"Month pass"):p.id==="first"?"Starter pack":p.label)}${p.tag?`<span class="t">${esc(p.tag)}</span>`:""}<small>${esc(what)}</small></span><span class="pr">${usd(p.cents)}</span>`;
-    b.onclick=()=>checkout(p,back);box.appendChild(b)});
+  const P=W.packs||[],by=id=>P.find(p=>p.id===id),base=by("c100"),per=p=>p.cents/(p.credits+(p.bonus||0)),save=p=>base&&!p.days&&p.id!=="c100"?Math.round(100*(1-per(p)/per(base))):0;
+  $("#shop h4").textContent=back?"Keep your run alive":"Get credits";
+  $("#shop .sub").innerHTML=back?`Continue from where you died. A continue costs <b id="ccost">${W.cost}</b> credits. You have ${hasPass()?"∞":W.credits}.`:`A continue costs <b id="ccost">${W.cost}</b> credits. Or go unlimited.`;
+  ["first","c200","week","c500","month","c100"].map(by).filter(p=>p&&(p.id==="first"?W.firstBuy:!(p.id==="c100"&&W.firstBuy))).forEach(p=>{
+    const n=p.credits+(p.bonus||0),sv=save(p),b=document.createElement("button");b.className="pk"+(p.id==="first"?" hero":p.tag==="Most popular"?" pop":"");
+    const what=p.days?`Unlimited continues for ${p.days} days`:`${n} credits · ${Math.floor(n/W.cost)} continues${sv>=5?` · save ${sv}%`:""}`;
+    b.innerHTML=`<span>${esc(p.days?(p.days===7?"Week pass":"Month pass"):p.id==="first"?"Starter pack":p.label)}${p.tag?`<span class="t">${esc(p.id==="first"?"First purchase only":p.tag)}</span>`:""}<small>${esc(what)}</small></span><span class="pr">${usd(p.cents)}</span>`;
+    b.onclick=async()=>{const pr=b.querySelector(".pr");b.classList.add("busy");pr.textContent="Opening…";if(!await checkout(p,back)){b.classList.remove("busy");pr.textContent=usd(p.cents)}};box.appendChild(b)});
   if(!W.payments)box.insertAdjacentHTML("beforeend",`<p class="fine">Payments aren't available here yet.</p>`);
   openSheet("#shop")}
 let held4sheet=false;
@@ -187,7 +198,7 @@ function renderMe(){const m=$("#me"),k=streak();
   $("#setSnd").onclick=()=>{$("#mute").click();renderMe()};$("#setBuy").onclick=()=>openShop()}
 $("#nMe").onclick=()=>{renderMe();openSheet("#me")};
 async function checkout(p,back){track("checkout",undefined,undefined,{pack:p.id});
-  try{const r=await post("/api/credits/checkout",{device:store.device,pack:p.id,back});const j=await r.json();if(j.url)location.href=j.url;else toast(j.error||"Couldn't open checkout.")}catch(e){toast("No connection. Try again.")}}
+  try{const r=await post("/api/credits/checkout",{device:store.device,pack:p.id,back});const j=await r.json();if(j.url){location.href=j.url;return true}toast(j.error||"Couldn't open checkout.")}catch(e){toast("No connection. Try again.")}return false}
 async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get("paid");if(!cs)return;u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);
   for(let i=0;i<4;i++){try{const r=await post("/api/credits/claim",{session:cs});if(r.ok){await wallet();track("paid",undefined,undefined,{s:store.src||"direct"});toast("Payment done. You're ready to continue!");return}}catch(e){}await new Promise(k=>setTimeout(k,1500))}
   await wallet()}
