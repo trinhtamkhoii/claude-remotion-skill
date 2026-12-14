@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   }
   const desc = pack.days
     ? `Watch every episode for ${pack.days} days. One payment, never renews.`
-    : `${pack.credits}${pack.bonus ? ` + ${pack.bonus} bonus` : ""} credits. Unlock any episode for 10 credits. Credits don't expire.`;
+    : `${pack.credits}${pack.bonus ? ` + ${pack.bonus} bonus` : ""} credits. One payment, never renews. Credits never expire. Unlock any episode for 10 credits.`;
   try {
     const s = await stripe<{ url: string }>("POST", "checkout/sessions", {
       mode: "payment",
@@ -42,6 +42,7 @@ export async function POST(req: Request) {
       "line_items[0][price_data][product_data][name]": `AskFirst ${pack.label}`,
       "line_items[0][price_data][product_data][description]": desc,
       "line_items[0][price_data][product_data][tax_code]": "txcd_10000000", // Stripe: electronically supplied services
+      "line_items[0][price_data][product_data][images][0]": `${origin}/feed/pay-${pack.id}.png`, // big pack picture at the top of the payment page
       "metadata[kind]": "credits",
       "metadata[device]": device,
       "metadata[pack]": pack.id,
