@@ -27,9 +27,9 @@ export async function claimSession(id: string, device?: string): Promise<Claim> 
   const s = await stripe<Session>("GET", `checkout/sessions/${id}`);
   const m = s.metadata || {};
   const pack = packById(m.pack);
-  // 100%-off promotion code (codes exist only in our Stripe dashboard): Stripe completes the session with nothing to pay.
+  // 100%-off promotion code (codes exist only in our Stripe dashboard): Stripe reports it as paid (or no_payment_required) with a total of 0.
   // Only that exact shape counts as free: a finished session, total 0, with a real discount. Free claims book no revenue and no sale.
-  const free = s.payment_status === "no_payment_required" && s.status === "complete" && s.amount_total === 0 && (s.total_details?.amount_discount || 0) > 0;
+  const free = s.status === "complete" && (s.payment_status === "paid" || s.payment_status === "no_payment_required") && s.amount_total === 0 && (s.total_details?.amount_discount || 0) > 0;
   if (s.mode !== "payment" || m.kind !== "credits" || (s.payment_status !== "paid" && !free) || !pack || !DEV_RE.test(m.device || "")) return { ok: false };
   // What we charged (our checkout writes it into the session), falling back to today's price for sessions made before that.
   const charged = Number(m.cents);
