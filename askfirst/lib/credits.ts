@@ -8,6 +8,7 @@ type Session = {
   status?: string;
   payment_status: string;
   amount_total: number | null;
+  total_details?: { amount_discount?: number } | null;
   currency_conversion?: { amount_total?: number } | null; // Adaptive Pricing: amount in our USD price
   subscription?: string | null;
   metadata?: Record<string, string>;
@@ -30,10 +31,12 @@ export async function claimSession(id: string): Promise<{ ok: boolean; wallet?: 
     return r.ok ? { ok: true, wallet: r.wallet, pack: m.pack } : { ok: false };
   }
   const pack = packById(m.pack);
-  if (s.mode !== "payment" || m.kind !== "credits" || s.payment_status !== "paid" || !pack || !m.device) return { ok: false };
+  // 100%-off promotion code (codes exist only in our Stripe dashboard): Stripe completes the session with nothing to pay.
+  const free = s.payment_status === "no_payment_required" && s.status === "complete" && s.amount_total === 0 && (s.total_details?.amount_discount || 0) > 0;
+  if (s.mode !== "payment" || m.kind !== "credits" || (s.payment_status !== "paid" && !free) || !pack || !m.device) return { ok: false };
   // Regional price (country set server-side at checkout); with Adaptive Pricing the USD amount sits in currency_conversion.
-  const paid = s.currency_conversion?.amount_total ?? s.amount_total ?? 0;
-  if (paid < localCents(pack.cents, multOf((m.country || "US").toUpperCase()))) return { ok: false };
+  const paid = free ? 0 : s.currency_conversion?.amount_total ?? s.amount_total ?? 0;
+  if (!free && paid < localCents(pack.cents, multOf((m.country || "US").toUpperCase()))) return { ok: false };
   const w = m.wallet && WALLET_RE.test(m.wallet) ? m.wallet : "d:" + m.device;
   await grant(w, pack, s.id, paid);
   return { ok: true, wallet: w, pack: pack.id };
