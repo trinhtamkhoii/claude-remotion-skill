@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { MEDIA } from "@/lib/media";
 import { BRANCH_RE, STORY_RE, unlockKey } from "@/lib/part2";
-import { DEV_RE, owns, walletOf } from "@/lib/wallet";
+import { DEV_RE, owns } from "@/lib/wallet";
+import { walletFor } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,6 @@ export async function GET(req: Request) {
   const teaser = u.searchParams.get("t") === "1";
   const src = MEDIA[`${story}:${branch}${teaser ? ":teaser" : ""}`];
   if (!src) return NextResponse.json({ error: "not found" }, { status: 404 });
-  if (!teaser && !(await owns(walletOf(device), unlockKey(story)))) return NextResponse.json({ error: "locked" }, { status: 402 });
+  if (!teaser && !(await owns(walletFor(req, device), unlockKey(story)))) return NextResponse.json({ error: "locked" }, { status: 402 });
   return NextResponse.redirect(new URL(src, u.origin), { status: 302, headers: { "Cache-Control": "private, no-store" } });
 }
