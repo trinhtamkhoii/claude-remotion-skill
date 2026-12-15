@@ -31,8 +31,13 @@ export async function claimSession(id: string): Promise<{ ok: boolean; wallet?: 
     return r.ok ? { ok: true, wallet: r.wallet, pack: m.pack } : { ok: false };
   }
   const pack = packById(m.pack);
-  // 100%-off promotion code (codes exist only in our Stripe dashboard): Stripe completes the session with nothing to pay.
-  const free = s.payment_status === "no_payment_required" && s.status === "complete" && s.amount_total === 0 && (s.total_details?.amount_discount || 0) > 0;
+  // 100%-off promotion code (codes exist only in our Stripe dashboard): the session completes with a total of 0.
+  // Stripe reports these as payment_status "paid" (seen live 15 Dec 2026); "no_payment_required" is accepted too.
+  const free =
+    s.status === "complete" &&
+    (s.payment_status === "paid" || s.payment_status === "no_payment_required") &&
+    s.amount_total === 0 &&
+    (s.total_details?.amount_discount || 0) > 0;
   if (s.mode !== "payment" || m.kind !== "credits" || (s.payment_status !== "paid" && !free) || !pack || !m.device) return { ok: false };
   // Regional price (country set server-side at checkout); with Adaptive Pricing the USD amount sits in currency_conversion.
   const paid = free ? 0 : s.currency_conversion?.amount_total ?? s.amount_total ?? 0;
