@@ -155,12 +155,13 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 $("#mute").textContent=muted?"🔇":"🔊";
 $("#mute").onclick=()=>{muted=!muted;store.muted=muted;save();$("#mute").textContent=muted?"🔇":"🔊";if(muted){if(window.speechSynthesis)speechSynthesis.cancel();const c=cards[cur];if(c)c.run.silence()}};
 // ---- wallet ----
-let W={credits:0,passUntil:0,cost:10,packs:[]};
+let W={credits:0,passUntil:0,cost:10,packs:[],loaded:false};
 const hasPass=()=>W.passUntil>Date.now();
 function coins(){$("#cn").textContent=hasPass()?"∞":W.credits}
-async function wallet(){try{const r=await fetch("/api/wallet?device="+store.device);if(r.ok){W=Object.assign(W,await r.json());coins();$("#ccost").textContent=W.cost}}catch(e){}}
+async function wallet(){try{const r=await fetch("/api/wallet?device="+store.device);if(r.ok){W=Object.assign(W,await r.json());W.loaded=true;coins();$("#ccost").textContent=W.cost}}catch(e){}}
 const usd=c=>"$"+(c/100).toFixed(2);
-function openShop(back){track("shop_open");const box=$("#packs");box.innerHTML="";
+function openShop(back){track("shop_open");drawShop(back);openSheet("#shop")}
+function drawShop(back,tried){const box=$("#packs");box.innerHTML="";
   const P=W.packs||[],by=id=>P.find(p=>p.id===id),base=by("c100"),per=p=>p.cents/(p.credits+(p.bonus||0)),save=p=>base&&!p.days&&p.id!=="c100"?Math.round(100*(1-per(p)/per(base))):0;
   $("#shop h4").textContent=back?"Keep your run alive":"Get credits";
   $("#shop .sub").innerHTML=back?`Continue from where you died. A continue costs <b id="ccost">${W.cost}</b> credits. You have ${hasPass()?"∞":W.credits}.`:`A continue costs <b id="ccost">${W.cost}</b> credits. Or go unlimited.`;
@@ -169,8 +170,12 @@ function openShop(back){track("shop_open");const box=$("#packs");box.innerHTML="
     const what=p.days?`Unlimited continues for ${p.days} days`:`${n} credits · ${Math.floor(n/W.cost)} continues${sv>=5?` · save ${sv}%`:""}`;
     b.innerHTML=`<span>${esc(p.days?(p.days===7?"Week pass":"Month pass"):p.id==="first"?"Starter pack":p.label)}${p.tag?`<span class="t">${esc(p.id==="first"?"First purchase only":p.tag)}</span>`:""}<small>${esc(what)}</small></span><span class="pr">${usd(p.cents)}</span>`;
     b.onclick=async()=>{const pr=b.querySelector(".pr");b.classList.add("busy");pr.textContent="Opening…";if(!await checkout(p,back)){b.classList.remove("busy");pr.textContent=usd(p.cents)}};box.appendChild(b)});
-  if(!W.payments)box.insertAdjacentHTML("beforeend",`<p class="fine">Payments aren't available here yet.</p>`);
-  openSheet("#shop")}
+  const redraw=()=>wallet().then(()=>{if($("#shop").classList.contains("on"))drawShop(back,true)});
+  if(!W.loaded){
+    if(tried){box.insertAdjacentHTML("beforeend",`<button class="pk" id="shopRetry"><span>Couldn't load prices<small>Check your connection and tap to retry</small></span><span class="pr">Retry</span></button>`);$("#shopRetry").onclick=redraw}
+    else{box.insertAdjacentHTML("beforeend",`<p class="fine">Loading prices…</p>`);redraw()}
+  }
+  else if(!W.payments)box.insertAdjacentHTML("beforeend",`<p class="fine">Payments aren't available here yet.</p>`)}
 let held4sheet=false;
 function openSheet(id){document.querySelectorAll(".sheet.on").forEach(x=>x.classList.remove("on"));$(id).classList.add("on");$("#scrim").classList.add("on");
   const c=cards[cur];if(c&&!held4sheet&&c.run.pause(true))held4sheet=true;navOn(id)}
