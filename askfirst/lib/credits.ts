@@ -1,57 +1,55 @@
 import { stripe } from "@/lib/stripe";
-import { WALLET_RE, extendSub, grant, packById } from "@/lib/wallet";
+import { DEV_RE, WALLET_RE, adoptOnce, grant, packById, walletOf } from "@/lib/wallet";
 import { localCents, multOf } from "@/lib/pricing";
+import { STORY_RE, branchOf, storyOf, unlockKey } from "@/lib/part2";
 
 type Session = {
   id: string;
   mode: string;
-  status?: string;
   payment_status: string;
   amount_total: number | null;
-  currency_conversion?: { amount_total?: number } | null; // Adaptive Pricing: amount in our USD price
-  subscription?: string | null;
-  metadata?: Record<string, string>;
-};
-type Subscription = {
-  id: string;
-  status: string;
-  current_period_end?: number;
-  items?: { data?: { current_period_end?: number }[] };
+  currency?: string;
+  currency_conversion?: { amount_total?: number } | null; // Adaptive Pricing on older API versions: the amount in our USD price
   metadata?: Record<string, string>;
 };
 
-/** Read a Checkout session from Stripe and, if it's a paid credits purchase or subscription, add it to the wallet once. */
-export async function claimSession(id: string): Promise<{ ok: boolean; wallet?: string; pack?: string }> {
-  const s = await stripe<Session>("GET", `checkout/sessions/${id}`);
-  const m = s.metadata || {};
-  if (s.mode === "subscription") {
-    if (m.kind !== "sub" || s.status !== "complete" || !s.subscription) return { ok: false };
-    const r = await syncSub(s.subscription);
-    return r.ok ? { ok: true, wallet: r.wallet, pack: m.pack } : { ok: false };
-  }
-  const pack = packById(m.pack);
-  if (s.mode !== "payment" || m.kind !== "credits" || s.payment_status !== "paid" || !pack || !m.device) return { ok: false };
-  // Regional price (country set server-side at checkout); with Adaptive Pricing the USD amount sits in currency_conversion.
-  const paid = s.currency_conversion?.amount_total ?? s.amount_total ?? 0;
-  if (paid < localCents(pack.cents, multOf((m.country || "US").toUpperCase()))) return { ok: false };
-  const w = m.wallet && WALLET_RE.test(m.wallet) ? m.wallet : "d:" + m.device;
-  await grant(w, pack, s.id, paid);
-  return { ok: true, wallet: w, pack: pack.id };
-}
+export type Claim = { ok: boolean; wallet?: string; pack?: string; story?: string; branch?: string };
 
 /**
- * Read a subscription from Stripe and, if it's paid up, unlock its wallet until the current period ends.
- * Safe to call many times (checkout return, checkout.session.completed, every invoice.paid renewal).
- * `paidUntil` (seconds) is the period end of an invoice we know was just paid.
+ * Read a Checkout session from Stripe and, if it is a paid purchase, give the buyer what they bought, once.
+ * Safe to call any number of times (checkout return, retries, Stripe's webhook). Throws if nothing could be stored, so callers retry.
+ * `device` is the device claiming it: it may not be the one that paid (for example the checkout opened in another browser),
+ * so a paid Part 2 is also unlocked there, for one other device only. The session id is the proof of payment.
  */
-export async function syncSub(subId: string, paidUntil = 0): Promise<{ ok: boolean; wallet?: string }> {
-  const sub = await stripe<Subscription>("GET", `subscriptions/${subId}`);
-  const w = sub.metadata?.wallet;
-  if (!w || !WALLET_RE.test(w)) return { ok: false };
-  // current_period_end lives on the subscription in older API versions and on its items since 2025-03-31.
-  const end = Math.max(paidUntil, sub.current_period_end || 0, ...(sub.items?.data || []).map((i) => i.current_period_end || 0));
-  if (!paidUntil && sub.status !== "active" && sub.status !== "trialing") return { ok: false };
-  if (!end) return { ok: false };
-  await extendSub(w, sub.id, end * 1000);
-  return { ok: true, wallet: w };
+export async function claimSession(id: string, device?: string): Promise<Claim> {
+  const s = await stripe<Session>("GET", `checkout/sessions/${id}`);
+  const m = s.metadata || {};
+  const pack = packById(m.pack);
+  if (s.mode !== "payment" || m.kind !== "credits" || s.payment_status !== "paid" || !pack || !DEV_RE.test(m.device || "")) return { ok: false };
+  // What we charged (our checkout writes it into the session), falling back to today's price for sessions made before that.
+  const charged = Number(m.cents);
+  const expected = Number.isFinite(charged) && charged > 0 ? charged : localCents(pack.cents, multOf((m.country || "US").toUpperCase()));
+  // Only an amount in US dollars can be compared with our price. With Adaptive Pricing a UK or EU buyer is charged in their own
+  // currency, and that number must never lock out someone who paid, so then we trust "paid" and book our own price.
+  const usd = s.currency_conversion?.amount_total ?? (s.currency === "usd" ? s.amount_total : null);
+  if (typeof usd === "number" && usd < expected) {
+    console.error("claim: paid amount below price", { id, usd, expected, pack: pack.id });
+    return { ok: false };
+  }
+  const paid = typeof usd === "number" ? usd : expected;
+  const w = m.wallet && WALLET_RE.test(m.wallet) ? m.wallet : walletOf(m.device);
+
+  if (pack.unlock) {
+    const story = m.story || "";
+    if (!STORY_RE.test(story)) return { ok: false };
+    const st = storyOf(story);
+    const branch = (st && branchOf(st, m.branch)) || m.branch || "";
+    await grant(w, pack, s.id, paid, unlockKey(story));
+    const mine = device && DEV_RE.test(device) ? walletOf(device) : w;
+    if (mine !== w && !(await adoptOnce(s.id, mine, unlockKey(story)))) return { ok: false }; // this payment already unlocked another device
+    return { ok: true, wallet: mine, pack: pack.id, story, branch };
+  }
+
+  await grant(w, pack, s.id, paid);
+  return { ok: true, wallet: w, pack: pack.id };
 }
