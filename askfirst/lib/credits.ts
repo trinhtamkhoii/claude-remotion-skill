@@ -6,8 +6,10 @@ import { STORY_RE, branchOf, storyOf, unlockKey } from "@/lib/part2";
 type Session = {
   id: string;
   mode: string;
+  status?: string;
   payment_status: string;
   amount_total: number | null;
+  total_details?: { amount_discount?: number } | null;
   currency?: string;
   currency_conversion?: { amount_total?: number } | null; // Adaptive Pricing on older API versions: the amount in our USD price
   metadata?: Record<string, string>;
@@ -25,18 +27,21 @@ export async function claimSession(id: string, device?: string): Promise<Claim> 
   const s = await stripe<Session>("GET", `checkout/sessions/${id}`);
   const m = s.metadata || {};
   const pack = packById(m.pack);
-  if (s.mode !== "payment" || m.kind !== "credits" || s.payment_status !== "paid" || !pack || !DEV_RE.test(m.device || "")) return { ok: false };
+  // 100%-off promotion code (codes exist only in our Stripe dashboard): Stripe completes the session with nothing to pay.
+  // Only that exact shape counts as free: a finished session, total 0, with a real discount. Free claims book no revenue and no sale.
+  const free = s.payment_status === "no_payment_required" && s.status === "complete" && s.amount_total === 0 && (s.total_details?.amount_discount || 0) > 0;
+  if (s.mode !== "payment" || m.kind !== "credits" || (s.payment_status !== "paid" && !free) || !pack || !DEV_RE.test(m.device || "")) return { ok: false };
   // What we charged (our checkout writes it into the session), falling back to today's price for sessions made before that.
   const charged = Number(m.cents);
   const expected = Number.isFinite(charged) && charged > 0 ? charged : localCents(pack.cents, multOf((m.country || "US").toUpperCase()));
   // Only an amount in US dollars can be compared with our price. With Adaptive Pricing a UK or EU buyer is charged in their own
   // currency, and that number must never lock out someone who paid, so then we trust "paid" and book our own price.
   const usd = s.currency_conversion?.amount_total ?? (s.currency === "usd" ? s.amount_total : null);
-  if (typeof usd === "number" && usd < expected) {
+  if (!free && typeof usd === "number" && usd < expected) {
     console.error("claim: paid amount below price", { id, usd, expected, pack: pack.id });
     return { ok: false };
   }
-  const paid = typeof usd === "number" ? usd : expected;
+  const paid = free ? 0 : typeof usd === "number" ? usd : expected;
   const w = m.wallet && WALLET_RE.test(m.wallet) ? m.wallet : walletOf(m.device);
 
   if (pack.unlock) {

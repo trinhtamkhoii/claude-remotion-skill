@@ -155,6 +155,6 @@ export async function grant(w: string, pack: Pack, sessionId: string, paidCents:
     const amt = pack.days ? String(pack.days * 864e5) : String(pack.credits + pack.bonus);
     won = (await r.eval(GRANT_LUA, [`paid:${sessionId}`, K.bal, K.pass, K.bought, "stat:revenue_cents"], [w, kind, amt, String(Math.round(paidCents)), String(Date.now())])) === 1;
   }
-  if (won) await tally(pack, unlockKey ? unlockKey.slice(3) : "");
+  if (won && paidCents > 0) await tally(pack, unlockKey ? unlockKey.slice(3) : ""); // a free (100%-off test code) claim is not a sale
   return won;
 }
