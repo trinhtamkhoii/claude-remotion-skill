@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { DEV_RE, KEY_RE, unlock, walletOf } from "@/lib/wallet";
+import { DEV_RE, KEY_RE, unlock } from "@/lib/wallet";
+import { walletFor } from "@/lib/auth";
 import { count } from "@/lib/redis";
 
 export const runtime = "nodejs";
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   }
   const device = String(b.device || ""), key = String(b.key || "");
   if (!DEV_RE.test(device) || !KEY_RE.test(key)) return NextResponse.json({ error: "bad request" }, { status: 400 });
-  const r = await unlock(walletOf(device), key);
+  const r = await unlock(walletFor(req, device), key);
   if (r.how === "paid") await count("unlock:paid");
   return NextResponse.json(r, { status: r.ok ? 200 : 402 });
 }
