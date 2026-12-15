@@ -87,6 +87,7 @@ export async function POST(req: Request) {
       "metadata[wallet]": wallet,
       "metadata[cents]": cents, // what we charged, so the claim compares with this and not with a later price list
       ...(pack.unlock ? { "metadata[story]": story, "metadata[branch]": branch } : {}),
+      allow_promotion_codes: "true", // codes are made in the Stripe dashboard (e.g. a single-use 100% test code)
       client_reference_id: wallet,
       ...(openKey ? { expires_at: Math.floor(Date.now() / 1000) + 1900 } : {}), // an open checkout is reused for about 30 minutes, so it must not outlive that
       success_url: pack.unlock ? `${origin}/?paid={CHECKOUT_SESSION_ID}&p2=${story}` : `${origin}/?paid={CHECKOUT_SESSION_ID}${back}`,
