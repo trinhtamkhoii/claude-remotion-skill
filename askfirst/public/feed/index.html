@@ -430,7 +430,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
 addEventListener("keydown",e=>{const c=cards[cur];if(!c)return;if(e.key===" "){e.preventDefault();c.run.pause(!c.el.classList.contains("paused"));return}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const o=c.el.querySelector(`.choice.on .opt[data-c="${e.key==="ArrowLeft"?"a":"b"}"]`);if(o)o.click()}});
 // ---- Part 2: the paid product. A reel links to /?p2=<story>&s=<ig|yt|fb>; the tap is a vote, then the unlock card ----
 const P2MIN=20; // real votes needed before any split is shown (a small split looks fake)
-let P2V=null;const P2LOST="Your side lost? See your ending.";
+let P2V=null;const P2LOST="Your side lost? See the other ending.";
 async function p2Counts(f){if(f)P2V=null;if(!P2V)try{P2V=await fetch("/api/vote?poll=p2-"+P2ID).then(r=>r.ok?r.json():null)}catch(e){}return P2V}
 function p2Lead(j){const a=+(j&&j.a)||0,b=+(j&&j.b)||0,t=a+b;if(t<P2MIN||a===b)return null;const k=a>b?"a":"b";return{k,pct:Math.round(100*Math.max(a,b)/t),min:a>b?"b":"a"}} // majority side from real counts only
 let P2ALL=null,P2S=null,P2ID="";
