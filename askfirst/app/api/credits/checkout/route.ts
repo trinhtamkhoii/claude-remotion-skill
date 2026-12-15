@@ -5,6 +5,7 @@ import { count, getRedis } from "@/lib/redis";
 import { DEV_RE, hasBought, owns, packById, walletOf } from "@/lib/wallet";
 import { BLOCKED, countryOf, localCents, multOf } from "@/lib/pricing";
 import { branchOf, storyOf, unlockKey } from "@/lib/part2";
+import { loginRequired, sessionOf, userWallet } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -26,7 +27,9 @@ export async function POST(req: Request) {
   if (!DEV_RE.test(device) || !pack || !pack.sale) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const country = countryOf(req);
   if (BLOCKED.has(country)) return NextResponse.json({ error: "Sorry, payments aren't available in your country." }, { status: 451 });
-  const wallet = walletOf(device);
+  const uid = sessionOf(req);
+  if (!uid && loginRequired()) return NextResponse.json({ error: "Sign in to buy.", login: true }, { status: 401 }); // guests watch free; buying needs an account
+  const wallet = uid ? userWallet(uid) : walletOf(device);
   const origin = originOf(req);
   const cents = localCents(pack.cents, multOf(country));
   const r = getRedis();
