@@ -6,3 +6,11 @@ export const config = {
 export function originOf(req: Request): string {
   return process.env.APP_URL?.replace(/\/$/, "") || new URL(req.url).origin;
 }
+
+// Kept from production because lib/viewerRoute.ts (viewer sign-in helpers) still imports it.
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function cleanEmail(v: unknown): string | null {
+  const e = typeof v === "string" ? v.trim().toLowerCase() : "";
+  return EMAIL_RE.test(e) && e.length <= 254 ? e : null;
+}

@@ -29,7 +29,12 @@ export const DEV_RE = /^[a-zA-Z0-9-]{8,64}$/;
 export const KEY_RE = /^[a-z0-9-]{1,60}:[0-9]{1,4}$/; // "c-first-date-k3j2:99" (a continue)
 export const walletOf = (device: string) => "d:" + device;
 
-const k = (w: string) => ({ bal: `wal:${w}:bal`, unl: `wal:${w}:unl`, pass: `wal:${w}:pass`, bought: `wal:${w}:bought` });
+const k = (w: string) => ({ bal: `wal:${w}:bal`, unl: `wal:${w}:unl`, pass: `wal:${w}:pass`, bought: `wal:${w}:bought`, sub: `wal:${w}:sub` });
+
+/** The subscription id on this wallet, if any. Kept from production: the billing portal route still calls it. */
+export async function subOf(w: string): Promise<string | null> {
+  return ((await getRedis()?.get<string>(k(w).sub)) as string | null) ?? null;
+}
 
 /** Has this wallet bought a credit pack yet? (The Starter pack is for the first one only.) */
 export async function hasBought(w: string): Promise<boolean> {
