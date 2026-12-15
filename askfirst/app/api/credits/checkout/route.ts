@@ -39,6 +39,7 @@ export async function POST(req: Request) {
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": cents,
       "adaptive_pricing[enabled]": "true", // show the local currency; the customer pays the FX cost
+      allow_promotion_codes: "true", // codes are made in the Stripe dashboard (e.g. a single-use 100% test code)
       "line_items[0][price_data][product_data][name]": `AskFirst ${pack.label}`,
       "line_items[0][price_data][product_data][description]": desc,
       "line_items[0][price_data][product_data][tax_code]": "txcd_10000000", // Stripe: electronically supplied services
