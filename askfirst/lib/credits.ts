@@ -50,7 +50,7 @@ export async function claimSession(id: string, device?: string): Promise<Claim> 
     const st = storyOf(story);
     const branch = (st && branchOf(st, m.branch)) || m.branch || "";
     await grant(w, pack, s.id, paid, unlockKey(story));
-    const mine = device && DEV_RE.test(device) ? walletOf(device) : w;
+    const mine = w.startsWith("u:") ? w : device && DEV_RE.test(device) ? walletOf(device) : w; // an account's purchase belongs to the account
     if (mine !== w && !(await adoptOnce(s.id, mine, unlockKey(story)))) return { ok: false }; // this payment already unlocked another device
     return { ok: true, wallet: mine, pack: pack.id, story, branch };
   }

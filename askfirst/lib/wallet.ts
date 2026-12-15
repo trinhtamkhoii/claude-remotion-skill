@@ -24,7 +24,7 @@ export const PACKS: Pack[] = [
 ];
 export const packById = (id: unknown) => PACKS.find((p) => p.id === id);
 
-export const WALLET_RE = /^d:[a-zA-Z0-9-]{8,64}$/;
+export const WALLET_RE = /^[du]:[a-zA-Z0-9-]{8,64}$/; // d: = a device (guest), u: = a signed-in account
 export const DEV_RE = /^[a-zA-Z0-9-]{8,64}$/;
 export const KEY_RE = /^[a-z0-9-]{1,60}:[0-9]{1,4}$/; // "c-first-date-k3j2:99" (a continue)
 export const walletOf = (device: string) => "d:" + device;
@@ -34,6 +34,29 @@ const k = (w: string) => ({ bal: `wal:${w}:bal`, unl: `wal:${w}:unl`, pass: `wal
 /** The subscription id on this wallet, if any. Kept from production: the billing portal route still calls it. */
 export async function subOf(w: string): Promise<string | null> {
   return ((await getRedis()?.get<string>(k(w).sub)) as string | null) ?? null;
+}
+
+/**
+ * First sign-in: move what this device had as a guest (credits, unlocks, pass, "bought") into the account, once.
+ * The "merged:<device>" mark is set inside the same script, so it is atomic and safe to call again: a device merges into one account only.
+ */
+const MERGE_LUA = `
+if not redis.call('SET', KEYS[1], ARGV[1], 'NX') then return 0 end
+local bal = tonumber(redis.call('GETDEL', KEYS[2])) or 0
+if bal > 0 then redis.call('INCRBY', KEYS[6], bal) end
+local m = redis.call('SMEMBERS', KEYS[3])
+if #m > 0 then redis.call('SADD', KEYS[7], unpack(m)); redis.call('DEL', KEYS[3]) end
+local p = tonumber(redis.call('GET', KEYS[4])) or 0
+local up = tonumber(redis.call('GET', KEYS[8])) or 0
+if p > up then redis.call('SET', KEYS[8], p) end
+redis.call('DEL', KEYS[4])
+if redis.call('EXISTS', KEYS[5]) == 1 then redis.call('SET', KEYS[9], 1) end
+return 1`;
+export async function mergeGuest(device: string, uid: string): Promise<boolean> {
+  const r = getRedis();
+  if (!r) throw new Error("storage unavailable");
+  const g = k(walletOf(device)), u = k("u:" + uid);
+  return (await r.eval(MERGE_LUA, [`merged:${device}`, g.bal, g.unl, g.pass, g.bought, u.bal, u.unl, u.pass, u.bought], [uid])) === 1;
 }
 
 /** Has this wallet bought a credit pack yet? (The Starter pack is for the first one only.) */
