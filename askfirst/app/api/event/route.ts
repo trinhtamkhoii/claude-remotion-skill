@@ -10,7 +10,9 @@ export const dynamic = "force-dynamic";
  * Daily hash ev:{YYYY-MM-DD}: "{event}" and "{event}:{game}:{step}". All-time hash fs:{game}: run, win, share, like, save.
  */
 const EVENTS = new Set(["run", "step", "die", "win", "timeout", "cont", "cont_try", "retry", "share", "like", "save", "tab",
-  "shop_open", "checkout", "paid", "visit", "install", "next", "ret1", "skip", "hold_2x"]);
+  "shop_open", "checkout", "paid", "visit", "install", "next", "ret1", "skip", "hold_2x",
+  // Part 2 funnel, counted per story and source ("p2_vote:thin-ice:ig"): landing seen, A/B tapped, unlock card seen, unlock tapped, paid, played, finished, shared
+  "p2_view", "p2_vote", "p2_card", "p2_buy", "p2_paid", "p2_play", "p2_done", "p2_share", "p2_next"]);
 const GAME_LEVEL = new Set(["run", "win", "share", "like", "save", "cont"]);
 const GAME_RE = /^[a-z0-9-]{1,40}$/;
 const EP_RE = /^[a-z0-9]{1,8}$/;
@@ -19,7 +21,7 @@ const KEEP_SECONDS = 400 * 86400;
 export async function POST(req: Request) {
   let body: { e?: unknown; s?: unknown; ep?: unknown } = {};
   try {
-    body = JSON.parse(await req.text());
+    body = JSON.parse(await req.text()) ?? {};
   } catch {
     return new NextResponse(null, { status: 400 });
   }
