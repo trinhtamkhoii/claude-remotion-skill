@@ -72,6 +72,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .endc h2{font:400 40px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:10px 0}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--s1);border-radius:20px 20px 0 0;padding:18px 16px calc(var(--nb) + 18px);transform:translateY(105%);transition:transform .25s;max-height:85dvh;overflow:auto}
 .sheet.on{transform:none}.sheet h4{margin:0 0 4px;font-size:19px;font-weight:900}.sheet .sub{opacity:.7;font-size:13px;margin:0 0 12px}
+.lg{display:block;width:100%;padding:14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.55);text-align:center;font-weight:800;font-size:16px;margin-bottom:10px;color:#fff;text-decoration:none}.lgn{display:block;width:100%;padding:10px;opacity:.65;font-size:14px;text-align:center}
 .pk{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;border-radius:14px;background:var(--s2);margin-bottom:8px;text-align:left}
 .pk small{display:block;opacity:.65;font-size:12px}.pk .pr{font-weight:900;font-size:17px}.pk .t{font-size:10px;font-weight:900;background:var(--ac);border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
 .pk.hero{background:linear-gradient(135deg,#ff2d55,#a3102f);padding:18px 14px;box-shadow:0 6px 24px #ff2d5555}
@@ -144,6 +145,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <div class="sheet" id="shop"><h4>Get credits</h4><p class="sub">Continue from where you died for <b id="ccost">10</b> credits.</p><div id="packs"></div>
   <p class="trust">🔒 Secure checkout by Stripe</p><p class="fine">One-time payments, no auto-renew. Credits never expire. <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p></div>
 <div class="sheet" id="eps"><h4>Episodes</h4><p class="sub">Survive every choice to unlock the next one.</p><div class="grid" id="epgrid"></div></div>
+<div class="sheet" id="login"><h4 id="lgh">Save your progress</h4><p class="sub" id="lgs"></p><div id="lgb"></div><button class="lgn" id="lgx">Not now</button><p class="fine">We only get your name. No email, no posting. <a href="/feed/legal/privacy.html">Privacy</a></p></div>
 <div class="sheet" id="me"></div>
 <div id="toast"></div><div id="paybar" role="status"></div>
 <nav id="nav"><button id="nHome" class="on"><i class="ic" style="--m:url(/feed/ic/home.png)"></i>Home</button><button id="nEps"><i class="ic" style="--m:url(/feed/ic/eps.png)"></i>Episodes</button><button id="coins" class="cr" aria-label="Credits"><i class="ic" style="--m:url(/feed/ic/coin.png)"></i><span><span id="cn">0</span> credits</span></button><button id="nMe"><i class="ic" style="--m:url(/feed/ic/user.png)"></i>Me</button></nav>
@@ -187,10 +189,25 @@ $("#mute").textContent=muted?"🔇":"🔊";
 $("#mute").onclick=()=>{muted=!muted;store.muted=muted;save();$("#mute").textContent=muted?"🔇":"🔊";if(muted){if(window.speechSynthesis)speechSynthesis.cancel();const c=cards[cur];if(c)c.run.silence()}};
 // ---- wallet ----
 let W={credits:0,passUntil:0,cost:10,packs:[],unlocked:[],loaded:false};
+let ME={user:null,providers:[]},resumed=false;
 const hasPass=()=>W.passUntil>Date.now();
 const coinOn=()=>!!store.coin||W.credits>0||hasPass()||(W.loaded&&!W.firstBuy); // the credits chip shows only after a first death or a purchase
 function coins(){$("#cn").textContent=hasPass()?"∞":W.credits;$("#coins").style.display=coinOn()?"flex":"none"}
-async function wallet(){try{const r=await fetch("/api/wallet?device="+store.device);if(r.ok){W=Object.assign(W,await r.json());W.loaded=true;coins();$("#ccost").textContent=W.cost}}catch(e){}}
+async function wallet(){try{const [r,m]=await Promise.all([fetch("/api/wallet?device="+store.device),fetch("/api/me").then(x=>x.ok?x.json():null).catch(()=>null)]);if(m)ME=m;if(r.ok){W=Object.assign(W,await r.json());W.loaded=true;coins();$("#ccost").textContent=W.cost}}catch(e){}resume()}
+// ---- login (Google / Apple / Facebook). Guests watch free; buying needs an account. Buttons show only for providers the server has set up. ----
+const PN={google:"Google",apple:"Apple",facebook:"Facebook"};
+function openLogin(why,pend){const buy=why==="buy";store.after=pend||null;save();
+  $("#lgh").textContent=buy?"Sign in to continue":"Save your progress";
+  $("#lgs").textContent=buy?"Your purchase is saved to your account, so you never lose it.":"Keep your credits and unlocked episodes on any device.";
+  const next=new URL(location.href);next.searchParams.delete("login");const nx=next.pathname+next.search+next.hash;
+  $("#lgb").innerHTML=ME.providers.map(p=>`<a class="lg" href="/api/login/${p}?device=${encodeURIComponent(store.device)}&next=${encodeURIComponent(nx)}">Continue with ${PN[p]}</a>`).join("");
+  $("#lgx").onclick=()=>{store.after=null;save();closeShop()};track("login_open",undefined,undefined,{why});openSheet("#login")}
+function resume(){if(resumed||!W.loaded)return;resumed=true;if(location.hash==="#_=_")history.replaceState(null,"",location.pathname+location.search);const u=new URL(location.href),L=u.searchParams.get("login");
+  if(L){u.searchParams.delete("login");history.replaceState(null,"",u.pathname+u.search+u.hash)}
+  const a=store.after;if(L==="ok"&&ME.user){toast("Signed in"+(ME.user.name?" as "+ME.user.name:""));if(a&&a.id){store.after=null;save();const p=(W.packs||[]).find(x=>x.id===a.id);
+      if(p&&W.payments&&!(a.extra&&a.extra.story&&W.unlocked.includes("p2:"+a.extra.story)))setTimeout(()=>checkout(p,a.back,a.extra),500)}}
+  else if(L==="ok"){resumed=false;wallet()}
+  else if(L){store.after=null;save();toast(L==="cancel"?"Sign-in cancelled.":"Sign-in didn't work. Try again.")}}
 const usd=c=>"$"+(c/100).toFixed(2);
 function openShop(back){track("shop_open");drawShop(back);openSheet("#shop")}
 function drawShop(back,tried){const box=$("#packs");box.innerHTML="";
@@ -227,7 +244,8 @@ $("#nEps").onclick=()=>{const box=$("#epgrid"),eps=G.filter(g=>g.ep).sort((a,b)=
     if(i>=0)cards[i].el.scrollIntoView({behavior:"smooth"})});
   openSheet("#eps")};
 function renderMe(){const m=$("#me"),k=streak();
-  m.innerHTML=`<h4>Me</h4><p class="sub">Saved on this device.</p>
+  m.innerHTML=`<h4>Me</h4><p class="sub">${ME.user?"Saved to your account.":"Saved on this device."}</p>
+   ${ME.user?`<div class="row"><span>Signed in<small>${esc(ME.user.name||"Your account")}${ME.user.provider?" · "+esc(PN[ME.user.provider]||""):""}</small></span><button class="sw" id="setOut">Sign out</button></div>`:ME.providers.length?`<div class="row"><span>Account<small>Sign in to keep your credits safe.</small></span><button class="sw on" id="setIn">Sign in</button></div>`:""}
    <div class="row"><span>🔥 Daily streak<small>Play the daily game each day.</small></span><b>${k} day${k===1?"":"s"}</b></div>
    ${G.map(g=>`<div class="row"><span>${esc(g.title)}<small>Best score</small></span><b>${store.best[g.id]!=null?store.best[g.id]+"/"+g.steps.length:"—"}</b></div>`).join("")}
    <div class="row"><span>Playback speed<small>Tip: press and hold any video for 2x.</small></span><div class="spd">${SPEEDS.map(v=>`<button data-v="${v}" class="${v===spd()?"on":""}">${v}x</button>`).join("")}</div></div>
@@ -236,10 +254,14 @@ function renderMe(){const m=$("#me"),k=streak();
    <p class="fine" style="font-size:13px">Stories AI-assisted · AI voice</p>
    <p class="fine" style="font-size:13px"><a href="/feed/legal/help.html">Help</a> · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a></p>`;
   m.querySelectorAll(".spd button").forEach(b=>b.onclick=()=>{store.speed=+b.dataset.v;save();const c=cards[cur];if(c)c.run.rate();renderMe()});
-  $("#setSnd").onclick=()=>{$("#mute").click();renderMe()};const sb=$("#setBuy");if(sb)sb.onclick=()=>openShop()}
+  $("#setSnd").onclick=()=>{$("#mute").click();renderMe()};const sb=$("#setBuy");if(sb)sb.onclick=()=>openShop();
+  const so=$("#setOut");if(so)so.onclick=async()=>{try{await post("/api/me",{});}catch(e){}ME.user=null;store.after=null;save();await wallet();renderMe();toast("Signed out")};
+  const si=$("#setIn");if(si)si.onclick=()=>openLogin("me")}
 $("#nMe").onclick=()=>{renderMe();openSheet("#me")};
-async function checkout(p,back,extra){track("checkout",undefined,undefined,{pack:p.id});
-  try{const r=await post("/api/credits/checkout",Object.assign({device:store.device,pack:p.id,back},extra||{}));const j=await r.json();if(j.url){location.href=j.url;return true}toast(j.error||"Couldn't open checkout.")}catch(e){toast("No connection. Try again.")}return false}
+async function checkout(p,back,extra){
+  if(!ME.user&&ME.providers.length){openLogin("buy",{id:p.id,back,extra});return false}
+  track("checkout",undefined,undefined,{pack:p.id});
+  try{const r=await post("/api/credits/checkout",Object.assign({device:store.device,pack:p.id,back},extra||{}));const j=await r.json();if(j.url){location.href=j.url;return true}if(r.status===401&&j.login&&ME.providers.length){ME.user=null;openLogin("buy",{id:p.id,back,extra});return false}toast(j.error||"Couldn't open checkout.")}catch(e){toast("No connection. Try again.")}return false}
 // ---- after paying: confirm the payment with the server until the buyer has what they paid for. Never silent. ----
 const sleep=ms=>new Promise(k=>setTimeout(k,ms));
 function payMsg(t,retry){const b=$("#paybar");if(!t){b.classList.remove("on");return}b.innerHTML="<span></span>"+(retry?"<button>Retry</button>":"");b.firstChild.textContent=t;if(retry)b.querySelector("button").onclick=retry;b.classList.add("on")}
@@ -382,7 +404,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
         if(r.ok&&j.ok){if(typeof j.credits==="number")W.credits=j.credits;coins();track("cont",g.id,k+1);res.classList.remove("on");path[k]="c";paintDots();k+1<N?step(k+1):win()}
         else{openShop(g.id+"-"+(k+1));e.currentTarget.disabled=false}}catch(err){toast("No connection. Try again.");e.currentTarget.disabled=false}}}
   const win=()=>{best();i=N;paintDots();sfx.win();buzz([30,30,30,30,80]);track("win",g.id,0);
-    seg(g.end,()=>{if(!alive)return;const pc=rate(g);
+    seg(g.end,()=>{if(!alive)return;if(!ME.user&&ME.providers.length&&!store.nudged){store.nudged=1;save();setTimeout(()=>{if(alive!==undefined&&!document.querySelector(".sheet.on"))openLogin("save")},1500)}const pc=rate(g);
       res.innerHTML=`<div class="em">🏆</div><h2>You survived!</h2><div class="pc">${pc!=null&&pc>0?`Only ${pc}% of players make it`:"You're one of the first survivors"}</div><div class="row">${rowOf()}</div>
         <div class="btns"><button class="big sh2">Challenge a friend</button><div class="two"><button class="big g rt">↻ Play again</button><button class="big g nx">${g.next&&cards.some(c=>c.g.id===g.next)?"Next episode ▶":"Next game ↓"}</button></div></div>`;
       res.classList.add("on");res.querySelector(".sh2").onclick=()=>share(null);res.querySelector(".rt").onclick=()=>this.start();
