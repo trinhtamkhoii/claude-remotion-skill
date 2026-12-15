@@ -120,6 +120,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #p2 .vres{display:grid;gap:6px;min-height:0}#p2 .vres .first{margin:0;text-align:center;font-weight:800;font-size:14px;color:#3ddc84}
 #p2 .bar{position:relative;height:34px;border-radius:10px;background:#ffffff1f;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:900;font-size:14px}
 #p2 .bar i{position:absolute;left:0;top:0;bottom:0;background:#ffffff40}#p2 .bar.mine i{background:var(--ac)}#p2 .bar span,#p2 .bar b{position:relative}
+#p2 .pct{margin:0;font-weight:800;font-size:14px;opacity:.9}#p2 .big.lost{background:#fff;color:#000}
 #p2 .tz{position:absolute;inset:0;background:#000}#p2 .tz video{width:100%;height:100%;object-fit:cover;display:block}
 #p2 .p2-card::after{content:"";position:absolute;inset:0;background:linear-gradient(#000a 0%,#0000 25%,#0000 38%,#000e 78%);pointer-events:none}
 #p2 .box{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:9px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
@@ -428,7 +429,10 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
 // keyboard on desktop: ← → pick, ↑ ↓ scroll
 addEventListener("keydown",e=>{const c=cards[cur];if(!c)return;if(e.key===" "){e.preventDefault();c.run.pause(!c.el.classList.contains("paused"));return}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const o=c.el.querySelector(`.choice.on .opt[data-c="${e.key==="ArrowLeft"?"a":"b"}"]`);if(o)o.click()}});
 // ---- Part 2: the paid product. A reel links to /?p2=<story>&s=<ig|yt|fb>; the tap is a vote, then the unlock card ----
-const P2MIN=10; // votes needed before the split is shown (a split of 1-2 votes looks fake)
+const P2MIN=20; // real votes needed before any split is shown (a small split looks fake)
+let P2V=null;const P2LOST="Your side lost? See your ending.";
+async function p2Counts(f){if(f)P2V=null;if(!P2V)try{P2V=await fetch("/api/vote?poll=p2-"+P2ID).then(r=>r.ok?r.json():null)}catch(e){}return P2V}
+function p2Lead(j){const a=+(j&&j.a)||0,b=+(j&&j.b)||0,t=a+b;if(t<P2MIN||a===b)return null;const k=a>b?"a":"b";return{k,pct:Math.round(100*Math.max(a,b)/t),min:a>b?"b":"a"}} // majority side from real counts only
 let P2ALL=null,P2S=null,P2ID="";
 const p2st=()=>store.p2||(store.p2={}),p2own=id=>(W.unlocked||[]).includes("p2:"+id);
 const p2ep=()=>{const s=SRC0||store.src||"";return/^[a-z0-9]{1,8}$/.test(s)?s:"0"}; // source code for the funnel counters
@@ -449,11 +453,12 @@ async function p2Boot(id){
    <div class="p2s p2-card"><div class="tz"></div><div class="box"></div></div>
    <div class="p2s p2-wait"><div class="panel"><h2>Unlocking Part 2…</h2><p class="hook">This takes a few seconds.</p></div></div>
    <div class="p2s p2-play"><video class="pv" playsinline preload="metadata"></video><div class="ptitle"></div><button class="pbig" aria-label="Play Part 2">▶</button><p class="perr"></p></div>
-   <div class="p2s p2-end"><div class="em">🎬</div><h2>That was Part 2</h2><p class="hook endl"></p><button class="big nxt">Next story ▶</button><button class="big g shr">Share</button><button class="lnk rep">Watch again</button><button class="lnk fre">More free stories</button></div>`;
+   <div class="p2s p2-end"><div class="em">🎬</div><h2>That was Part 2</h2><p class="hook endl"></p><button class="big nxt">Next story ▶</button><button class="big lost" style="display:none"></button><button class="big g shr">Share</button><button class="lnk rep">Watch again</button><button class="lnk fre">More free stories</button></div>`;
   document.body.appendChild(el);
   el.querySelectorAll(".vo").forEach(b=>b.onclick=()=>p2Vote(b.dataset.c));
   el.querySelectorAll(".fre").forEach(b=>b.onclick=p2Close);
   el.querySelector(".nxt").onclick=p2Next;el.querySelector(".shr").onclick=()=>{track("p2_share",P2ID,p2ep());shareLink(`${S.title}: ${S.a.label} or ${S.b.label}? Vote, then see what happens next.`,`https://askfirst.now/?p2=${P2ID}&s=share`)};
+  el.querySelector(".lost").onclick=()=>{const L=p2Lead(P2V);if(L)p2Ready(L.k,true)};
   el.querySelector(".rep").onclick=()=>p2Ready((p2st()[P2ID]||{}).pick||"a",true);
   track("p2_view",id,p2ep());
   const paying=!!(new URL(location.href).searchParams.get("paid")||(store.pay&&store.pay.cs));
@@ -470,7 +475,7 @@ async function p2Vote(c){const S=P2S,s=p2st(),my=s[P2ID]||{};my.pick=c;my.branch
   if(p2own(P2ID)){p2Ready(c,true);return}
   track("p2_vote",P2ID,p2ep());document.querySelectorAll("#p2 .vo").forEach(b=>{b.disabled=true;b.classList.toggle("mine",b.dataset.c===c)});
   let j=null;try{j=await(TEAM?fetch("/api/vote?poll=p2-"+P2ID):post("/api/vote",{poll:"p2-"+P2ID,choice:c,device:store.device})).then(r=>r.ok?r.json():null)}catch(e){} // team devices only read the split, they never add a vote
-  p2Split(j,c);setTimeout(()=>{if($("#p2")&&$("#p2").dataset.s==="vote")p2Card()},1700)}
+  P2V=j;p2Split(j,c);setTimeout(()=>{if($("#p2")&&$("#p2").dataset.s==="vote")p2Card()},1700)}
 function p2Card(q){const S=P2S,my=p2st()[P2ID]||{},k=my.pick||"a",pr=p2price(),box=p2$(".box"),tz=p2$(".tz");p2set("card");if(!q)track("p2_card",P2ID,p2ep());
   tz.innerHTML="";const v=document.createElement("video");v.muted=true;v.defaultMuted=true;v.loop=true;v.autoplay=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.poster=S.still;v.src=p2url(S[k].id,true);tz.appendChild(v);v.play().catch(()=>{});
   const want=!W.loaded?"Unlock Part 2":!W.payments?"":`Unlock Part 2 · ${pr}`; // not loaded yet: a tap retries the price, then shows it
@@ -479,7 +484,8 @@ function p2Card(q){const S=P2S,my=p2st()[P2ID]||{},k=my.pick||"a",pr=p2price(),b
    ${W.loaded&&!W.payments?`<p class="fine">Payments aren't available here yet.</p>`:`<button class="big buy">${want}</button>`}
    <p class="fine">Apple Pay or card · secure checkout by Stripe · no subscription · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p><button class="lnk fre">Play the free games instead</button>`;
   box.querySelector(".chg").onclick=()=>{document.querySelectorAll("#p2 .vo").forEach(b=>{b.disabled=false;b.classList.remove("mine")});p2$(".vres").innerHTML="";p2set("vote")};
-  box.querySelector(".fre").onclick=p2Close;const b=box.querySelector(".buy");if(b)b.onclick=p2Buy}
+  box.querySelector(".fre").onclick=p2Close;const b=box.querySelector(".buy");if(b)b.onclick=p2Buy;
+  p2Counts().then(j=>{const L=p2Lead(j),pk=box.querySelector(".pickl");if(L&&pk&&!box.querySelector(".pct"))pk.insertAdjacentHTML("afterend",`<p class="pct">${L.pct}% chose <b>${esc(S[L.k].label)}</b></p>`)})}
 async function p2Buy(){const b=p2$(".buy"),my=p2st()[P2ID]||{};if(!b||b.disabled)return;
   if(!W.loaded){b.disabled=true;await wallet();p2Card(true);if(!W.loaded)toast("Couldn't load the price. Check your connection.");return}
   const p=(W.packs||[]).find(x=>x.id==="p2");if(!p||!W.payments||!my.branch){p2Card(true);return}
@@ -487,7 +493,8 @@ async function p2Buy(){const b=p2$(".buy"),my=p2st()[P2ID]||{};if(!b||b.disabled
   if(!await checkout(p,"",{story:P2ID,branch:my.branch})){await wallet();if(p2own(P2ID)){p2Ready(my.pick,false);return}b.disabled=false;b.textContent=t}}
 function p2Ready(k,auto){const S=P2S,v=p2$(".pv"),big=p2$(".pbig"),err=p2$(".perr");p2set("play");err.textContent="";p2$(".ptitle").textContent=`Part 2 · ${S.title} · ${S[k].label}`;
   const url=p2url(S[k].id),load=()=>{v.src=url;v.muted=false;err.textContent=""};
-  v.onended=()=>{track("p2_done",P2ID,p2ep());p2$(".endl").textContent=`Your pick: ${S[k].label}. ${S.title}.`;p2set("end")};
+  v.onended=()=>{track("p2_done",P2ID,p2ep());const e=p2$(".endl"),lb=p2$(".lost");e.textContent=`Your pick: ${S[k].label}. ${S.title}.`;lb.style.display="none";p2set("end");
+    p2Counts(true).then(j=>{const L=p2Lead(j);if(!L)return;e.textContent+=` ${L.pct}% chose ${S[L.k].label}.`;if(L.min===k){lb.textContent=P2LOST;lb.style.display="";lb.onclick=()=>p2Ready(L.k,true)}})};
   v.onplaying=()=>{big.style.display="none";if(v.dataset.t!==P2ID){v.dataset.t=P2ID;track("p2_play",P2ID,p2ep())}};
   v.onerror=()=>{big.style.display="flex";err.textContent="Couldn't load Part 2. Check your connection, then tap ▶ to try again."};
   v.onclick=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
