@@ -1,1 +1,10 @@
-{}
+{
+ "key-worked:send": "/feed/p2/ad7c43f127f644c0db001a9c.mp4",
+ "key-worked:send:teaser": "/feed/p2/33362e2de3e11cbbbb9e5366.mp4",
+ "key-worked:walk": "/feed/p2/4a35c4cd31382518e0fa3a29.mp4",
+ "key-worked:walk:teaser": "/feed/p2/0c327950860582b48c3ac8ef.mp4",
+ "thin-ice:crawl": "/feed/p2/8ccd98231a71ea95cb9b802b.mp4",
+ "thin-ice:crawl:teaser": "/feed/p2/34c475c070fce3bf8937ef43.mp4",
+ "thin-ice:run": "/feed/p2/c0798ba13aac742f54e8ed89.mp4",
+ "thin-ice:run:teaser": "/feed/p2/658f90a7e8e2b23e1c88da6d.mp4"
+}

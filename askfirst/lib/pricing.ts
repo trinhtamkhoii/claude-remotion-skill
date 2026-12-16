@@ -26,7 +26,8 @@ export function localCents(cents: number, m: number): number {
   return Math.max(149, Math.ceil((cents * m) / 50) * 50 - 1);
 }
 
+/** The offers on sale in this country (Part 2 and the two credit packs; the page shows at most 2 of them). */
 export function packsFor(country: string): Pack[] {
   const m = multOf(country);
-  return PACKS.map((p) => ({ ...p, cents: localCents(p.cents, m) }));
+  return PACKS.filter((p) => p.sale).map((p) => ({ ...p, cents: localCents(p.cents, m) }));
 }
