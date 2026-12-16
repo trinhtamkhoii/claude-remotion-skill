@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://askfirst.now/feed/og.png">
 <link rel="icon" href="/feed/icon.png" type="image/png"><link rel="apple-touch-icon" href="/feed/icon.png">
 <link rel="manifest" href="/feed/manifest.json">
-<link rel="preload" href="/feed/games.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="/feed/stick.js" as="script">
+<link rel="preload" href="/feed/p2.json" as="fetch" crossorigin="anonymous">
+<script>if(!/[?&]p2=/.test(location.search))document.head.insertAdjacentHTML("beforeend",'<link rel="preload" href="/feed/games.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="/feed/stick.js" as="script">')</script>
 <style>
 @font-face{font-family:Poppins;font-weight:800;src:url(/feed/fonts/Poppins-ExtraBold.ttf);font-display:swap}
 @font-face{font-family:Poppins;font-weight:900;src:url(/feed/fonts/Poppins-Black.ttf);font-display:swap}
@@ -99,8 +99,38 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tile{position:relative;aspect-ratio:3/4;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;overflow:hidden}
 .tile b{font:400 22px/1.05 Anton,Impact,sans-serif;text-transform:uppercase}.tile small{opacity:.8;font-size:12px}.tile .tg{position:absolute;top:10px;left:10px}
 .tile.soon{background:var(--s2)!important;opacity:.75}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:50;background:#fff;color:#000;font-weight:800;padding:10px 16px;border-radius:99px;display:none;max-width:90vw;text-align:center}#toast.on{display:block;animation:up .2s}
-#team{position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:60;width:8px;height:8px;border-radius:50%;background:#ffd400;pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:80;background:#fff;color:#000;font-weight:800;padding:10px 16px;border-radius:99px;display:none;max-width:90vw;text-align:center}#toast.on{display:block;animation:up .2s}
+#team{position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 6px);z-index:90;width:8px;height:8px;border-radius:50%;background:#ffd400;pointer-events:none}
+#nav #coins{display:none}
+#paybar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:90;display:none;align-items:center;gap:10px;background:#fff;color:#000;border-radius:14px;padding:10px 12px;font-weight:800;font-size:13px;line-height:1.25;box-shadow:0 6px 24px #000a}#paybar.on{display:flex}#paybar span{flex:1}#paybar button{background:#000;color:#fff;border-radius:99px;padding:8px 14px;font-weight:900;font-size:13px}
+/* Part 2: landing from a reel, vote, unlock card, player, end card */
+#p2{position:fixed;top:0;bottom:0;left:50%;width:min(100%,440px);transform:translateX(-50%);z-index:70;background:#000;display:none;flex-direction:column;overflow:hidden}#p2.on{display:flex}
+#p2 .bgb{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) brightness(.45)}
+#p2 .p2s{display:none;position:relative;flex:1;min-height:0;flex-direction:column}
+#p2[data-s=vote] .p2-vote,#p2[data-s=card] .p2-card,#p2[data-s=wait] .p2-wait,#p2[data-s=play] .p2-play,#p2[data-s=end] .p2-end{display:flex}
+#p2 .still{display:block;width:100%;flex:none;max-height:52dvh;object-fit:contain}
+#p2 .panel{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b 14%)}
+#p2 h2{font:400 36px/1.02 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;text-align:center}
+#p2 .hook{margin:0;text-align:center;opacity:.85;font-size:14px}
+#p2 .vopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#p2 .vo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:112px;padding:10px 8px;border-radius:18px;border:3px solid #111;text-align:center;transition:transform .12s,opacity .2s}
+#p2 .vo.a{background:var(--ac);color:#fff}#p2 .vo.b{background:#fff;color:#000}
+#p2 .vo b{font:400 34px/1 Anton,Impact,sans-serif}#p2 .vo span{font-weight:900;font-size:20px;text-transform:uppercase;line-height:1.05}#p2 .vo small{font-size:12px;font-weight:700;opacity:.8;line-height:1.15}
+#p2 .vo:active{transform:scale(.97)}#p2 .vo:disabled{opacity:.45}#p2 .vo.mine:disabled{opacity:1;transform:scale(1.03)}
+#p2 .vres{display:grid;gap:6px;min-height:0}#p2 .vres .first{margin:0;text-align:center;font-weight:800;font-size:14px;color:#3ddc84}
+#p2 .bar{position:relative;height:34px;border-radius:10px;background:#ffffff1f;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:900;font-size:14px}
+#p2 .bar i{position:absolute;left:0;top:0;bottom:0;background:#ffffff40}#p2 .bar.mine i{background:var(--ac)}#p2 .bar span,#p2 .bar b{position:relative}
+#p2 .tz{position:absolute;inset:0;background:#000}#p2 .tz video{width:100%;height:100%;object-fit:cover;display:block}
+#p2 .p2-card::after{content:"";position:absolute;inset:0;background:linear-gradient(#000a 0%,#0000 25%,#0000 38%,#000e 78%);pointer-events:none}
+#p2 .box{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;gap:9px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
+#p2 .box h2{font-size:52px}#p2 .pickl{margin:0;font-size:13px;opacity:.9}#p2 .meta{margin:0;font-size:15px;font-weight:800}#p2 .meta b{color:#f5b301}
+#p2 .p2-play{background:#000;align-items:center;justify-content:center}#p2 .pv{width:100%;height:100%;object-fit:contain;background:#000}
+#p2 .ptitle{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 12px);font-weight:900;font-size:13px;text-shadow:0 1px 4px #000;pointer-events:none}
+#p2 .pbig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:#000b;border:3px solid #fff;font-size:40px;padding-left:6px;display:flex;align-items:center;justify-content:center}
+#p2 .perr{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 40px);margin:0;text-align:center;font-weight:800;font-size:14px}
+#p2 .p2-wait .panel{justify-content:center;background:none}
+#p2 .p2-end{align-items:center;justify-content:center;text-align:center;padding:30px;gap:10px;background:radial-gradient(circle at 50% 30%,#ff2d5533,#000 70%)}#p2 .p2-end .big{max-width:320px}
+#p2 .em{font-size:60px;line-height:1}
 </style>
 </head>
 <body>
@@ -111,11 +141,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </div>
 <main id="feed"></main>
 <div id="scrim"></div>
-<div class="sheet" id="shop"><h4>Get credits</h4><p class="sub">Continue from where you died for <b id="ccost">10</b> credits. Or go unlimited.</p><div id="packs"></div>
+<div class="sheet" id="shop"><h4>Get credits</h4><p class="sub">Continue from where you died for <b id="ccost">10</b> credits.</p><div id="packs"></div>
   <p class="trust">🔒 Secure checkout by Stripe</p><p class="fine">One-time payments, no auto-renew. Credits never expire. <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p></div>
 <div class="sheet" id="eps"><h4>Episodes</h4><p class="sub">Survive every choice to unlock the next one.</p><div class="grid" id="epgrid"></div></div>
 <div class="sheet" id="me"></div>
-<div id="toast"></div>
+<div id="toast"></div><div id="paybar" role="status"></div>
 <nav id="nav"><button id="nHome" class="on"><i class="ic" style="--m:url(/feed/ic/home.png)"></i>Home</button><button id="nEps"><i class="ic" style="--m:url(/feed/ic/eps.png)"></i>Episodes</button><button id="coins" class="cr" aria-label="Credits"><i class="ic" style="--m:url(/feed/ic/coin.png)"></i><span><span id="cn">0</span> credits</span></button><button id="nMe"><i class="ic" style="--m:url(/feed/ic/user.png)"></i>Me</button></nav>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.5 0 5.7 3.4 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="#fff" stroke="#fff" stroke-width="1"/></symbol>
@@ -139,8 +169,9 @@ function track(e,s,ep,extra){if(TEAM)return;try{const b=JSON.stringify(Object.as
 const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
 let tT=0;function toast(t,ms=2200){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),ms)}
 // ---- traffic source (?s=reelid) ----
+let SRC0=""; // the ?s= source of THIS visit (store.src keeps the first one)
 (function(){const u=new URL(location.href),s=(u.searchParams.get("s")||"").toLowerCase(),ok=/^[a-z0-9-]{1,40}$/.test(s);
-  if(ok){u.searchParams.delete("s");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!store.src){store.src=s;save()}}track("visit",ok?s:undefined,ok?"0":undefined);
+  if(ok){SRC0=s;u.searchParams.delete("s");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!store.src){store.src=s;save()}}track("visit",ok?s:undefined,ok?"0":undefined);
   // ret1: first visit was on an earlier day (dates only, once per day)
   const d=new Date().toISOString().slice(0,10);let f={};try{f=JSON.parse(localStorage.getItem("af_seen")||"{}")}catch(e){}if(!f||typeof f!=="object")f={};
   if(!f.f)f.f=d;else if(f.f<d&&f.r!==d){f.r=d;track("ret1")}try{localStorage.setItem("af_seen",JSON.stringify(f))}catch(e){}})();
@@ -155,21 +186,23 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 $("#mute").textContent=muted?"🔇":"🔊";
 $("#mute").onclick=()=>{muted=!muted;store.muted=muted;save();$("#mute").textContent=muted?"🔇":"🔊";if(muted){if(window.speechSynthesis)speechSynthesis.cancel();const c=cards[cur];if(c)c.run.silence()}};
 // ---- wallet ----
-let W={credits:0,passUntil:0,cost:10,packs:[],loaded:false};
+let W={credits:0,passUntil:0,cost:10,packs:[],unlocked:[],loaded:false};
 const hasPass=()=>W.passUntil>Date.now();
-function coins(){$("#cn").textContent=hasPass()?"∞":W.credits}
+const coinOn=()=>!!store.coin||W.credits>0||hasPass()||(W.loaded&&!W.firstBuy); // the credits chip shows only after a first death or a purchase
+function coins(){$("#cn").textContent=hasPass()?"∞":W.credits;$("#coins").style.display=coinOn()?"flex":"none"}
 async function wallet(){try{const r=await fetch("/api/wallet?device="+store.device);if(r.ok){W=Object.assign(W,await r.json());W.loaded=true;coins();$("#ccost").textContent=W.cost}}catch(e){}}
 const usd=c=>"$"+(c/100).toFixed(2);
 function openShop(back){track("shop_open");drawShop(back);openSheet("#shop")}
 function drawShop(back,tried){const box=$("#packs");box.innerHTML="";
-  const P=W.packs||[],by=id=>P.find(p=>p.id===id),base=by("c100"),per=p=>p.cents/(p.credits+(p.bonus||0)),save=p=>base&&!p.days&&p.id!=="c100"?Math.round(100*(1-per(p)/per(base))):0;
+  const P=W.packs||[],by=id=>P.find(p=>p.id===id);
   $("#shop h4").textContent=back?"Keep your run alive":"Get credits";
-  $("#shop .sub").innerHTML=back?`Continue from where you died. A continue costs <b id="ccost">${W.cost}</b> credits. You have ${hasPass()?"∞":W.credits}.`:`A continue costs <b id="ccost">${W.cost}</b> credits. Or go unlimited.`;
-  ["first","c200","week","c500","month","c100"].map(by).filter(p=>p&&(p.id==="first"?W.firstBuy:!(p.id==="c100"&&W.firstBuy))).forEach(p=>{
-    const n=p.credits+(p.bonus||0),sv=save(p),b=document.createElement("button");b.className="pk"+(p.id==="first"?" hero":p.tag==="Most popular"?" pop":"");
-    const what=p.days?`Unlimited continues for ${p.days} days`:`${n} credits · ${Math.floor(n/W.cost)} continues${sv>=5?` · save ${sv}%`:""}`;
-    b.innerHTML=`<span>${esc(p.days?(p.days===7?"Week pass":"Month pass"):p.id==="first"?"Starter pack":p.label)}${p.tag?`<span class="t">${esc(p.id==="first"?"First purchase only":p.tag)}</span>`:""}<small>${esc(what)}</small></span><span class="pr">${usd(p.cents)}</span>`;
-    b.onclick=async()=>{const pr=b.querySelector(".pr");b.classList.add("busy");pr.textContent="Opening…";if(!await checkout(p,back)){b.classList.remove("busy");pr.textContent=usd(p.cents)}};box.appendChild(b)});
+  $("#shop .sub").innerHTML=back?`Continue from where you died. A continue costs <b id="ccost">${W.cost}</b> credits. You have ${hasPass()?"∞":W.credits}.`:`A continue costs <b id="ccost">${W.cost}</b> credits.`;
+  // at most 2 offers: Part 2 of the story the visitor voted on (if not bought yet) and the one small credit pack
+  const pend=p2pending(),offers=[];if(pend&&by("p2"))offers.push(by("p2"));const small=by(W.firstBuy?"first":"c100");if(small)offers.push(small);
+  offers.forEach((p,i)=>{const b=document.createElement("button");b.className="pk"+(i===0?" hero":"");let extra;
+    if(p.id==="p2"){extra={story:pend.id,branch:pend.branch};b.innerHTML=`<span>Part 2 · ${esc(pend.title||"")}<span class="t">One-time</span><small>Your pick plays next · about 40 s</small></span><span class="pr">${usd(p.cents)}</span>`}
+    else{const n=p.credits+(p.bonus||0);b.innerHTML=`<span>${esc(p.id==="first"?"Starter pack":p.label)}${p.tag?`<span class="t">${esc(p.id==="first"?"First purchase only":p.tag)}</span>`:""}<small>${n} credits · ${Math.floor(n/W.cost)} continues</small></span><span class="pr">${usd(p.cents)}</span>`}
+    b.onclick=async()=>{const pr=b.querySelector(".pr");b.classList.add("busy");pr.textContent="Opening…";if(!await checkout(p,back,extra)){b.classList.remove("busy");pr.textContent=usd(p.cents)}};box.appendChild(b)});
   const redraw=()=>wallet().then(()=>{if($("#shop").classList.contains("on"))drawShop(back,true)});
   if(!W.loaded){
     if(tried){box.insertAdjacentHTML("beforeend",`<button class="pk" id="shopRetry"><span>Couldn't load prices<small>Check your connection and tap to retry</small></span><span class="pr">Retry</span></button>`);$("#shopRetry").onclick=redraw}
@@ -199,18 +232,31 @@ function renderMe(){const m=$("#me"),k=streak();
    ${G.map(g=>`<div class="row"><span>${esc(g.title)}<small>Best score</small></span><b>${store.best[g.id]!=null?store.best[g.id]+"/"+g.steps.length:"—"}</b></div>`).join("")}
    <div class="row"><span>Playback speed<small>Tip: press and hold any video for 2x.</small></span><div class="spd">${SPEEDS.map(v=>`<button data-v="${v}" class="${v===spd()?"on":""}">${v}x</button>`).join("")}</div></div>
    <div class="row"><span>Sound<small>Voice and effects.</small></span><button class="sw${muted?"":" on"}" id="setSnd">${muted?"Off":"On"}</button></div>
-   <div class="row"><span>Credits<small>${hasPass()?"Unlimited pass active":W.credits+" credits"}</small></span><button class="sw on" id="setBuy">Get more</button></div>
+   ${coinOn()?`<div class="row"><span>Credits<small>${hasPass()?"Unlimited pass active":W.credits+" credits"}</small></span><button class="sw on" id="setBuy">Get more</button></div>`:""}
    <p class="fine" style="font-size:13px">Stories AI-assisted · AI voice</p>
    <p class="fine" style="font-size:13px"><a href="/feed/legal/help.html">Help</a> · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a></p>`;
   m.querySelectorAll(".spd button").forEach(b=>b.onclick=()=>{store.speed=+b.dataset.v;save();const c=cards[cur];if(c)c.run.rate();renderMe()});
-  $("#setSnd").onclick=()=>{$("#mute").click();renderMe()};$("#setBuy").onclick=()=>openShop()}
+  $("#setSnd").onclick=()=>{$("#mute").click();renderMe()};const sb=$("#setBuy");if(sb)sb.onclick=()=>openShop()}
 $("#nMe").onclick=()=>{renderMe();openSheet("#me")};
-async function checkout(p,back){track("checkout",undefined,undefined,{pack:p.id});
-  try{const r=await post("/api/credits/checkout",{device:store.device,pack:p.id,back});const j=await r.json();if(j.url){location.href=j.url;return true}toast(j.error||"Couldn't open checkout.")}catch(e){toast("No connection. Try again.")}return false}
-async function claimPaid(){const u=new URL(location.href),cs=u.searchParams.get("paid");if(!cs)return;u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);
-  for(let i=0;i<4;i++){try{const r=await post("/api/credits/claim",{session:cs});if(r.ok){await wallet();track("paid",undefined,undefined,{s:store.src||"direct"});toast("Payment done. You're ready to continue!");const m=location.hash.slice(1).match(/^([a-z0-9-]+)-(\d+)$/),ci=m?cards.findIndex(c=>c.g.id===m[1]):-1;
-        if(ci>=0&&+m[2]>=1&&+m[2]<=cards[ci].g.steps.length){history.replaceState(null,"",location.pathname+location.search);cards[ci].el.scrollIntoView();if(cur!==ci)activate(ci);cards[ci].run.offerResume(+m[2]-1)}return}}catch(e){}await new Promise(k=>setTimeout(k,1500))}
-  await wallet()}
+async function checkout(p,back,extra){track("checkout",undefined,undefined,{pack:p.id});
+  try{const r=await post("/api/credits/checkout",Object.assign({device:store.device,pack:p.id,back},extra||{}));const j=await r.json();if(j.url){location.href=j.url;return true}toast(j.error||"Couldn't open checkout.")}catch(e){toast("No connection. Try again.")}return false}
+// ---- after paying: confirm the payment with the server until the buyer has what they paid for. Never silent. ----
+const sleep=ms=>new Promise(k=>setTimeout(k,ms));
+function payMsg(t,retry){const b=$("#paybar");if(!t){b.classList.remove("on");return}b.innerHTML="<span></span>"+(retry?"<button>Retry</button>":"");b.firstChild.textContent=t;if(retry)b.querySelector("button").onclick=retry;b.classList.add("on")}
+let claiming=false;
+async function claimPaid(){const u=new URL(location.href),fresh=u.searchParams.get("paid");
+  if(fresh){u.searchParams.delete("paid");history.replaceState(null,"",u.pathname+u.search+u.hash);store.pay={cs:fresh,t:Date.now()};save()} // remembered until the server confirms it, so a reload or a closed tab loses nothing
+  const p=store.pay;if(!p||!p.cs||claiming)return;if(Date.now()-p.t>7*864e5){store.pay=null;save();return}
+  claiming=true;payMsg("Confirming your payment…");let code=0;
+  for(let i=0;i<8;i++){
+    try{const r=await post("/api/credits/claim",{session:p.cs,device:store.device});code=r.status;if(r.ok){const j=await r.json();claiming=false;await paidOk(j);return}if(r.status===400)break}catch(e){code=0}
+    await sleep(Math.min(8000,1000*2**i))}
+  claiming=false;if(code===400){store.pay=null;save()}
+  payMsg(code===400?"That payment link isn't valid.":"We couldn't confirm your payment yet. If you were charged, tap Retry. Nothing is lost.",code===400?null:()=>claimPaid())}
+async function paidOk(j){store.pay=null;save();await wallet();payMsg("");track("paid",undefined,undefined,{s:store.src||"direct"});
+  if(j.pack==="p2"&&j.story){track("p2_paid",j.story,p2ep());p2Owned(j.story,j.branch);return}
+  toast("Payment done. You're ready to continue!");const m=location.hash.slice(1).match(/^([a-z0-9-]+)-(\d+)$/),ci=m?cards.findIndex(c=>c.g.id===m[1]):-1;
+  if(ci>=0&&+m[2]>=1&&+m[2]<=cards[ci].g.steps.length){history.replaceState(null,"",location.pathname+location.search);cards[ci].el.scrollIntoView();if(cur!==ci)activate(ci);cards[ci].run.offerResume(+m[2]-1)}}
 // ---- games ----
 let G=[],STATS={},CAT="all",cards=[],cur=-1,stickP=null,gestured=false;
 const dayNo=()=>Math.floor((Date.now()+7*3600e3)/86400e3); // daily game rolls at midnight Vietnam/Thailand time
@@ -234,13 +280,13 @@ function sprite(id){if(SPR.has(id))return SPR.get(id);  // fetch + decode once; 
   p.catch(()=>SPR.delete(id));SPR.set(id,p);if(SPR.size>2)SPR.delete(SPR.keys().next().value);return p}
 // first tap unlocks audio (iOS needs a tap before any sound)
 ["touchend","click"].forEach(ev=>addEventListener(ev,()=>{const a=au();if(window.Stick&&Stick.unlock)Stick.unlock(a)},true));
-const rate=g=>{const x=STATS[g.id]||{};return x.run>=20?Math.round(100*(x.win||0)/x.run):null};
+const MINN=200,rate=g=>{const x=STATS[g.id]||{};return x.run>=MINN?Math.round(100*(x.win||0)/x.run):null}; // no percentages from a handful of plays
 function order(){let list=CAT==="all"?G.slice():G.filter(g=>g.cat===CAT);const d=daily(),want=new URL(location.href).searchParams.get("g");
   list.sort((a,b)=>(b.id===want)-(a.id===want));return list}  // series order from games.json: drama Ep1 opens the app
 function build(){if(cur>=0&&cards[cur])cards[cur].run.stop();const f=$("#feed");f.innerHTML="";cards=[];cur=-1;
   order().forEach(g=>{const el=document.createElement("section");el.className="card";f.appendChild(el);const c={g,el};c.run=new Run(c);cards.push(c)});
   const e=document.createElement("section");e.className="card endc";
-  e.innerHTML=`<div style="font-size:64px">${cards.length?"🎬":"📚"}</div><h2>${cards.length?`Episode ${Math.max(1,...G.map(g=>g.ep||1))+1}<br>is coming`:"Learn episodes<br>are coming"}</h2><p style="opacity:.8">${cards.length?"The story continues soon.":"Real-life survival stories, drawn the same way."}</p><button class="big" style="max-width:320px;margin-top:14px" onclick="${cards.length?"document.querySelector('#feed').scrollTo({top:0,behavior:'smooth'})":"document.querySelector('#tabs button').click()"}">${cards.length?"Back to the top":"Watch Episode 1"}</button>`;
+  e.innerHTML=`<div style="font-size:64px">${cards.length?"🎬":"📚"}</div><h2>${cards.length?`Episode ${Math.max(1,...G.map(g=>g.ep||1))+1}<br>is coming`:"Learn episodes<br>are coming"}</h2><p style="opacity:.8">${cards.length?"The story continues soon.":"Real-life survival stories, drawn the same way."}</p><button class="big" style="max-width:320px;margin-top:14px" onclick="${cards.length?"document.querySelector('#feed').scrollTo({top:0,behavior:'smooth'})":"document.querySelector('#tabs button').click()"}">${cards.length?"Back to the top":"Watch Episode 1"}</button><button class="big g" style="max-width:320px;margin-top:10px" onclick="track('share','coming',0);shareLink('Can you survive? Interactive drama you control. One wrong pick and it is over.','https://askfirst.now/?s=share')">Share with a friend</button>`;
   f.appendChild(e);f.scrollTop=0;observe()}
 let io=null;function observe(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const i=cards.findIndex(c=>c.el===en.target);if(i!==cur)activate(i)}}),{threshold:[.6]});
   cards.forEach(c=>io.observe(c.el));document.querySelectorAll(".endc").forEach(x=>io.observe(x))}
@@ -278,7 +324,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
   function paintDots(){dots.forEach((x,k)=>x.className=path[k]||(k===i&&alive?"now":""))}
   this.cover=()=>{this.stop();const x=STATS[g.id]||{},pc=rate(g);
     cov.innerHTML=`<div class="tag">${d?`<span class="tg d">DAILY${streak()?` · 🔥 ${streak()}`:""}</span>`:""}<span class="tg">${esc(g.cat.toUpperCase())}</span></div><h2>${esc(g.title)}</h2>${g.ep?`<div class="st">Episode ${g.ep}</div>`:""}<p>${esc(g.hook)}</p>
-      <div class="st">${pc!=null?`🔥 ${x.run} plays · only ${pc}% survive`:"New game · be one of the first to survive"}${store.best[g.id]!=null?` · your best ${store.best[g.id]}/${N}`:""}</div><button class="big">▶ Play</button>`;
+      <div class="st">${pc!=null?(pc>0?`🔥 ${x.run} plays · only ${pc}% survive`:`🔥 ${x.run} plays · nobody has survived yet`):`${N} choices · one wrong pick ends it`}${store.best[g.id]!=null?` · your best ${store.best[g.id]}/${N}`:""}</div><button class="big">▶ Play</button>`;
     cov.style.display="flex";cov.querySelector(".big").onclick=()=>{gestured=true;const a=au();if(window.Stick&&Stick.unlock)Stick.unlock(a);this.start()};
     voices(g.id).then(v=>{vox=v.map;return sprite(g.id)}).then(b=>{vbuf=b.buf;venv=b.env}).catch(()=>{});
     loadStick().then(()=>{if(alive||cov.style.display==="none")return;stopCtl();ctl=Stick.play(cv,{shots:[Object.assign({},L(g.intro)[0],{nocap:true})],scale:1.25,ui:UI},{speak:false});ctl.pause();ctl.seek(1.2);if(Stick.warm)Stick.warm(cv,{shots:L(g.intro).concat(...(g.steps||[]).map(s=>L(s.scene||s.shot)))})}).catch(()=>{})};
@@ -319,10 +365,10 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
   function flash(t){const f=document.createElement("div");f.className="flash";f.textContent=t;el.appendChild(f);setTimeout(()=>f.remove(),600)}
   const made=()=>path.filter(x=>x==="ok"||x==="c").length;
   function best(){const m=made();if(store.best[g.id]==null||m>store.best[g.id]){store.best[g.id]=m;save()}}
-  function dead(k,cpk){if(!alive)return;best();const s=g.steps[k],r=counts[k]||{},tot=(r.a||0)+(r.b||0),same=tot?Math.round(100*(r[cpk]||0)/tot):0;
+  function dead(k,cpk){if(!alive)return;best();if(!store.coin){store.coin=1;save();coins()}const s=g.steps[k],r=counts[k]||{},tot=(r.a||0)+(r.b||0),same=tot?Math.round(100*(r[cpk]||0)/tot):0;
     const free=hasPass(),can=free||W.credits>=W.cost,back=g.id+"-"+(k+1),st=!can&&W.firstBuy&&W.payments&&(W.packs||[]).find(p=>p.id==="first"),sn=st&&st.credits+(st.bonus||0);
     res.innerHTML=`<div class="em">💀</div><h2>You made it ${made()}/${N}</h2>
-      <div class="pc">${tot>=5?`${same}% of players picked this too`:"Most people fall for this one"}</div>
+      <div class="pc">${tot>=MINN?`${same}% of players picked this too`:"Most people fall for this one"}</div>
       <div class="why"><b>WHY</b>${esc(s.why)}${/^https:\/\//.test(s.src||"")?` <a class="src" href="${esc(s.src)}" target="_blank" rel="noopener">Source</a>`:""}</div>
       <div class="btns">${st?`<button class="big y co stk">⏩ Continue for ${usd(st.cents)}<small class="cs">Starter pack: ${sn} credits · ${Math.floor(sn/W.cost)} continues</small></button>`:`<button class="big y co">⏩ Continue from here · ${free?"free with pass":W.cost+" credits"}</button>`}
       <div class="two"><button class="big g rt">↻ Try again</button><button class="big g sh2">Share</button></div>${st?`<button class="lnk more">More options</button>`:""}</div>`;
@@ -337,7 +383,7 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
         else{openShop(g.id+"-"+(k+1));e.currentTarget.disabled=false}}catch(err){toast("No connection. Try again.");e.currentTarget.disabled=false}}}
   const win=()=>{best();i=N;paintDots();sfx.win();buzz([30,30,30,30,80]);track("win",g.id,0);
     seg(g.end,()=>{if(!alive)return;const pc=rate(g);
-      res.innerHTML=`<div class="em">🏆</div><h2>You survived!</h2><div class="pc">${pc!=null?`Only ${pc}% of players make it`:"You're one of the first survivors"}</div><div class="row">${rowOf()}</div>
+      res.innerHTML=`<div class="em">🏆</div><h2>You survived!</h2><div class="pc">${pc!=null&&pc>0?`Only ${pc}% of players make it`:"You're one of the first survivors"}</div><div class="row">${rowOf()}</div>
         <div class="btns"><button class="big sh2">Challenge a friend</button><div class="two"><button class="big g rt">↻ Play again</button><button class="big g nx">${g.next&&cards.some(c=>c.g.id===g.next)?"Next episode ▶":"Next game ↓"}</button></div></div>`;
       res.classList.add("on");res.querySelector(".sh2").onclick=()=>share(null);res.querySelector(".rt").onclick=()=>this.start();
       res.querySelector(".nx").onclick=()=>{const nn=g.next&&cards.find(c=>c.g.id===g.next);if(nn){track("next",nn.g.id,0);nn.el.scrollIntoView({behavior:"smooth"});setTimeout(()=>{if(!nn.el.classList.contains("playing"))nn.run.start()},700);return}const n=cards[cur+1];(n?n.el:document.querySelector(".endc")).scrollIntoView({behavior:"smooth"})}})};
@@ -381,11 +427,87 @@ function Run(c){const self=this,g=c.g,el=c.el,N=g.steps.length;let ctl=null,i=0,
 }
 // keyboard on desktop: ← → pick, ↑ ↓ scroll
 addEventListener("keydown",e=>{const c=cards[cur];if(!c)return;if(e.key===" "){e.preventDefault();c.run.pause(!c.el.classList.contains("paused"));return}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const o=c.el.querySelector(`.choice.on .opt[data-c="${e.key==="ArrowLeft"?"a":"b"}"]`);if(o)o.click()}});
+// ---- Part 2: the paid product. A reel links to /?p2=<story>&s=<ig|yt|fb>; the tap is a vote, then the unlock card ----
+const P2MIN=10; // votes needed before the split is shown (a split of 1-2 votes looks fake)
+let P2ALL=null,P2S=null,P2ID="";
+const p2st=()=>store.p2||(store.p2={}),p2own=id=>(W.unlocked||[]).includes("p2:"+id);
+const p2ep=()=>{const s=SRC0||store.src||"";return/^[a-z0-9]{1,8}$/.test(s)?s:"0"}; // source code for the funnel counters
+const p2price=()=>{const p=(W.packs||[]).find(x=>x.id==="p2");return p&&W.payments?usd(p.cents):""};
+const p2url=(b,t)=>`/api/play?story=${encodeURIComponent(P2ID)}&b=${encodeURIComponent(b)}&device=${store.device}${t?"&t=1":""}`;
+function p2pending(){let b=null;const s=p2st();for(const id in s){const e=s[id];if(e&&e.pick&&e.branch&&!p2own(id)&&(!b||e.t>b.t))b=Object.assign({id},e)}return b} // last story voted on and not bought
+async function shareLink(text,url){try{if(navigator.share){await navigator.share({title:"AskFirst",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text+"\n"+url);toast("Link copied. Paste it anywhere!")}catch(e){toast(url,4000)}}
+const p2$=s=>$("#p2 "+s),p2set=s=>{$("#p2").dataset.s=s};
+async function p2Boot(id){
+  try{P2ALL=await fetch("/feed/p2.json").then(r=>r.json())}catch(e){return false}
+  const S=P2ALL&&P2ALL[id];if(!S||!S.a||!S.b)return false;P2S=S;P2ID=id;
+  const el=document.createElement("div");el.id="p2";el.className="on";const img=(c)=>`<img class="still" src="${esc(S.still)}" alt="${esc(S.title)}: the last frame of Part 1" style="aspect-ratio:${esc(S.ar)}"${c||""}>`;
+  el.innerHTML=`<div class="bgb" style="background-image:url(${esc(S.still)})"></div>
+   <div class="p2s p2-vote">${img()}<div class="panel"><h2>${esc(S.q)}</h2><p class="hook">${esc(S.hook)}</p>
+    <div class="vopts">${["a","b"].map(c=>`<button class="vo ${c}" data-c="${c}"><b>${c.toUpperCase()}</b><span>${esc(S[c].label)}</span><small>${esc(S[c].sub)}</small></button>`).join("")}</div>
+    <div class="vres"></div><p class="fine">Animated fictional story · AI-assisted · voting is free</p><button class="lnk fre">Play the free games instead</button></div></div>
+   <div class="p2s p2-card"><div class="tz"></div><div class="box"></div></div>
+   <div class="p2s p2-wait"><div class="panel"><h2>Unlocking Part 2…</h2><p class="hook">This takes a few seconds.</p></div></div>
+   <div class="p2s p2-play"><video class="pv" playsinline preload="metadata"></video><div class="ptitle"></div><button class="pbig" aria-label="Play Part 2">▶</button><p class="perr"></p></div>
+   <div class="p2s p2-end"><div class="em">🎬</div><h2>That was Part 2</h2><p class="hook endl"></p><button class="big nxt">Next story ▶</button><button class="big g shr">Share</button><button class="lnk rep">Watch again</button><button class="lnk fre">More free stories</button></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll(".vo").forEach(b=>b.onclick=()=>p2Vote(b.dataset.c));
+  el.querySelectorAll(".fre").forEach(b=>b.onclick=p2Close);
+  el.querySelector(".nxt").onclick=p2Next;el.querySelector(".shr").onclick=()=>{track("p2_share",P2ID,p2ep());shareLink(`${S.title}: ${S.a.label} or ${S.b.label}? Vote, then see what happens next.`,`https://askfirst.now/?p2=${P2ID}&s=share`)};
+  el.querySelector(".rep").onclick=()=>p2Ready((p2st()[P2ID]||{}).pick||"a",true);
+  track("p2_view",id,p2ep());
+  const paying=!!(new URL(location.href).searchParams.get("paid")||(store.pay&&store.pay.cs));
+  if(paying)p2set("wait");else if((p2st()[id]||{}).pick)p2Card();else p2set("vote");
+  wallet().then(()=>{p2Sync();return claimPaid()});
+  return true}
+function p2Sync(){if(!$("#p2"))return;const s=$("#p2").dataset.s,my=p2st()[P2ID]||{};
+  if(p2own(P2ID)){if(s!=="play"&&s!=="end"&&my.pick&&!store.pay)p2Ready(my.pick,false)}  // already bought: one tap to play (own it, no pick yet: the A/B tap picks and plays)
+  else if(s==="card")p2Card(true)}
+function p2Split(j,pick){const a=+(j&&j.a)||0,b=+(j&&j.b)||0,t=a+b,box=p2$(".vres");
+  if(t<P2MIN){box.innerHTML=`<p class="first">Your vote is in. You're one of the first to answer.</p>`;return}
+  const pa=Math.round(100*a/t);box.innerHTML=[["a",pa],["b",100-pa]].map(([c,p])=>`<div class="bar${pick===c?" mine":""}"><i style="width:${p}%"></i><span>${c.toUpperCase()} · ${esc(P2S[c].label)}${pick===c?" · you":""}</span><b>${p}%</b></div>`).join("")}
+async function p2Vote(c){const S=P2S,s=p2st(),my=s[P2ID]||{};my.pick=c;my.branch=S[c].id;my.title=S.title;my.t=Date.now();s[P2ID]=my;save();
+  if(p2own(P2ID)){p2Ready(c,true);return}
+  track("p2_vote",P2ID,p2ep());document.querySelectorAll("#p2 .vo").forEach(b=>{b.disabled=true;b.classList.toggle("mine",b.dataset.c===c)});
+  let j=null;try{j=await(TEAM?fetch("/api/vote?poll=p2-"+P2ID):post("/api/vote",{poll:"p2-"+P2ID,choice:c,device:store.device})).then(r=>r.ok?r.json():null)}catch(e){} // team devices only read the split, they never add a vote
+  p2Split(j,c);setTimeout(()=>{if($("#p2")&&$("#p2").dataset.s==="vote")p2Card()},1700)}
+function p2Card(q){const S=P2S,my=p2st()[P2ID]||{},k=my.pick||"a",pr=p2price(),box=p2$(".box"),tz=p2$(".tz");p2set("card");if(!q)track("p2_card",P2ID,p2ep());
+  tz.innerHTML="";const v=document.createElement("video");v.muted=true;v.defaultMuted=true;v.loop=true;v.autoplay=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.preload="auto";v.poster=S.still;v.src=p2url(S[k].id,true);tz.appendChild(v);v.play().catch(()=>{});
+  const want=!W.loaded?"Unlock Part 2":!W.payments?"":`Unlock Part 2 · ${pr}`; // not loaded yet: a tap retries the price, then shows it
+  box.innerHTML=`<p class="pickl">Your pick: <b>${k.toUpperCase()} · ${esc(S[k].label)}</b> <button class="lnk chg">change</button></p><h2>Part 2</h2>
+   <p class="meta">~40 s · your pick plays next${pr?` · <b>${esc(pr)}</b>`:""} · one-time</p>
+   ${W.loaded&&!W.payments?`<p class="fine">Payments aren't available here yet.</p>`:`<button class="big buy">${want}</button>`}
+   <p class="fine">Apple Pay or card · secure checkout by Stripe · no subscription · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p><button class="lnk fre">Play the free games instead</button>`;
+  box.querySelector(".chg").onclick=()=>{document.querySelectorAll("#p2 .vo").forEach(b=>{b.disabled=false;b.classList.remove("mine")});p2$(".vres").innerHTML="";p2set("vote")};
+  box.querySelector(".fre").onclick=p2Close;const b=box.querySelector(".buy");if(b)b.onclick=p2Buy}
+async function p2Buy(){const b=p2$(".buy"),my=p2st()[P2ID]||{};if(!b||b.disabled)return;
+  if(!W.loaded){b.disabled=true;await wallet();p2Card(true);if(!W.loaded)toast("Couldn't load the price. Check your connection.");return}
+  const p=(W.packs||[]).find(x=>x.id==="p2");if(!p||!W.payments||!my.branch){p2Card(true);return}
+  track("p2_buy",P2ID,p2ep());b.disabled=true;const t=b.textContent;b.textContent="Opening checkout…";
+  if(!await checkout(p,"",{story:P2ID,branch:my.branch})){await wallet();if(p2own(P2ID)){p2Ready(my.pick,false);return}b.disabled=false;b.textContent=t}}
+function p2Ready(k,auto){const S=P2S,v=p2$(".pv"),big=p2$(".pbig"),err=p2$(".perr");p2set("play");err.textContent="";p2$(".ptitle").textContent=`Part 2 · ${S.title} · ${S[k].label}`;
+  const url=p2url(S[k].id),load=()=>{v.src=url;v.muted=false;err.textContent=""};
+  v.onended=()=>{track("p2_done",P2ID,p2ep());p2$(".endl").textContent=`Your pick: ${S[k].label}. ${S.title}.`;p2set("end")};
+  v.onplaying=()=>{big.style.display="none";if(v.dataset.t!==P2ID){v.dataset.t=P2ID;track("p2_play",P2ID,p2ep())}};
+  v.onerror=()=>{big.style.display="flex";err.textContent="Couldn't load Part 2. Check your connection, then tap ▶ to try again."};
+  v.onclick=()=>{v.paused?v.play().catch(()=>{}):v.pause()};
+  big.onclick=()=>{if(v.error||!v.src)load();v.play().catch(()=>{err.textContent="Tap ▶ again to play."})};
+  load();big.style.display="flex";if(auto)v.play().catch(()=>{})} // without a tap the browser may block it: the big ▶ stays
+function p2Owned(story,branch){
+  if(!P2S||story!==P2ID){toast("Payment done. Open askfirst.now/?p2="+story+" to watch Part 2.",7000);return}
+  const s=p2st(),my=s[P2ID]||{},k=my.pick==="a"||my.pick==="b"?my.pick:P2S.a.id===branch?"a":P2S.b.id===branch?"b":"a"; /* the pick made on this device wins: the unlock is for the whole story */ my.pick=k;my.branch=P2S[k].id;my.title=P2S.title;my.t=Date.now();s[P2ID]=my;save();p2Ready(k,true)}
+function p2Next(){const ids=Object.keys(P2ALL||{}),i=ids.indexOf(P2ID);track("p2_next",P2ID,p2ep());
+  for(let j=1;j<ids.length;j++){const n=ids[(i+j)%ids.length];if(!p2own(n)){location.href="/?p2="+n+"&s=next";return}}p2Close()}  // all bought: back to the free games
+function p2Close(){const u=new URL(location.href);u.searchParams.delete("p2");history.replaceState(null,"",u.pathname+u.search+u.hash);const e=$("#p2");if(e){const v=e.querySelector(".pv");if(v)v.pause();e.remove()}bootFeed()}
 // ---- boot ----
-(async()=>{try{const [gj,st]=await Promise.all([fetch("/feed/games.json").then(r=>r.json()),fetch("/api/feed").then(r=>r.ok?r.json():{}).catch(()=>({}))]);G=gj.games.some(g=>g.ep)?gj.games.filter(g=>g.ep):gj.games;STATS=st||{}}catch(e){toast("Couldn't load games. Pull to refresh.",5000);return}
+let fed=false;
+async function bootFeed(){if(fed)return;fed=true;
+  try{const [gj,st]=await Promise.all([fetch("/feed/games.json").then(r=>r.json()),fetch("/api/feed").then(r=>r.ok?r.json():{}).catch(()=>({}))]);G=gj.games.some(g=>g.ep)?gj.games.filter(g=>g.ep):gj.games;STATS=st||{}}catch(e){fed=false;toast("Couldn't load games. Pull to refresh.",5000);return}
   build();wallet().then(claimPaid);loadStick().catch(()=>{});
   const h=location.hash.slice(1).match(/^([a-z0-9-]+)-\d+$/);if(h){const i=cards.findIndex(c=>c.g.id===h[1]);if(i>0)cards[i].el.scrollIntoView()}
-  if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})})();
+  if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}
+const P2Q=(new URL(location.href).searchParams.get("p2")||"").toLowerCase();
+(async()=>{if(/^[a-z0-9-]{1,40}$/.test(P2Q)&&await p2Boot(P2Q))return;bootFeed()})();
 </script>
 </body>
 </html>

@@ -1,0 +1,20 @@
+{
+ "thin-ice": {
+  "title": "Thin Ice",
+  "q": "What do you do?",
+  "hook": "The ice just broke. Your best friend is in the water.",
+  "still": "/feed/p2/thin-ice_last.jpg",
+  "ar": "1080/1250",
+  "a": { "id": "crawl", "label": "Crawl", "sub": "The ice may take you both" },
+  "b": { "id": "run", "label": "Run", "sub": "Do her sleeves freeze in time?" }
+ },
+ "key-worked": {
+  "title": "The Key Worked",
+  "q": "Send or walk?",
+  "hook": "The lockbox opened. Now she wants a deposit before you have even met.",
+  "still": "/feed/p2/key-worked_last.jpg",
+  "ar": "1080/1400",
+  "a": { "id": "send", "label": "Send", "sub": "Sleep here" },
+  "b": { "id": "walk", "label": "Walk", "sub": "Sleep in the car" }
+ }
+}
