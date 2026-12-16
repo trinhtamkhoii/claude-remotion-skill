@@ -442,12 +442,12 @@ function p2pending(){let b=null;const s=p2st();for(const id in s){const e=s[id];
 async function shareLink(text,url){try{if(navigator.share){await navigator.share({title:"AskFirst",text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text+"\n"+url);toast("Link copied. Paste it anywhere!")}catch(e){toast(url,4000)}}
 const p2$=s=>$("#p2 "+s),p2set=s=>{$("#p2").dataset.s=s};
-async function p2Boot(id){
+async function p2Boot(id,note){
   try{P2ALL=await fetch("/feed/p2.json").then(r=>r.json())}catch(e){return false}
   const S=P2ALL&&P2ALL[id];if(!S||!S.a||!S.b)return false;P2S=S;P2ID=id;
   const el=document.createElement("div");el.id="p2";el.className="on";const img=(c)=>`<img class="still" src="${esc(S.still)}" alt="${esc(S.title)}: the last frame of Part 1" style="aspect-ratio:${esc(S.ar)}"${c||""}>`;
   el.innerHTML=`<div class="bgb" style="background-image:url(${esc(S.still)})"></div>
-   <div class="p2s p2-vote">${img()}<div class="panel"><h2>${esc(S.q)}</h2><p class="hook">${esc(S.hook)}</p>
+   <div class="p2s p2-vote">${img()}<div class="panel">${note?`<p class="pct">${esc(note)}</p>`:""}<h2>${esc(S.q)}</h2><p class="hook">${esc(S.hook)}</p>
     <div class="vopts">${["a","b"].map(c=>`<button class="vo ${c}" data-c="${c}"><b>${c.toUpperCase()}</b><span>${esc(S[c].label)}</span><small>${esc(S[c].sub)}</small></button>`).join("")}</div>
     <div class="vres"></div><p class="fine">Animated fictional story · AI-assisted · voting is free</p><button class="lnk fre">Play the free games instead</button></div></div>
    <div class="p2s p2-card"><div class="tz"></div><div class="box"></div></div>
@@ -513,8 +513,12 @@ async function bootFeed(){if(fed)return;fed=true;
   build();wallet().then(claimPaid);loadStick().catch(()=>{});
   const h=location.hash.slice(1).match(/^([a-z0-9-]+)-\d+$/);if(h){const i=cards.findIndex(c=>c.g.id===h[1]);if(i>0)cards[i].el.scrollIntoView()}
   if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}
-const P2Q=(new URL(location.href).searchParams.get("p2")||"").toLowerCase();
-(async()=>{if(/^[a-z0-9-]{1,40}$/.test(P2Q)&&await p2Boot(P2Q))return;bootFeed()})();
+const P2Q0=(new URL(location.href).searchParams.get("p2")||"").toLowerCase();
+// Learn lane: ?s=igl, or an Instagram referrer with no other source, opens on the Key Worked Part 2 card. A story with no Part 2 yet (rent-money) points to Key Worked instead of a dead end.
+const P2STUB={"rent-money":"Rent Money Part 2 is coming. Your side lost? Here is another story where you decide."},
+ LRN=!P2Q0&&!location.hash&&(SRC0==="igl"||(!SRC0&&/(^|\.)instagram\.com$/.test((()=>{try{return new URL(document.referrer).hostname}catch(e){return""}})()))),
+ P2Q=P2STUB[P2Q0]||LRN?"key-worked":P2Q0;
+(async()=>{if(/^[a-z0-9-]{1,40}$/.test(P2Q)&&await p2Boot(P2Q,P2STUB[P2Q0]))return;bootFeed()})();
 </script>
 </body>
 </html>
