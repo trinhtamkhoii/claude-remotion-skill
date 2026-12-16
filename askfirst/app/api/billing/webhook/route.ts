@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { claimSession, syncSub } from "@/lib/credits";
-import { WALLET_RE, endSub } from "@/lib/wallet";
-import { getRedis } from "@/lib/redis";
+import { claimSession } from "@/lib/credits";
 import { stripe, verifyWebhook } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -11,8 +9,8 @@ type StripeEvent = { id: string; type: string; data: { object: Record<string, un
 const EVENT_ID = /^evt_[A-Za-z0-9]+$/;
 
 /**
- * Stripe tells us when a credits / Unlimited pass payment completes, when a subscription is paid or renews
- * (invoice.paid), and when it ends (customer.subscription.deleted).
+ * Stripe tells us when a Checkout payment completes (checkout.session.completed, and checkout.session.async_payment_succeeded for slow methods). This is the safety net behind the page:
+ * even if the buyer closes the tab before the page confirms the payment, the purchase is still given to them here.
  * With STRIPE_WEBHOOK_SECRET set we check Stripe's signature. Without it we don't trust the body at all:
  * we take only the event ID and fetch that event from Stripe with our secret key, so only real events count.
  */
@@ -40,37 +38,13 @@ export async function POST(req: Request) {
 
   const obj = event.data.object;
   try {
-    if (event.type === "checkout.session.completed" && typeof obj.id === "string") {
-      await claimSession(obj.id); // credits / Unlimited pass / first subscription period (idempotent)
-    } else if (event.type === "invoice.paid") {
-      await invoicePaid(obj);
-    } else if (event.type === "customer.subscription.deleted" && typeof obj.id === "string") {
-      const w = (obj.metadata as Record<string, string> | undefined)?.wallet;
-      if (w && WALLET_RE.test(w)) await endSub(w, obj.id);
+    // "completed" arrives paid for cards and wallets; slow methods (bank debit) arrive unpaid and then send "async_payment_succeeded".
+    if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && typeof obj.id === "string") {
+      await claimSession(obj.id); // idempotent: gives the credits or the Part 2 unlock once, and does nothing while it is still unpaid
     }
   } catch (err) {
     console.error("webhook error", err);
-    return NextResponse.json({ error: "failed" }, { status: 500 });
+    return NextResponse.json({ error: "failed" }, { status: 500 }); // Stripe retries
   }
   return NextResponse.json({ received: true });
-}
-
-type Invoice = {
-  id?: string;
-  amount_paid?: number;
-  subscription?: string | null; // API versions before 2025-03-31
-  parent?: { subscription_details?: { subscription?: string } | null } | null;
-  lines?: { data?: { period?: { end?: number } }[] };
-};
-
-/** A subscription invoice was paid (first period or a renewal): extend the pass to the period end. */
-async function invoicePaid(obj: Record<string, unknown>) {
-  const inv = obj as Invoice;
-  const subId = inv.parent?.subscription_details?.subscription || inv.subscription;
-  if (typeof subId !== "string") return;
-  const end = Math.max(0, ...(inv.lines?.data || []).map((l) => l.period?.end || 0));
-  const r = await syncSub(subId, end);
-  if (r.ok && inv.id && (await getRedis()?.set(`paid:${inv.id}`, r.wallet!, { nx: true }))) {
-    await getRedis()?.incrby("stat:revenue_cents", inv.amount_paid || 0);
-  }
 }
