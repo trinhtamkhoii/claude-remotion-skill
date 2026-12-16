@@ -6,5 +6,9 @@
  "thin-ice:crawl": "/feed/p2/8ccd98231a71ea95cb9b802b.mp4",
  "thin-ice:crawl:teaser": "/feed/p2/34c475c070fce3bf8937ef43.mp4",
  "thin-ice:run": "/feed/p2/c0798ba13aac742f54e8ed89.mp4",
- "thin-ice:run:teaser": "/feed/p2/658f90a7e8e2b23e1c88da6d.mp4"
+ "thin-ice:run:teaser": "/feed/p2/658f90a7e8e2b23e1c88da6d.mp4",
+ "toll-text:check": "/feed/p2/3c17f93d3fb1af68c3c8ec32.mp4",
+ "toll-text:check:teaser": "/feed/p2/1b16167b327c709ea07f821b.mp4",
+ "toll-text:pay": "/feed/p2/099ae5cb18f7e747c9350468.mp4",
+ "toll-text:pay:teaser": "/feed/p2/6861263205d08f23ac4a9515.mp4"
 }
