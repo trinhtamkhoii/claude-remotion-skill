@@ -158,3 +158,8 @@ export async function grant(w: string, pack: Pack, sessionId: string, paidCents:
   if (won && paidCents > 0) await tally(pack, unlockKey ? unlockKey.slice(3) : ""); // a free (100%-off test code) claim is not a sale
   return won;
 }
+
+/** Back-compat for app/api/ref (production-only route). */
+export async function addCredits(w: string, n: number): Promise<void> {
+  if (n > 0) await getRedis()?.incrby(k(w).bal, n);
+}

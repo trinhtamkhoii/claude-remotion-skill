@@ -1,7 +1,13 @@
 /** Feature switch: payments turn on when STRIPE_SECRET_KEY is set in Vercel. */
 export const config = {
+  googleLogin: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
   billing: Boolean(process.env.STRIPE_SECRET_KEY),
 };
+
+/** Same-site redirect target only (used by the Google login routes). */
+export function safeNext(next: unknown): string {
+  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+}
 
 export function originOf(req: Request): string {
   return process.env.APP_URL?.replace(/\/$/, "") || new URL(req.url).origin;
