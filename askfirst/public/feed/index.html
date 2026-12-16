@@ -137,7 +137,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <body>
 <div id="top">
   <span style="width:42px"></span>
-  <nav id="tabs" role="tablist"><button data-c="all" class="on">For You</button><button data-c="drama">Drama</button><button data-c="learn">Learn</button></nav>
+  <nav id="tabs" role="tablist"><button data-c="all" class="on">For You</button><button data-c="drama">Drama</button><button data-c="learn">Learn</button><button data-c="pets">Pets</button></nav>
   <button class="chip" id="mute" aria-label="Sound">🔊</button>
 </div>
 <main id="feed"></main>
@@ -284,7 +284,9 @@ function sprite(id){if(SPR.has(id))return SPR.get(id);  // fetch + decode once; 
 const MINN=200,rate=g=>{const x=STATS[g.id]||{};return x.run>=MINN?Math.round(100*(x.win||0)/x.run):null}; // no percentages from a handful of plays
 function order(){let list=CAT==="all"?G.slice():G.filter(g=>g.cat===CAT);const d=daily(),want=new URL(location.href).searchParams.get("g");
   list.sort((a,b)=>(b.id===want)-(a.id===want));return list}  // series order from games.json: drama Ep1 opens the app
+const PETS=[["Tinsel","Pull it out, or leave it?","y3lPg2LAVkM"],["Through the Ice","Crawl out to her, or wait on shore?","GSQ3pRshPi0"],["The Lily","Watch her, or drive to the vet?","xkj5ZAyUO7M"],["The Gum","Stay and watch him, or leave now for the vet?","fByUqX-bPXQ"]];
 function build(){if(cur>=0&&cards[cur])cards[cur].run.stop();const f=$("#feed");f.innerHTML="";cards=[];cur=-1;
+  if(CAT==="pets"){PETS.forEach(([t,q,y])=>{const e=document.createElement("section");e.className="card";e.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px";e.innerHTML=`<div style="font-size:56px">🐾</div><h2>${esc(t)}</h2><p style="opacity:.85;font-size:18px">${esc(q)}</p><a class="big" style="max-width:320px;margin-top:14px;display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/shorts/${y}">Watch the Short</a><p class="fine" style="opacity:.6;margin-top:10px">Animated fictional story · AI-assisted</p>`;f.appendChild(e)});f.scrollTop=0;return}
   order().forEach(g=>{const el=document.createElement("section");el.className="card";f.appendChild(el);const c={g,el};c.run=new Run(c);cards.push(c)});
   const e=document.createElement("section");e.className="card endc";
   e.innerHTML=`<div style="font-size:64px">${cards.length?"🎬":"📚"}</div><h2>${cards.length?`Episode ${Math.max(1,...G.map(g=>g.ep||1))+1}<br>is coming`:"Learn episodes<br>are coming"}</h2><p style="opacity:.8">${cards.length?"The story continues soon.":"Real-life survival stories, drawn the same way."}</p><button class="big" style="max-width:320px;margin-top:14px" onclick="${cards.length?"document.querySelector('#feed').scrollTo({top:0,behavior:'smooth'})":"document.querySelector('#tabs button').click()"}">${cards.length?"Back to the top":"Watch Episode 1"}</button><button class="big g" style="max-width:320px;margin-top:10px" onclick="track('share','coming',0);shareLink('Can you survive? Interactive drama you control. One wrong pick and it is over.','https://askfirst.now/?s=share')">Share with a friend</button>`;
@@ -518,7 +520,7 @@ const P2Q0=(new URL(location.href).searchParams.get("p2")||"").toLowerCase();
 const P2STUB={"rent-money":"Rent Money Part 2 is coming. Your side lost? Here is another story where you decide."},
  LRN=!P2Q0&&!location.hash&&(SRC0==="igl"||(!SRC0&&/(^|\.)instagram\.com$/.test((()=>{try{return new URL(document.referrer).hostname}catch(e){return""}})()))),
  P2Q=P2STUB[P2Q0]||LRN?"key-worked":P2Q0;
-if(LRN){CAT="learn";document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.c==="learn"))}
+{const T=LRN?"learn":SRC0==="igp"?"pets":"";if(T){CAT=T;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.c===T))}}
 (async()=>{if(/^[a-z0-9-]{1,40}$/.test(P2Q)&&await p2Boot(P2Q,P2STUB[P2Q0]))return;bootFeed()})();
 </script>
 </body>
