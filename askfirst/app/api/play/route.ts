@@ -1,20 +1,23 @@
 import { NextResponse } from "next/server";
 import { MEDIA } from "@/lib/media";
-import { canWatch, DEV_RE, KEY_RE } from "@/lib/wallet";
-
-import { walletFor } from "@/lib/viewer";
+import { BRANCH_RE, STORY_RE, unlockKey } from "@/lib/part2";
+import { DEV_RE, owns, walletOf } from "@/lib/wallet";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GET /api/play?key=silent-wife:4&b=a&device=... -> redirect to the episode file (branch a or b) if this device may watch it. */
+/**
+ * GET /api/play?story=thin-ice&b=crawl&device=...        -> the full Part 2 clip, only if this device unlocked the story (else 402)
+ * GET /api/play?story=thin-ice&b=crawl&device=...&t=1    -> the 6 s teaser, free
+ * Redirects to the clip's real (unguessable) file name from lib/media.json.
+ */
 export async function GET(req: Request) {
   const u = new URL(req.url);
-  const key = u.searchParams.get("key") || "", device = u.searchParams.get("device") || "";
-  if (!KEY_RE.test(key) || !DEV_RE.test(device)) return NextResponse.json({ error: "bad request" }, { status: 400 });
-  const b = u.searchParams.get("b") === "b" ? "b" : "a";
-  const src = MEDIA[`${key}:${b}`] || MEDIA[`${key}:a`] || MEDIA[key];
+  const story = u.searchParams.get("story") || "", branch = u.searchParams.get("b") || "", device = u.searchParams.get("device") || "";
+  if (!STORY_RE.test(story) || !BRANCH_RE.test(branch) || !DEV_RE.test(device)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  const teaser = u.searchParams.get("t") === "1";
+  const src = MEDIA[`${story}:${branch}${teaser ? ":teaser" : ""}`];
   if (!src) return NextResponse.json({ error: "not found" }, { status: 404 });
-  if (!(await canWatch(await walletFor(device), key))) return NextResponse.json({ error: "locked" }, { status: 402 });
+  if (!teaser && !(await owns(walletOf(device), unlockKey(story)))) return NextResponse.json({ error: "locked" }, { status: 402 });
   return NextResponse.redirect(new URL(src, u.origin), { status: 302, headers: { "Cache-Control": "private, no-store" } });
 }
