@@ -288,7 +288,7 @@ function build(){if(cur>=0&&cards[cur])cards[cur].run.stop();const f=$("#feed");
   order().forEach(g=>{const el=document.createElement("section");el.className="card";f.appendChild(el);const c={g,el};c.run=new Run(c);cards.push(c)});
   const e=document.createElement("section");e.className="card endc";
   e.innerHTML=`<div style="font-size:64px">${cards.length?"🎬":"📚"}</div><h2>${cards.length?`Episode ${Math.max(1,...G.map(g=>g.ep||1))+1}<br>is coming`:"Learn episodes<br>are coming"}</h2><p style="opacity:.8">${cards.length?"The story continues soon.":"Real-life survival stories, drawn the same way."}</p><button class="big" style="max-width:320px;margin-top:14px" onclick="${cards.length?"document.querySelector('#feed').scrollTo({top:0,behavior:'smooth'})":"document.querySelector('#tabs button').click()"}">${cards.length?"Back to the top":"Watch Episode 1"}</button><button class="big g" style="max-width:320px;margin-top:10px" onclick="track('share','coming',0);shareLink('Can you survive? Interactive drama you control. One wrong pick and it is over.','https://askfirst.now/?s=share')">Share with a friend</button>`;
-  f.appendChild(e);f.scrollTop=0;observe()}
+  if(!cards.length)f.appendChild(e);f.scrollTop=0;observe()}
 let io=null;function observe(){if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){const i=cards.findIndex(c=>c.el===en.target);if(i!==cur)activate(i)}}),{threshold:[.6]});
   cards.forEach(c=>io.observe(c.el));document.querySelectorAll(".endc").forEach(x=>io.observe(x))}
 function activate(i){if(cur>=0&&cards[cur])cards[cur].run.stop();cur=i;if(i<0||cards[i].el.classList.contains("playing"))return;const r=cards[i].run;r.cover();if(gestured)r.start()}
@@ -518,6 +518,7 @@ const P2Q0=(new URL(location.href).searchParams.get("p2")||"").toLowerCase();
 const P2STUB={"rent-money":"Rent Money Part 2 is coming. Your side lost? Here is another story where you decide."},
  LRN=!P2Q0&&!location.hash&&(SRC0==="igl"||(!SRC0&&/(^|\.)instagram\.com$/.test((()=>{try{return new URL(document.referrer).hostname}catch(e){return""}})()))),
  P2Q=P2STUB[P2Q0]||LRN?"key-worked":P2Q0;
+if(LRN){CAT="learn";document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.c==="learn"))}
 (async()=>{if(/^[a-z0-9-]{1,40}$/.test(P2Q)&&await p2Boot(P2Q,P2STUB[P2Q0]))return;bootFeed()})();
 </script>
 </body>
