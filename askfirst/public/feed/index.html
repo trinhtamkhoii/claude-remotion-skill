@@ -484,10 +484,15 @@ function p2Card(q){const S=P2S,my=p2st()[P2ID]||{},k=my.pick||"a",pr=p2price(),b
   box.innerHTML=`<p class="pickl">Your pick: <b>${k.toUpperCase()} · ${esc(S[k].label)}</b> <button class="lnk chg">change</button></p><h2>Part 2</h2>
    <p class="meta">~40 s · your pick plays next${pr?` · <b>${esc(pr)}</b>`:""} · one-time</p>
    ${W.loaded&&!W.payments?`<p class="fine">Payments aren't available here yet.</p>`:`<button class="big buy">${want}</button>`}
-   <p class="fine">Apple Pay or card · secure checkout by Stripe · no subscription · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p><button class="lnk fre">Play the free games instead</button>`;
+   <p class="fine">${pr?`One-time ${esc(pr)}, no subscription`:"One-time, no subscription"} · Secure checkout by Stripe · <a href="/feed/legal/terms.html">Terms</a> · <a href="/feed/legal/privacy.html">Privacy</a> · <a href="/feed/legal/help.html">Help</a></p><button class="lnk fre">Play the free games instead</button>`;
   box.querySelector(".chg").onclick=()=>{document.querySelectorAll("#p2 .vo").forEach(b=>{b.disabled=false;b.classList.remove("mine")});p2$(".vres").innerHTML="";p2set("vote")};
   box.querySelector(".fre").onclick=p2Close;const b=box.querySelector(".buy");if(b)b.onclick=p2Buy;
-  p2Counts().then(j=>{const L=p2Lead(j),pk=box.querySelector(".pickl");if(L&&pk&&!box.querySelector(".pct"))pk.insertAdjacentHTML("afterend",`<p class="pct">${L.pct}% chose <b>${esc(S[L.k].label)}</b></p>`)})}
+  p2Counts().then(j=>{const L=p2Lead(j),pk=box.querySelector(".pickl");if(!L||!pk||box.querySelector(".pct"))return;
+    pk.insertAdjacentHTML("afterend",`<p class="pct">${L.pct}% chose <b>${esc(S[L.k].label)}</b></p>`);
+    // the move: the majority ending is free, the other ending is the unlock
+    const bu=box.querySelector(".buy"),fr=document.createElement("button");fr.className="big fr";fr.textContent=L.k===k?"Watch your ending · free":`Watch the ${S[L.k].label} ending · free`;fr.onclick=()=>p2Ready(L.k,true);
+    box.querySelector(".meta").after(fr);
+    if(bu&&L.k===k){bu.textContent=`See the other ending${pr?` · ${pr}`:""}`;bu.onclick=()=>{const m=p2st()[P2ID]||{};m.pick=L.min;m.branch=S[L.min].id;p2st()[P2ID]=m;save();p2Buy()}}})}
 async function p2Buy(){const b=p2$(".buy"),my=p2st()[P2ID]||{};if(!b||b.disabled)return;
   if(!W.loaded){b.disabled=true;await wallet();p2Card(true);if(!W.loaded)toast("Couldn't load the price. Check your connection.");return}
   const p=(W.packs||[]).find(x=>x.id==="p2");if(!p||!W.payments||!my.branch){p2Card(true);return}
@@ -516,10 +521,11 @@ async function bootFeed(){if(fed)return;fed=true;
   const h=location.hash.slice(1).match(/^([a-z0-9-]+)-\d+$/);if(h){const i=cards.findIndex(c=>c.g.id===h[1]);if(i>0)cards[i].el.scrollIntoView()}
   if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}
 const P2Q0=(new URL(location.href).searchParams.get("p2")||"").toLowerCase();
-// Learn lane: ?s=igl, or an Instagram referrer with no other source, opens on the Key Worked Part 2 card. A story with no Part 2 yet (rent-money) points to Key Worked instead of a dead end.
+// Learn lane: ?s=igl, ?s=fb, or an Instagram referrer with no other source, opens on the newest scam story (P2NEW). A story with no Part 2 yet (rent-money) points to Key Worked instead of a dead end.
+const P2NEW="toll-text"; // newest scam story: ?s=igl / ?s=fb open straight on its choice
 const P2STUB={"rent-money":"Rent Money Part 2 is coming. Your side lost? Here is another story where you decide."},
- LRN=!P2Q0&&!location.hash&&(SRC0==="igl"||(!SRC0&&/(^|\.)instagram\.com$/.test((()=>{try{return new URL(document.referrer).hostname}catch(e){return""}})()))),
- P2Q=P2STUB[P2Q0]||LRN?"key-worked":P2Q0;
+ LRN=!P2Q0&&!location.hash&&(SRC0==="igl"||SRC0==="fb"||(!SRC0&&/(^|\.)instagram\.com$/.test((()=>{try{return new URL(document.referrer).hostname}catch(e){return""}})()))),
+ P2Q=P2STUB[P2Q0]||LRN?P2NEW:P2Q0;
 {const T=LRN?"learn":SRC0==="igp"?"pets":"";if(T){CAT=T;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.c===T))}}
 (async()=>{if(/^[a-z0-9-]{1,40}$/.test(P2Q)&&await p2Boot(P2Q,P2STUB[P2Q0]))return;bootFeed()})();
 </script>
