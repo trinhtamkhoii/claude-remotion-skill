@@ -16,5 +16,15 @@
   "ar": "1080/1400",
   "a": { "id": "send", "label": "Send", "sub": "Sleep here" },
   "b": { "id": "walk", "label": "Walk", "sub": "Sleep in the car" }
+ },
+ "toll-text": {
+  "title": "Toll Text",
+  "q": "Pay or check?",
+  "hook": "The text says pay $7 in two hours or it becomes $50. Your coworker already paid.",
+  "still": "/feed/p2/toll-text_last.jpg",
+  "ar": "1080/1400",
+  "src": "FTC - Toll Text Scams, consumer.ftc.gov",
+  "a": { "id": "pay", "label": "Pay", "sub": "Only $6.99, done" },
+  "b": { "id": "check", "label": "Check", "sub": "Costs 10 minutes" }
  }
 }
