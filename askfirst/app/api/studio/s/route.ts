@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getRedis } from "@/lib/redis";
+import gallery from "@/lib/concept-gallery.json";
 import { get as blobGet, put as blobPut } from "@vercel/blob";
 import {
-  CONCEPTS, CREDITS_PER_REEL, addTask, claim, gateState, getJob, getTask, isOwner, isPipeline, loadAll, makeSession, newDeviceCode, newId, openTasks, productFromLink, put, saveJob, saveRules, saveTask, syncStore, today,
+  CONCEPTS, CREDITS_PER_REEL, addOrder, addTask, claim, gateState, getJob, getTask, isOwner, isPipeline, loadAll, makeSession, newDeviceCode, newId, openTasks, productFromLink, put, saveJob, saveRules, saveTask, syncStore, today,
   type Job, type Plan,
 } from "@/lib/organic";
 
@@ -24,6 +25,20 @@ const num = (v: unknown, max: number) => { const n = Number(v); return Number.is
 const cookie = (req: Request) => /(?:^|;\s*)af_s=([^;]+)/.exec(req.headers.get("cookie") || "")?.[1];
 type Body = Record<string, unknown>;
 
+/** Streams one blob as MP4 with Range support (iOS Safari needs 206). Callers decide who may see it. */
+async function streamBlob(req: Request, path: string, cache: string) {
+  const f = await blobGet(path, { access: ACCESS }).catch(() => null);
+  if (!f || f.statusCode !== 200 || !f.stream) return bad("no video", 404);
+  const buf = Buffer.from(await new Response(f.stream).arrayBuffer()), n = buf.length;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+  const h: Record<string, string> = { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": cache };
+  if (m && (m[1] || m[2])) {
+    const a0 = m[1] ? Math.min(Number(m[1]), n - 1) : Math.max(0, n - Number(m[2])), b0 = m[1] && m[2] ? Math.min(Number(m[2]), n - 1) : n - 1;
+    return new Response(new Uint8Array(buf.subarray(a0, b0 + 1)), { status: 206, headers: { ...h, "content-range": `bytes ${a0}-${b0}/${n}`, "content-length": String(b0 - a0 + 1) } });
+  }
+  return new Response(new Uint8Array(buf), { headers: { ...h, "content-length": String(n) } });
+}
+
 export async function GET(req: Request) {
   const a = new URL(req.url).searchParams.get("a");
   if (a === "auth") return out({ gate: await gateState(), owner: await isOwner(cookie(req)) });
@@ -40,16 +55,16 @@ export async function GET(req: Request) {
     const u = new URL(req.url);
     const j = await getJob(str(u.searchParams.get("id"), 40));
     if (!j?.blob) return bad("no video", 404);
-    const f = await blobGet(j.blob, { access: ACCESS }).catch(() => null);
-    if (!f || f.statusCode !== 200 || !f.stream) return bad("no video", 404);
-    const buf = Buffer.from(await new Response(f.stream).arrayBuffer()), n = buf.length;
-    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
-    const h: Record<string, string> = { "content-type": "video/mp4", "accept-ranges": "bytes", "cache-control": "private, max-age=3600" };
-    if (m && (m[1] || m[2])) {
-      const a0 = m[1] ? Math.min(Number(m[1]), n - 1) : Math.max(0, n - Number(m[2])), b0 = m[1] && m[2] ? Math.min(Number(m[2]), n - 1) : n - 1;
-      return new Response(new Uint8Array(buf.subarray(a0, b0 + 1)), { status: 206, headers: { ...h, "content-range": `bytes ${a0}-${b0}/${n}`, "content-length": String(b0 - a0 + 1) } });
-    }
-    return new Response(new Uint8Array(buf), { headers: { ...h, "content-length": String(n) } });
+    return streamBlob(req, j.blob, "private, max-age=3600");
+  }
+  if (a === "gallery") { // public: the proven-concepts list on the offer page (only these fields, only Instagram links)
+    const g = (gallery as Record<string, string>[]).filter((x) => /^https:\/\/www\.instagram\.com\/[\w.]+\/(reel|p)\/[\w-]+\/?$/.test(x.url || "") && /^[\w-]{1,40}$/.test(x.id || ""));
+    return NextResponse.json(g.map((x) => ({ id: x.id, url: x.url, account: x.account, views: x.views, category: x.category, hook: x.hook, structure: x.structure })), { headers: { "cache-control": "public, max-age=300" } });
+  }
+  if (a === "sample") { // public on purpose, for the offer page: serves ONLY the one sample job's video, whatever the query says
+    const j = await getJob("glowskate-v1-us");
+    if (!j?.blob) return bad("no video", 404);
+    return streamBlob(req, j.blob, "public, max-age=3600");
   }
   if (a === "open") {
     if (!isPipeline(req)) return bad("unauthorized", 401);
@@ -116,6 +131,13 @@ export async function POST(req: Request) {
     }
     await saveJob(j);
     return out({ job: j });
+  }
+  if (a === "order" && pipe) {
+    const id = str(b.sessionId, 120), amt = Number(b.amount);
+    if (!/^[\w-]{6,120}$/.test(id)) return bad("sessionId required");
+    const o = { id, email: str(b.email, 120), link: url(b.productLink) || str(b.productLink, 300), market: str(b.market, 30), amount: Number.isFinite(amt) && amt >= 0 ? Math.round(amt * 100) / 100 : 0, at: Date.now() };
+    const fresh = await addOrder(o);
+    return out({ order: o, duplicate: !fresh });
   }
   if (a === "task" && pipe) {
     const t = await getTask(str(b.id, 80));
