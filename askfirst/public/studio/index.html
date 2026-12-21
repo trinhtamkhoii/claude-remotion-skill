@@ -7,20 +7,29 @@
 <title>AskFirst Studio</title>
 <style>
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
-a{color:#e0245e}main{max-width:520px;margin:0 auto;padding:10px 12px 70px}
+a{color:#e0245e}main{max-width:520px;margin:0 auto;padding:10px 14px 100px}
 header{display:flex;align-items:center;gap:10px;padding:10px 12px 0;max-width:520px;margin:0 auto}
 .logo{width:30px;height:30px;border-radius:8px;background:#ff2d6f;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
-header b{flex:1}header button{font-size:12px;padding:5px 9px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;max-width:520px;margin:0 auto;position:sticky;top:0;background:#fff;z-index:3;scrollbar-width:none}
-nav a{white-space:nowrap;color:#737373;text-decoration:none;border:1px solid #dbdbdb;border-radius:99px;padding:6px 14px;font-size:14px}
-nav a.on{color:#111;border-color:#111}
+header b{flex:1}header button{font-size:13px;padding:6px 12px}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #dbdbdb;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+#tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;color:#737373;text-decoration:none;font-size:13px}
+#tabs a.on{color:#111;font-weight:700}#tabs svg{width:30px;height:30px;stroke:#737373}#tabs a.on svg{stroke:#111;stroke-width:2.3}
+.wide{width:100%;justify-content:center;margin-top:10px}.rl{display:flex;justify-content:space-between;align-items:center;border:1px solid #dbdbdb;border-radius:12px;padding:16px;margin:10px 0;color:#111;text-decoration:none;font-size:17px;font-weight:600}
+.hero{font-size:32px;line-height:1.12;font-weight:800;margin:22px 0 8px;letter-spacing:-.5px}.sub{font-size:17px;color:#555;margin:0 0 16px}
+.hero+.sub+video{height:52vh;width:auto;max-width:100%;margin:8px auto 0}.st{display:flex;gap:14px;align-items:center;margin:14px 0}.st i{flex:none;width:48px;height:48px;border-radius:50%;background:#fff0f5;display:grid;place-items:center}.st svg{width:24px;height:24px;stroke:#e0245e}.st b{display:block;font-size:17px}.st span{color:#555;font-size:14px}
+.price{text-align:center;font-size:17px;font-weight:700;margin:22px 0 12px}.price span{display:block;color:#555;font-weight:400;font-size:14px;margin-top:4px}
+a.cta{display:flex;justify-content:center;background:#ff2d6f;color:#fff;font-size:20px;font-weight:800;padding:18px;border-radius:14px;text-decoration:none}
+.gh{font-size:22px;font-weight:800;margin:28px 0 10px;letter-spacing:-.3px}.fl{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 6px;padding:2px 14px;scrollbar-width:none}.fl button{white-space:nowrap;border-radius:99px;padding:8px 16px;border-color:#dbdbdb;color:#555}.fl button.on{border-color:#111;color:#111;font-weight:700}
+.gc .emb{min-height:420px;margin-top:8px;background:#fafafa;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:#a0a0a0;font-size:13px}.gc blockquote{margin:0!important;min-width:0!important;max-width:100%!important;width:100%!important}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}.sheet>div{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.sheet h2{font-size:19px;margin-bottom:12px}.sheet a.cta{margin-top:10px}.sheet a.alt{background:#fff;color:#111;border:2px solid #111}
+.foot{text-align:center;margin:28px 0 0;font-size:12px}.foot a{color:#737373}
 h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0}h3{font-size:14px;color:#737373;margin:16px 0 6px;font-weight:600}
 .card{border:1px solid #dbdbdb;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
 .card.pick{cursor:pointer}.card.on{border-color:#ff2d6f;box-shadow:0 0 0 1px #ff2d6f}
 .big{font-size:28px;font-weight:700}.muted{color:#737373;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button,a.btn{font:inherit;font-size:14px;background:#fff;color:#111;border:1px solid #111;border-radius:8px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
-button.pink{background:#ff2d6f;border-color:#ff2d6f;color:#fff;font-weight:700}button.pink svg{stroke:#fff}button:disabled{opacity:.5}
+button,a.btn{font:inherit;font-size:15px;background:#fff;color:#111;border:1px solid #111;border-radius:10px;padding:11px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.pink{background:#ff2d6f;border-color:#ff2d6f;color:#fff;font-weight:700;font-size:16px;padding:13px 18px}button.pink svg{stroke:#fff}button:disabled{opacity:.5}
 input,textarea,select{width:100%;background:#fafafa;color:#111;border:1px solid #dbdbdb;border-radius:8px;padding:10px;font:inherit;font-size:15px;margin-top:6px}
 input[type=checkbox]{width:auto;margin:0}
 textarea{min-height:90px}label{display:block;font-size:12px;color:#737373;margin-top:10px}
@@ -41,14 +50,14 @@ video{width:100%;aspect-ratio:9/16;max-height:70vh;background:#000;border-radius
 </style>
 </head>
 <body>
-<header><div class="logo">A</div><b>Studio</b><button id="dev" hidden>Add device</button><button id="out" hidden>Sign out</button></header>
-<nav id="nav" hidden></nav>
+<header><div class="logo">A</div><b id="hb">AskFirst</b><button id="more" hidden>More</button></header>
+<nav id="tabs" hidden><a href="/studio" data-nav id="t0"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg><span>Home</span></a><a href="/studio/make" data-nav id="t1"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Studio</span></a></nav>
 <main id="v"><div class="center">Loading…</div></main>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const PAGES=[["","Home"],["queue","Queue"],["plan","Plan"],["results","Results"],["products","Products"],["library","Library"],["rules","Rules"]];
+const PAGES=[["","Home"],["make","Studio"],["more","More"],["plan","Plan"],["results","Results"],["products","Products"],["library","Proven reels"],["rules","Rules"]],SUB=["plan","results","products","library","rules"];
 const MARKETS=["US","UK","Canada","Australia","New Zealand","Germany","France","Netherlands","Ireland"];
 const LBL={planned:"Planned",making:"Making",ready:"Needs approval",fix:"Fix requested",approved:"Approved, finish in Edits",posted:"Posted",skipped:"Skipped"};
 const IC={copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',dl:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',fix:'<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
@@ -60,45 +69,102 @@ const money=(n,c)=>n?(c?Number(n).toFixed(2)+" "+c:"$"+Number(n).toFixed(2)):"";
 const when=t=>t?new Date(t).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
 const num=n=>n==null?"–":Number(n).toLocaleString();
 
+const SVG={link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',fire:'<svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>',send:'<svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'};
 async function boot(){
-  const a=await fetch("/api/studio/s?a=auth",{cache:"no-store"}).then(r=>r.json()).catch(()=>({gate:"down"}));
-  if(!a.owner){S=null;GATE=a.gate;$("#nav").hidden=true;$("#out").hidden=true;$("#dev").hidden=true;return signin()}
-  S=await api("state");$("#nav").hidden=false;$("#out").hidden=false;$("#dev").hidden=false;route();
+  const PUB=location.pathname==="/try"||location.pathname==="/studio/thanks";
+  const a=PUB?{owner:false}:await fetch("/api/studio/s?a=auth",{cache:"no-store"}).then(r=>r.json()).catch(()=>({gate:"down"}));
+  $("#tabs").hidden=$("#more").hidden=!a.owner;$("#hb").textContent=a.owner?"Studio":"AskFirst";
+  if(!a.owner){S=null;GATE=a.gate;return location.pathname==="/studio/thanks"?thanks():!PUB&&new URLSearchParams(location.search).has("owner")?signin():offer()}
+  S=await api("state");route();
 }
+function offer(){
+  const ref=(new URLSearchParams(location.search).get("s")||"").replace(/[^\w-]/g,"").slice(0,60)||"direct";
+  document.title="Paste your product link. Get 10 viral reels.";
+  $("#v").innerHTML=`<h1 class="hero">Paste your product link. Get 10 viral reels.</h1><p class="sub">Made from hooks that already hit 1M+ views. Delivered in 48 h.</p>
+<video src="/api/studio/s?a=sample" autoplay muted loop playsinline preload="auto" onerror="this.remove()" onclick="this.play()"></video>
+<h2 class="gh">Proven concepts we can make for your product</h2><div class="fl" id="fl"></div><div id="gal"></div>
+<div class="st"><i>${SVG.link}</i><div><b>1. Paste your link</b><span>Any Shopify product page.</span></div></div>
+<div class="st"><i>${SVG.fire}</i><div><b>2. We copy proven hooks</b><span>Formats that already got 1M+ views, made for your product.</span></div></div>
+<div class="st"><i>${SVG.send}</i><div><b>3. You post</b><span>Download, add music, post. 1 round of fixes.</span></div></div>
+<div class="price">$99 for 10 reels · 1 round of fixes · full refund if not happy</div>
+<a class="cta" href="https://buy.stripe.com/eVqfZa1EycXW0220Woes000?client_reference_id=${encodeURIComponent(ref)}">Try it — $99</a>
+<div class="foot"><a href="/studio?owner=1">Owner sign in</a></div>`;
+  gallery(ref);
+}
+/* Proven-concepts gallery: official Instagram embeds only (never re-hosted), each loaded when scrolled near */
+let GAL=[],GCAT="All",IO=null,IGJS=false;
+async function gallery(ref){
+  GAL=await fetch("/api/studio/s?a=gallery").then(r=>r.json()).catch(()=>[]);if(!Array.isArray(GAL)||!GAL.length){$("#fl").parentNode&&($(".gh").hidden=true);return}
+  GREF=ref;drawGal();
+}
+let GREF="direct";
+function drawGal(){
+  const cats=["All",...new Set(GAL.map(g=>g.category).filter(Boolean))];
+  $("#fl").innerHTML=cats.length>2?cats.map(c=>`<button class="${c===GCAT?"on":""}" data-gc="${esc(c)}">${esc(c)}</button>`).join(""):"";
+  if(IO)IO.disconnect();
+  $("#gal").innerHTML=GAL.filter(g=>GCAT==="All"||g.category===GCAT).map(g=>`<section class="card gc"><div class="top"><b>@${esc(g.account)} · ${esc(g.views)} views</b></div>
+<div class="emb" data-u="${esc(g.url)}">Loading reel…</div><div class="box" style="margin-top:10px"><b>${esc(g.hook)}</b></div><div class="muted" style="margin-top:6px">${esc(g.structure)}</div>
+<button class="pink wide" data-gm="${esc(g.id)}">Make this for my product</button></section>`).join("");
+  IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;IO.unobserve(e.target);embed(e.target)}),{rootMargin:"400px"});
+  document.querySelectorAll(".emb").forEach(e=>IO.observe(e));
+}
+function embed(el){
+  const u=el.dataset.u;if(!/^https:\/\/www\.instagram\.com\//.test(u))return;
+  el.innerHTML=`<blockquote class="instagram-media" data-instgrm-permalink="${esc(u)}?utm_source=ig_embed&utm_campaign=loading" data-instgrm-version="14"><a href="${esc(u)}" target="_blank" rel="noopener">View on Instagram</a></blockquote>`;
+  if(window.instgrm)return window.instgrm.Embeds.process();
+  if(IGJS)return;IGJS=true;const s=document.createElement("script");s.async=true;s.src="https://www.instagram.com/embed.js";document.body.appendChild(s);
+}
+function sheet(id){
+  const g=GAL.find(x=>x.id===id);if(!g)return;
+  const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div><h2>Make “${esc(g.hook.slice(0,50))}” for my product</h2><a class="cta alt" href="https://ig.me/m/askfirst.now" target="_blank" rel="noopener">Free first video → DM @askfirst.now</a><a class="cta" href="https://buy.stripe.com/eVqfZa1EycXW0220Woes000?client_reference_id=${encodeURIComponent("concept-"+g.id)}">10 reels — $99</a><button class="wide" data-gx>Close</button></div>`;
+  d.onclick=e=>{if(e.target===d||e.target.closest("[data-gx]"))d.remove()};document.body.appendChild(d);
+}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-gc]"),m=e.target.closest("[data-gm]");if(c){GCAT=c.dataset.gc;drawGal()}else if(m)sheet(m.dataset.gm)});
+function thanks(){document.title="Paid";$("#v").innerHTML=`<div class="center" style="padding-top:60px"><div class="big" style="color:#188038">Paid ✓</div><p style="font-size:18px;color:#111">Your 10 reels arrive by email within 48 h.</p><p>Reply to the receipt for fixes.</p></div>`}
 function signin(){
   $("#v").innerHTML=GATE==="down"?'<div class="card"><h2>Database not connected</h2><p class="muted">The studio needs the Upstash Redis store the site already uses.</p></div>':
-  '<div class="card"><h2>Owner access</h2><p class="muted">Open your one-time owner link on this device to sign in. No password. For another device use "Add device" while signed in, or ask for a new link.</p></div>';
+  '<div class="card"><h2>Owner access</h2><p class="muted">Open your one-time owner link on this device to sign in. No password. For another device use "Add device" while signed in, or ask for a new link.</p></div><a href="/studio">‹ Back</a>';
 }
-$("#dev").onclick=async()=>{try{const r=await api("device-link",{});prompt("Open this one-time link on the other device (valid "+r.minutes+" min):",r.url)}catch(x){fail(x)}};
+$("#more").onclick=()=>{history.pushState(null,"","/studio/more");route()};
 function vfail(v){v.outerHTML='<div class="note">Video not uploaded yet.</div>'}
-$("#out").onclick=async()=>{await api("logout",{}).catch(()=>{});S=null;boot()};
 
 function route(){
-  const p=location.pathname.replace(/^\/studio\/?/,"").replace(/\/$/,"");
+  let p=location.pathname.replace(/^\/studio\/?/,"").replace(/\/$/,"");if(p==="queue")p="";
   page=PAGES.some(x=>x[0]===p)?p:"";
-  $("#nav").innerHTML=PAGES.map(([k,n])=>`<a href="/studio${k?"/"+k:""}" data-nav="${k}" class="${k===page?"on":""}">${n}${k==="queue"&&ready()?` (${ready()})`:""}</a>`).join("");
-  ({"":home,queue,plan,results,products,library,rules}[page])();
-  document.title="Studio · "+(PAGES.find(x=>x[0]===page)||[0,"Home"])[1];
+  $("#t0").className=page===""?"on":"";$("#t1").className=page==="make"?"on":"";
+  ({"":home,make,more,plan,results,products,library,rules}[page])();
+  if(SUB.includes(page))$("#v").insertAdjacentHTML("afterbegin",'<a href="/studio/more" data-nav>‹ More</a>');
+  document.title="Studio · "+PAGES.find(x=>x[0]===page)[1];scrollTo(0,0);
 }
 const ready=()=>S.jobs.filter(j=>j.status==="ready").length;
 const prodOf=id=>S.products.find(p=>p.id===id);
 const reload=async()=>{S=await api("state");route()};
 
-/* ---------- Home = start screen ---------- */
+/* ---------- Home: numbers, approvals, orders ---------- */
 const ST={pid:null,sel:new Set(),n:3,err:"",link:""};
 function home(){
-  const t=S.today,mine=S.jobs.filter(j=>j.day===t&&j.status!=="skipped");
+  const J=S.jobs,need=J.filter(j=>j.status==="ready"||j.status==="fix"),post=J.filter(j=>j.status==="approved"),wait=J.filter(j=>j.status==="making"||j.status==="planned").length,posted=J.filter(j=>j.status==="posted"),views=posted.reduce((n,j)=>n+(j.stats?.views||0),0),O=S.orders||[],rev=O.reduce((n,o)=>n+(o.amount||0),0);
+  $("#v").innerHTML=`<div class="grid"><div class="card"><div class="muted">Needs approval</div><div class="big">${need.length}</div></div><div class="card"><div class="muted">Paid orders</div><div class="big">${O.length}</div><div class="muted">$${rev.toFixed(0)}</div></div><div class="card"><div class="muted">Posted</div><div class="big">${posted.length}</div></div><div class="card"><div class="muted">Views</div><div class="big">${num(views)}</div></div></div>
+<h3>Needs approval</h3>${need.map(card).join("")||'<div class="card muted">All clear ✓</div>'}${wait?`<div class="note">${wait} reel${wait===1?"":"s"} being made.</div>`:""}
+${post.length?`<h3>Ready to post</h3>${post.map(card).join("")}`:""}
+<h3>Paid orders</h3>${O.map(o=>`<div class="card"><div class="top"><h2>${esc(o.email||"(no email)")}</h2><span class="badge">$${Number(o.amount||0).toFixed(0)}</span></div><div class="muted">${esc((o.link||"").replace(/^https:\/\//,"").slice(0,40))} · ${esc(o.market||"")} · ${when(o.at)}</div>${o.link?`<div class="row"><button class="pink" data-a="orderuse" data-id="${esc(o.id)}">Make its reels</button></div>`:""}</div>`).join("")||'<div class="card muted">No orders yet.</div>'}`;
+}
+function more(){
+  $("#v").innerHTML='<h1>More</h1>'+[["results","Results"],["plan","Plan"],["products","Products"],["library","Proven reels"],["rules","Rules"]].map(([k,n])=>`<a class="rl" href="/studio/${k}" data-nav>${n}<span>›</span></a>`).join("")+'<button class="wide" data-a="devlink">Add device</button><button class="wide" data-a="signout">Sign out</button>';
+}
+
+/* ---------- Studio: paste link, concepts, count, make ---------- */
+function make(){
   if(!ST.pid||!prodOf(ST.pid))ST.pid=(S.products.find(p=>p.make)||S.products[0]||{}).id||null;
   const p=prodOf(ST.pid),cs=S.concepts||[];
-  $("#v").innerHTML=`<h1>Paste your product link</h1>
-<input id="lk" type="url" inputmode="url" value="${esc(ST.link)}" placeholder="https://yourstore.com/products/…"><div class="row"><button class="pink" data-a="addlink">Find product</button></div><div class="err">${esc(ST.err)}</div>
+  $("#v").innerHTML=`<h1>Paste product link</h1>
+<input id="lk" type="url" inputmode="url" value="${esc(ST.link)}" placeholder="https://yourstore.com/products/…"><button class="pink wide" data-a="addlink">Find product</button><div class="err">${esc(ST.err)}</div>
 ${S.products.length>1?`<div class="muted" style="margin-top:8px">Your products</div><div>${S.products.map(x=>`<span class="chip" style="cursor:pointer;${x.id===ST.pid?"border-color:#ff2d6f;color:#e0245e":""}" data-a="usep" data-id="${esc(x.id)}">${esc(x.title.slice(0,28))}</span>`).join("")}</div>`:""}
 ${p?`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="">`:""}<div><h2>${esc(p.title)}</h2><div class="muted">${esc(money(p.price,p.cur))}</div><a class="muted" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https:\/\//,"").slice(0,40))}</a></div></div></div>
-<h3>Pick proven concepts (tap to select)</h3>${cs.map(c=>`<div class="card pick${ST.sel.has(c.id)?" on":""}" data-a="pick" data-id="${esc(c.id)}"><div class="top"><h2>${esc(c.name)}</h2>${c.views?`<span class="badge">${esc(c.views)} views</span>`:'<span class="badge">format, example coming</span>'}</div>
-<div class="box" style="margin-top:8px">${esc(c.hook.replace("{p}",p.title))}</div><ol class="beats"><li>Hook 0–3 s: ${esc(c.hook_s)}</li><li>Apply 3–8 s: ${esc(c.apply_s)}</li><li>Showcase 8–15 s: ${esc(c.show_s)}</li></ol>${c.example?`<div class="muted" style="margin-top:6px"><a href="${esc(c.example)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Example reel</a></div>`:""}</div>`).join("")}
-<h3>How many reels?</h3><div class="card"><div class="step"><button data-a="ndec">−</button><b>${ST.n}</b><button data-a="ninc">+</button><span class="muted">≈${S.perReel} credits per reel · ≈${ST.n*S.perReel} total</span></div>
-<div class="row"><button class="pink" data-a="makereels"${ST.sel.size?"":" disabled"}>Make my reels</button></div>${ST.sel.size?"":'<div class="muted" style="margin-top:6px">Select at least one concept.</div>'}</div>`:`<div class="note">Paste a product link above to begin.</div>`}
-<h3>Today</h3><div class="grid"><div class="card"><div class="muted">Waiting for you</div><div class="big">${ready()}</div><a href="/studio/queue" data-nav="queue">Open queue</a></div><div class="card"><div class="muted">Reels today</div><div class="big">${mine.length}</div><a href="/studio/results" data-nav="results">Results</a></div></div>`;
+<h3>Pick concepts</h3>${cs.map(c=>`<div class="card pick${ST.sel.has(c.id)?" on":""}" data-a="pick" data-id="${esc(c.id)}"><div class="top"><h2>${esc(c.name)}</h2>${c.views?`<span class="badge">${esc(c.views)} views</span>`:'<span class="badge">format, example coming</span>'}</div>
+<div class="box" style="margin-top:8px">${esc(c.hook.replace("{p}",p.title))}</div><details onclick="event.stopPropagation()"><summary class="muted">How it works</summary><ol class="beats"><li>Hook 0–3 s: ${esc(c.hook_s)}</li><li>Apply 3–8 s: ${esc(c.apply_s)}</li><li>Showcase 8–15 s: ${esc(c.show_s)}</li></ol></details>${c.example?`<div class="muted" style="margin-top:6px"><a href="${esc(c.example)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Example reel</a></div>`:""}</div>`).join("")}
+<h3>How many?</h3><div class="card"><div class="step"><button data-a="ndec">−</button><b>${ST.n}</b><button data-a="ninc">+</button><span class="muted">≈${S.perReel} credits per reel · ≈${ST.n*S.perReel} total</span></div>
+<button class="pink wide" data-a="makereels"${ST.sel.size?"":" disabled"}>Make my reels</button>${ST.sel.size?"":'<div class="muted" style="margin-top:6px">Pick at least one concept.</div>'}</div>`:""}`;
 }
 
 /* ---------- Queue ---------- */
@@ -133,7 +199,7 @@ ${on.map(p=>`<div class="card"><div class="top"><h2>${esc(p.title)}</h2></div><d
 <div class="card"><label style="margin-top:0">Target market (first-world only)</label><select id="mk">${MARKETS.map(m=>`<option${m===P.market?" selected":""}>${m}</option>`).join("")}</select>
 <label>Post times (ET)</label><div id="times">${P.times.map(t=>`<span class="chip">${esc(t)} <a href="#" data-a="deltime" data-t="${esc(t)}" style="text-decoration:none">✕</a></span>`).join("")}</div><div class="row"><input id="nt" type="time" style="width:140px"><button data-a="addtime">Add time</button></div></div>
 <div class="card"><label style="margin-top:0">Higgsfield credits left</label><div class="row" style="margin-top:0"><input id="bal" type="number" min="0" value="${P.balance||""}" placeholder="number" style="width:160px"><button data-a="savebal">Save</button></div><div class="muted">${P.balanceAt?"Updated "+when(P.balanceAt):"Not set. The CEO updates this each shift."}</div>
-<div style="margin-top:10px" class="muted">About ${S.perReel} credits per reel (Wan 720p). ${n} reels/day = ${cpd} credits/day${P.balance&&cpd?` · <b style="color:#fff">${(P.balance/cpd).toFixed(1)} days left</b>`:""}.</div></div>
+<div style="margin-top:10px" class="muted">About ${S.perReel} credits per reel (Wan 720p). ${n} reels/day = ${cpd} credits/day${P.balance&&cpd?` · <b>${(P.balance/cpd).toFixed(1)} days left</b>`:""}.</div></div>
 <div class="row"><button class="pink" data-a="saveplan">Save plan</button><button data-a="makejobs">Save and create today's jobs</button></div>`;
 }
 function readPlan(){const perDay={};document.querySelectorAll("[data-pid]").forEach(e=>perDay[e.dataset.pid]=+e.querySelector("b").textContent);return{perDay,market:$("#mk").value,times:S.plan.times}}
@@ -154,7 +220,7 @@ ${ps.length>1?`<h3>All posted</h3>${ps.filter(j=>j!==best).map(card).join("")}`:
 function products(){
   $("#v").innerHTML=`<h1>Products</h1><div class="row" style="margin:0 0 6px"><button data-a="sync">Sync from safethelive.com</button></div>
 ${S.products.map(p=>`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:""}<div style="flex:1"><h2>${esc(p.title)}</h2><div class="muted">${esc(money(p.price,p.cur))}</div><a href="${esc(p.url)}" target="_blank" rel="noopener" class="muted">${esc(p.url.replace(/^https:\/\//,""))}</a></div></div>
-<label class="sw" style="margin-top:12px;color:#fff;font-size:15px"><input type="checkbox" data-a="toggle" data-id="${esc(p.id)}"${p.make?" checked":""}> Make reels for this product</label></div>`).join("")||'<div class="center">No products.</div>'}`;
+<label class="sw" style="margin-top:12px;color:#111;font-size:15px"><input type="checkbox" data-a="toggle" data-id="${esc(p.id)}"${p.make?" checked":""}> Make reels for this product</label></div>`).join("")||'<div class="center">No products.</div>'}`;
 }
 
 /* ---------- Library ---------- */
@@ -182,11 +248,14 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b||b.type==="checkbox")return;
   const a=b.dataset.a,id=b.dataset.id,sec=b.closest(".card");
   try{
-    if(a==="addlink"){const v=$("#lk").value.trim();ST.link=v;if(!v){ST.err="Paste a product link first.";return home()}b.disabled=true;b.textContent="Reading…";try{const r=await api("add-product",{url:v});ST.pid=r.product.id;ST.err="";ST.link="";await reload()}catch(x){ST.err=x.message;b.disabled=false;home()}}
-    else if(a==="usep"){ST.pid=id;home()}
-    else if(a==="pick"){ST.err="";ST.sel.has(id)?ST.sel.delete(id):ST.sel.add(id);const y=scrollY;home();scrollTo(0,y)}
-    else if(a==="ninc"||a==="ndec"){ST.n=Math.max(1,Math.min(10,ST.n+(a==="ninc"?1:-1)));const y=scrollY;home();scrollTo(0,y)}
-    else if(a==="makereels"){b.disabled=true;const r=await api("make-reels",{productId:ST.pid,concepts:[...ST.sel],count:ST.n});toast(r.made+" reels started");history.pushState(null,"","/studio/queue");await reload()}
+    if(a==="addlink"){const v=$("#lk").value.trim();ST.link=v;if(!v){ST.err="Paste a product link first.";return make()}b.disabled=true;b.textContent="Reading…";try{const r=await api("add-product",{url:v});ST.pid=r.product.id;ST.err="";ST.link="";await reload()}catch(x){ST.err=x.message;b.disabled=false;make()}}
+    else if(a==="orderuse"){const o=(S.orders||[]).find(x=>x.id===id);ST.link=o?o.link:"";history.pushState(null,"","/studio/make");route()}
+    else if(a==="devlink"){const r=await api("device-link",{});prompt("Open this one-time link on the other device (valid "+r.minutes+" min):",r.url)}
+    else if(a==="signout"){await api("logout",{}).catch(()=>{});S=null;history.pushState(null,"","/studio");boot()}
+    else if(a==="usep"){ST.pid=id;make()}
+    else if(a==="pick"){ST.err="";ST.sel.has(id)?ST.sel.delete(id):ST.sel.add(id);const y=scrollY;make();scrollTo(0,y)}
+    else if(a==="ninc"||a==="ndec"){ST.n=Math.max(1,Math.min(10,ST.n+(a==="ninc"?1:-1)));const y=scrollY;make();scrollTo(0,y)}
+    else if(a==="makereels"){b.disabled=true;const r=await api("make-reels",{productId:ST.pid,concepts:[...ST.sel],count:ST.n});toast(r.made+" reels started");history.pushState(null,"","/studio");await reload()}
     else if(a==="copy"){const[jid,k]=b.dataset.t.split(":"),j=S.jobs.find(x=>x.id===jid);copyText(k==="c"?j.caption:j.hashtags,b)}
     else if(a==="approve"||a==="skip"||a==="undo"){await api("decide",{id,decision:a});await reload()}
     else if(a==="fixopen")sec.querySelector("[data-fix]").hidden=false;
