@@ -6,40 +6,42 @@
 <meta name="robots" content="noindex,nofollow">
 <title>AskFirst Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#000;color:#f5f5f5;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
-a{color:#ff5c8a}main{max-width:520px;margin:0 auto;padding:10px 12px 70px}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+a{color:#e0245e}main{max-width:520px;margin:0 auto;padding:10px 12px 70px}
 header{display:flex;align-items:center;gap:10px;padding:10px 12px 0;max-width:520px;margin:0 auto}
-.logo{width:30px;height:30px;border-radius:8px;background:#ff2d6f;display:grid;place-items:center;font-weight:800;font-size:18px}
-header b{flex:1}header button{font-size:13px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;max-width:520px;margin:0 auto;position:sticky;top:0;background:#000;z-index:3;scrollbar-width:none}
-nav a{white-space:nowrap;color:#bbb;text-decoration:none;border:1px solid #333;border-radius:99px;padding:6px 14px;font-size:14px}
-nav a.on{color:#fff;border-color:#fff}
-h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0}h3{font-size:14px;color:#9a9a9a;margin:16px 0 6px;font-weight:600}
-.card{border:1px solid #262626;border-radius:12px;padding:12px;margin:10px 0;background:#0c0c0c}
-.big{font-size:28px;font-weight:700}.muted{color:#8e8e8e;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.logo{width:30px;height:30px;border-radius:8px;background:#ff2d6f;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+header b{flex:1}header button{font-size:12px;padding:5px 9px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;max-width:520px;margin:0 auto;position:sticky;top:0;background:#fff;z-index:3;scrollbar-width:none}
+nav a{white-space:nowrap;color:#737373;text-decoration:none;border:1px solid #dbdbdb;border-radius:99px;padding:6px 14px;font-size:14px}
+nav a.on{color:#111;border-color:#111}
+h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0}h3{font-size:14px;color:#737373;margin:16px 0 6px;font-weight:600}
+.card{border:1px solid #dbdbdb;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.card.pick{cursor:pointer}.card.on{border-color:#ff2d6f;box-shadow:0 0 0 1px #ff2d6f}
+.big{font-size:28px;font-weight:700}.muted{color:#737373;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button,a.btn{font:inherit;font-size:14px;background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
-button.pink{background:#ff2d6f;border-color:#ff2d6f;font-weight:700}button:disabled{opacity:.5}
-input,textarea,select{width:100%;background:#121212;color:#fff;border:1px solid #333;border-radius:8px;padding:10px;font:inherit;font-size:15px;margin-top:6px}
+button,a.btn{font:inherit;font-size:14px;background:#fff;color:#111;border:1px solid #111;border-radius:8px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.pink{background:#ff2d6f;border-color:#ff2d6f;color:#fff;font-weight:700}button.pink svg{stroke:#fff}button:disabled{opacity:.5}
+input,textarea,select{width:100%;background:#fafafa;color:#111;border:1px solid #dbdbdb;border-radius:8px;padding:10px;font:inherit;font-size:15px;margin-top:6px}
 input[type=checkbox]{width:auto;margin:0}
-textarea{min-height:90px}label{display:block;font-size:12px;color:#8e8e8e;margin-top:10px}
-svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-video{width:100%;aspect-ratio:9/16;max-height:70vh;background:#111;border-radius:10px;display:block;object-fit:contain;margin-top:8px}
-.badge{font-size:12px;border:1px solid #444;border-radius:99px;padding:3px 10px;white-space:nowrap}
-.s-planned,.s-making{color:#9a9a9a}.s-ready{border-color:#ffb020;color:#ffb020}.s-fix{border-color:#ff6b6b;color:#ff6b6b}.s-approved{border-color:#3ddc84;color:#3ddc84}.s-posted{border-color:#6aa6ff;color:#6aa6ff}.s-skipped{color:#666}
+textarea{min-height:90px}label{display:block;font-size:12px;color:#737373;margin-top:10px}
+svg{width:18px;height:18px;fill:none;stroke:#111;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+video{width:100%;aspect-ratio:9/16;max-height:70vh;background:#000;border-radius:10px;display:block;object-fit:contain;margin-top:8px}
+.badge{font-size:12px;border:1px solid #dbdbdb;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.s-planned,.s-making{color:#737373}.s-ready{border-color:#c77700;color:#c77700}.s-fix{border-color:#d93025;color:#d93025}.s-approved{border-color:#188038;color:#188038}.s-posted{border-color:#1a73e8;color:#1a73e8}.s-skipped{color:#a0a0a0}
 .top{display:flex;align-items:center;gap:8px}.top h2{flex:1}
-.box{background:#121212;border:1px solid #262626;border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px;white-space:pre-wrap;word-break:break-word}
-.lbl{font-size:12px;color:#8e8e8e;margin-top:10px;display:flex;align-items:center;gap:8px}.lbl span{flex:1}
-.chip{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;margin:2px 3px 0 0;border:1px solid #333}.ok{color:#3ddc84;border-color:#1f6b42}.no{color:#ff6b6b;border-color:#7a2f2f}
-.prod{display:flex;gap:12px}.prod img{width:84px;height:84px;border-radius:10px;object-fit:cover;background:#111}
+.box{background:#fafafa;border:1px solid #efefef;border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.lbl{font-size:12px;color:#737373;margin-top:10px;display:flex;align-items:center;gap:8px}.lbl span{flex:1}
+.chip{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;margin:2px 3px 0 0;border:1px solid #dbdbdb}.ok{color:#188038;border-color:#a8d5b5}.no{color:#d93025;border-color:#f0b5b0}
+.prod{display:flex;gap:12px}.prod img{width:84px;height:84px;border-radius:10px;object-fit:cover;background:#efefef}
 .sw{display:flex;align-items:center;gap:8px}.step{display:flex;align-items:center;gap:10px}.step button{width:38px;justify-content:center;font-size:20px;padding:4px}.step b{min-width:24px;text-align:center;font-size:20px}
-.note{background:#1b1710;border:1px solid #5b4720;color:#ffd9a0;border-radius:10px;padding:8px 12px;font-size:13px;margin:10px 0}
-.err{color:#ff8a8a;font-size:14px;margin-top:8px}.center{text-align:center;padding:40px 0;color:#8e8e8e}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#000;border-radius:99px;padding:8px 16px;font-size:14px;display:none;z-index:9}
+.note{background:#fff8e6;border:1px solid #f0d58a;color:#6b4a00;border-radius:10px;padding:8px 12px;font-size:13px;margin:10px 0}
+.err{color:#d93025;font-size:14px;margin-top:8px}.center{text-align:center;padding:40px 0;color:#737373}
+.beats{font-size:13px;color:#444;margin:6px 0 0;padding-left:16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;display:none;z-index:9}
 </style>
 </head>
 <body>
-<header><div class="logo">A</div><b>Studio</b><button id="out" hidden>Sign out</button></header>
+<header><div class="logo">A</div><b>Studio</b><button id="dev" hidden>Add device</button><button id="out" hidden>Sign out</button></header>
 <nav id="nav" hidden></nav>
 <main id="v"><div class="center">Loading…</div></main>
 <div id="toast"></div>
@@ -60,15 +62,15 @@ const num=n=>n==null?"–":Number(n).toLocaleString();
 
 async function boot(){
   const a=await fetch("/api/studio/s?a=auth",{cache:"no-store"}).then(r=>r.json()).catch(()=>({gate:"down"}));
-  if(!a.owner){S=null;GATE=a.gate;$("#nav").hidden=true;$("#out").hidden=true;return signin()}
-  S=await api("state");$("#nav").hidden=false;$("#out").hidden=false;route();
+  if(!a.owner){S=null;GATE=a.gate;$("#nav").hidden=true;$("#out").hidden=true;$("#dev").hidden=true;return signin()}
+  S=await api("state");$("#nav").hidden=false;$("#out").hidden=false;$("#dev").hidden=false;route();
 }
 function signin(){
-  const g=GATE;
-  $("#v").innerHTML=g==="down"?'<div class="card"><h2>Database not connected</h2><p class="muted">The studio needs the Upstash Redis store that the site already uses. It is not connected on this deployment.</p></div>':
-  `<div class="card"><h2>${g==="setup"?"Set your owner password":"Sign in"}</h2><p class="muted">${g==="setup"?"First visit: choose a password (10+ characters). Only you know it; it is stored hashed.":"Owner sign-in for AskFirst Studio."}</p><form id="f"><input type="password" id="pw" autocomplete="${g==="setup"?"new-password":"current-password"}" placeholder="Password" required><div class="row"><button class="pink" type="submit">${g==="setup"?"Set password and enter":"Sign in"}</button></div><div class="err" id="e"></div></form></div>`;
-  const f=$("#f");if(f)f.onsubmit=async e=>{e.preventDefault();try{await api("login",{key:$("#pw").value});await boot()}catch(x){$("#e").textContent=x.message}};
+  $("#v").innerHTML=GATE==="down"?'<div class="card"><h2>Database not connected</h2><p class="muted">The studio needs the Upstash Redis store the site already uses.</p></div>':
+  '<div class="card"><h2>Owner access</h2><p class="muted">Open your one-time owner link on this device to sign in. No password. For another device use "Add device" while signed in, or ask for a new link.</p></div>';
 }
+$("#dev").onclick=async()=>{try{const r=await api("device-link",{});prompt("Open this one-time link on the other device (valid "+r.minutes+" min):",r.url)}catch(x){fail(x)}};
+function vfail(v){v.outerHTML='<div class="note">Video not uploaded yet.</div>'}
 $("#out").onclick=async()=>{await api("logout",{}).catch(()=>{});S=null;boot()};
 
 function route(){
@@ -82,17 +84,21 @@ const ready=()=>S.jobs.filter(j=>j.status==="ready").length;
 const prodOf=id=>S.products.find(p=>p.id===id);
 const reload=async()=>{S=await api("state");route()};
 
-/* ---------- Home ---------- */
+/* ---------- Home = start screen ---------- */
+const ST={pid:null,sel:new Set(),n:3,err:""};
 function home(){
   const t=S.today,mine=S.jobs.filter(j=>j.day===t&&j.status!=="skipped");
-  const posted=S.jobs.filter(j=>j.status==="posted"),best=[...posted].sort((a,b)=>(b.stats?.views||0)-(a.stats?.views||0))[0];
-  const target=Object.entries(S.plan.perDay).reduce((n,[id,c])=>n+(prodOf(id)?.make?c:0),0);
-  $("#v").innerHTML=`<h1>Today</h1>
-<div class="grid"><div class="card"><div class="muted">Waiting for you</div><div class="big">${ready()}</div><a href="/studio/queue" data-nav="queue">Open queue</a></div>
-<div class="card"><div class="muted">Today's plan</div><div class="big">${mine.length}/${target}</div><div class="muted">reels made or planned</div></div></div>
-${best?`<div class="card"><div class="muted">Best reel</div><h2>${esc(best.hook||best.product)}</h2><div class="muted">${num(best.stats?.views)} views</div></div>`:""}
-${target?`<div class="row"><button class="pink" data-a="makejobs">Create today's jobs</button></div>`:`<div class="note">No reels per day set yet. <a href="/studio/plan" data-nav="plan">Set your plan</a>.</div>`}
-${!S.pipeline?`<div class="note">The reel-making pipeline is not connected yet: jobs wait as "Planned" until the founder adds STUDIO_API_TOKEN in Vercel and the Mac pipeline picks them up.</div>`:""}`;
+  if(!ST.pid||!prodOf(ST.pid))ST.pid=(S.products.find(p=>p.make)||S.products[0]||{}).id||null;
+  const p=prodOf(ST.pid),cs=S.concepts||[];
+  $("#v").innerHTML=`<h1>Paste your product link</h1>
+<input id="lk" type="url" inputmode="url" placeholder="https://yourstore.com/products/…"><div class="row"><button class="pink" data-a="addlink">Find product</button></div><div class="err">${esc(ST.err)}</div>
+${S.products.length>1?`<div class="muted" style="margin-top:8px">Your products</div><div>${S.products.map(x=>`<span class="chip" style="cursor:pointer;${x.id===ST.pid?"border-color:#ff2d6f;color:#e0245e":""}" data-a="usep" data-id="${esc(x.id)}">${esc(x.title.slice(0,28))}</span>`).join("")}</div>`:""}
+${p?`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="">`:""}<div><h2>${esc(p.title)}</h2><div class="muted">${p.price?"$"+esc(p.price):""}</div><a class="muted" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https:\/\//,"").slice(0,40))}</a></div></div></div>
+<h3>Pick proven concepts (tap to select)</h3>${cs.map(c=>`<div class="card pick${ST.sel.has(c.id)?" on":""}" data-a="pick" data-id="${esc(c.id)}"><div class="top"><h2>${esc(c.name)}</h2>${c.views?`<span class="badge">${esc(c.views)} views</span>`:'<span class="badge">format, example coming</span>'}</div>
+<div class="box" style="margin-top:8px">${esc(c.hook)}</div><ol class="beats"><li>Hook 0–3 s: ${esc(c.hook_s)}</li><li>Apply 3–8 s: ${esc(c.apply_s)}</li><li>Showcase 8–15 s: ${esc(c.show_s)}</li></ol>${c.example?`<div class="muted" style="margin-top:6px"><a href="${esc(c.example)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Example reel</a></div>`:""}</div>`).join("")}
+<h3>How many reels?</h3><div class="card"><div class="step"><button data-a="ndec">−</button><b>${ST.n}</b><button data-a="ninc">+</button><span class="muted">≈${S.perReel} credits per reel · ≈${ST.n*S.perReel} total</span></div>
+<div class="row"><button class="pink" data-a="makereels"${ST.sel.size?"":" disabled"}>Make my reels</button></div>${ST.sel.size?"":'<div class="muted" style="margin-top:6px">Select at least one concept.</div>'}</div>`:`<div class="note">Paste a product link above to begin.</div>`}
+<h3>Today</h3><div class="grid"><div class="card"><div class="muted">Waiting for you</div><div class="big">${ready()}</div><a href="/studio/queue" data-nav="queue">Open queue</a></div><div class="card"><div class="muted">Reels today</div><div class="big">${mine.length}</div><a href="/studio/results" data-nav="results">Results</a></div></div>`;
 }
 
 /* ---------- Queue ---------- */
@@ -103,16 +109,16 @@ function card(j){
   if(st==="approved")act=`<div class="muted" style="margin-top:8px">Download, add on-screen text and trending music in Edits, then post. Paste the post links when live.</div><div class="row"><button class="pink" data-a="postopen" data-id="${id}">Mark as posted</button><button data-a="undo" data-id="${id}">Undo</button></div><div data-post hidden><label>Instagram link</label><input data-k="ig" type="url"><label>Facebook link</label><input data-k="fb" type="url"><label>YouTube link</label><input data-k="yt" type="url"><div class="row"><button class="pink" data-a="postsave" data-id="${id}">Save</button></div></div>`;
   if(st==="posted"){const p=j.posts||{},s=j.stats||{};act=`<div class="muted" style="margin-top:8px">${["ig","fb","yt"].filter(k=>p[k]).map(k=>`<a href="${esc(p[k])}" target="_blank" rel="noopener">${k.toUpperCase()}</a>`).join(" · ")||"Marked posted"}</div><div class="muted">${num(s.views)} views · ${num(s.likes)} likes · ${num(s.comments)} comments${s.at?" · updated "+when(s.at):""}</div><div class="row"><button data-a="more" data-id="${id}">Make 3 more like this</button></div>`}
   if(st==="skipped")act=`<div class="row"><button data-a="undo" data-id="${id}">Undo</button></div>`;
-  const vid=j.videoUrl?`<video src="${esc(j.videoUrl)}" muted playsinline controls preload="metadata"></video>`:`<div class="note">${st==="planned"?"Planned. Waiting for the pipeline to make it.":st==="making"?"Being made now.":"No video yet."}</div>`;
+  const vsrc=j.blob?"/api/studio/s?a=video&id="+encodeURIComponent(j.id):j.videoUrl||"";const vid=vsrc?`<video src="${esc(vsrc)}" muted playsinline controls preload="metadata" onerror="vfail(this)"></video>`:`<div class="note">${st==="planned"?"Planned. Waiting for the pipeline to make it.":st==="making"?"Making… the pipeline picks this up on its next shift.":"No video yet."}</div>`;
   return`<section class="card"><div class="top"><h2>${esc(j.product)}</h2><span class="badge s-${st}">${LBL[st]}</span></div>
-<div class="muted">${esc(j.market)} · ${esc(j.day)} ${esc(j.time)} ET${j.location?" · "+esc(j.location):""}${j.copyOf?" · copy of a winner":""}</div>
+<div class="muted">${j.conceptName?esc(j.conceptName)+" · ":""}${esc(j.market)} · ${esc(j.day)} ${esc(j.time)} ET${j.location?" · "+esc(j.location):""}${j.copyOf?" · copy of a winner":""}</div>
 ${vid}${j.hook?`<div class="lbl"><span>Hook text (add in Edits)</span></div><div class="box">${esc(j.hook)}</div>`:""}
 ${j.caption?`<div class="lbl"><span>Caption</span><button data-a="copy" data-t="${id}:c">${IC.copy} Copy</button></div><div class="box">${esc(j.caption)}</div>`:""}
 ${j.hashtags?`<div class="lbl"><span>Hashtags</span><button data-a="copy" data-t="${id}:h">${IC.copy} Copy</button></div><div class="box">${esc(j.hashtags)}</div>`:""}
-${j.videoUrl?`<div class="muted" style="margin-top:8px">AI label: turn on Instagram "AI info", YouTube "altered or synthetic", Facebook AI label.</div>`:""}
+${vsrc?`<div class="muted" style="margin-top:8px">AI label: turn on Instagram "AI info", YouTube "altered or synthetic", Facebook AI label.</div>`:""}
 <div style="margin-top:8px">${gateChips(j)}</div>
 ${st==="fix"&&j.note?`<div class="err">Your note: ${esc(j.note)}</div>`:""}
-${j.videoUrl?`<div class="row"><a class="btn" href="${esc(j.videoUrl)}" download="${id}.mp4">${IC.dl} Download clean MP4</a><a class="btn" href="${esc(j.link)}" target="_blank" rel="noopener">Store page</a></div>`:""}${act}</section>`}
+${vsrc?`<div class="row"><a class="btn" href="${esc(vsrc)}" download="${id}.mp4">${IC.dl} Download clean MP4</a><a class="btn" href="${esc(j.link)}" target="_blank" rel="noopener">Store page</a></div>`:""}${act}</section>`}
 function queue(){
   const order=["ready","fix","approved","making","planned","posted","skipped"];
   const js=[...S.jobs].sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)||b.created-a.created);
@@ -176,7 +182,12 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b||b.type==="checkbox")return;
   const a=b.dataset.a,id=b.dataset.id,sec=b.closest(".card");
   try{
-    if(a==="copy"){const[jid,k]=b.dataset.t.split(":"),j=S.jobs.find(x=>x.id===jid);copyText(k==="c"?j.caption:j.hashtags,b)}
+    if(a==="addlink"){const v=$("#lk").value.trim();if(!v){ST.err="Paste a product link first.";return home()}b.disabled=true;b.textContent="Reading…";try{const r=await api("add-product",{url:v});ST.pid=r.product.id;ST.err="";await reload()}catch(x){ST.err=x.message;b.disabled=false;home()}}
+    else if(a==="usep"){ST.pid=id;home()}
+    else if(a==="pick"){ST.sel.has(id)?ST.sel.delete(id):ST.sel.add(id);const y=scrollY;home();scrollTo(0,y)}
+    else if(a==="ninc"||a==="ndec"){ST.n=Math.max(1,Math.min(10,ST.n+(a==="ninc"?1:-1)));const y=scrollY;home();scrollTo(0,y)}
+    else if(a==="makereels"){b.disabled=true;const r=await api("make-reels",{productId:ST.pid,concepts:[...ST.sel],count:ST.n});toast(r.made+" reels started");history.pushState(null,"","/studio/queue");await reload()}
+    else if(a==="copy"){const[jid,k]=b.dataset.t.split(":"),j=S.jobs.find(x=>x.id===jid);copyText(k==="c"?j.caption:j.hashtags,b)}
     else if(a==="approve"||a==="skip"||a==="undo"){await api("decide",{id,decision:a});await reload()}
     else if(a==="fixopen")sec.querySelector("[data-fix]").hidden=false;
     else if(a==="fixsend"){const t=sec.querySelector("[data-fix] textarea").value.trim();if(!t)return;await api("decide",{id,decision:"fix",note:t});await reload()}
