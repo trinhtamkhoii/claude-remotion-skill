@@ -1,6 +1,7 @@
-import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { getRedis } from "@/lib/redis";
 import seed from "@/lib/organic-seed.json";
+import { readProduct, safeHost } from "@/lib/studio";
 
 /** Organic reel studio: owner gate + data. Every Redis key starts with "studio:" (never touches the drama feed's keys). */
 const K = (s: string) => `studio:${s}`;
@@ -14,6 +15,7 @@ export type Job = {
   id: string; productId: string; product: string; link: string; market: string; day: string; time: string;
   status: "planned" | "making" | "ready" | "approved" | "fix" | "skipped" | "posted";
   hook?: string; caption?: string; hashtags?: string; videoUrl?: string; location?: string; note?: string;
+  conceptId?: string; conceptName?: string; blob?: string;
   gate?: Record<string, boolean>; copyOf?: string; posts?: { ig?: string; fb?: string; yt?: string };
   stats?: { views?: number; likes?: number; comments?: number; clicks?: number; orders?: number; at?: number };
   created: number;
@@ -34,28 +36,27 @@ const SEED_JOB: Job = {
   id: "glowskate-v1-us", productId: "led-roller-skate-shoes", product: "Glowskate LED Roller Shoes", link: `${STORE}/products/led-roller-skate-shoes`, market: "US", day: "2026-12-21", time: "12:00",
   status: "ready", hook: "POV: The best shoes finally exist 😳",
   caption: "POV: The best shoes finally exist 😳\nSneakers that turn into skates with one click ✨\nComment SKATE for the link 🛼\n\nAI-generated video. Product shown is real.",
-  hashtags: GLOW_HASH, location: "Los Angeles, California", videoUrl: "/studio/queue/glowskate-v1.mp4", created: 1797811200000,
+  hashtags: GLOW_HASH, location: "Los Angeles, California", blob: "studio/glowskate-v1-us.mp4", conceptId: "pov-best", conceptName: "POV: best X finally exists", created: 1797811200000,
 };
 
-/* ---------- owner gate ---------- */
-const hashPw = (pw: string, salt: string) => scryptSync(pw, salt, 32).toString("hex");
+/* ---------- owner gate: one-time claim link, no password ---------- */
+// SHA-256 of random 32-byte secrets. The raw values live only in ~/AskFirst/.studio_claim and .studio_api_token.
+const CLAIM_HASH = "48a26438e1f421a4eabf82c0b9cfe8e1fd76c9274cdd1f607a6a7ed2eeebc263";
+const API_HASH = "e127449b76ba207c464669303470ef4d54041543349c8e77e0a53f9291aab08a";
+const sha = (v: string) => createHash("sha256").update(v).digest("hex");
 const eq = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
-type Owner = { salt: string; hash: string };
 
-export async function gateState(): Promise<"setup" | "login" | "down"> {
-  if (process.env.STUDIO_OWNER_KEY) return "login";
-  const r = getRedis();
-  if (!r) return "down";
-  return (await r.get(K("owner"))) ? "login" : "setup";
-}
+export async function gateState(): Promise<"claim" | "down"> { return getRedis() ? "claim" : "down"; }
+/** Cookie-signing secret: random, kept in Redis, so the hashes in the repo can never forge a session. */
 async function secret(): Promise<string> {
-  if (process.env.STUDIO_OWNER_KEY) return "env:" + process.env.STUDIO_OWNER_KEY;
-  const o = await getRedis()?.get<Owner>(K("owner"));
-  return o ? "db:" + o.hash : "";
+  const r = getRedis();
+  if (!r) return "";
+  await r.set(K("secret"), randomBytes(32).toString("hex"), { nx: true });
+  return (await r.get<string>(K("secret"))) || "";
 }
 const sign = (payload: string, s: string) => createHmac("sha256", createHash("sha256").update("studio-session:" + s).digest()).update(payload).digest("base64url");
 export async function makeSession(): Promise<string> {
-  const p = Buffer.from(JSON.stringify({ x: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 90 })).toString("base64url");
+  const p = Buffer.from(JSON.stringify({ x: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365 })).toString("base64url");
   return `${p}.${sign(p, await secret())}`;
 }
 export async function isOwner(cookie: string | undefined): Promise<boolean> {
@@ -64,27 +65,28 @@ export async function isOwner(cookie: string | undefined): Promise<boolean> {
   if (!p || !sig || !s || !eq(sig, sign(p, s))) return false;
   try { return (JSON.parse(Buffer.from(p, "base64url").toString()) as { x: number }).x > Date.now() / 1000; } catch { return false; }
 }
-/** Pipeline token from Vercel env STUDIO_API_TOKEN. */
+/** Pipeline token: STUDIO_API_TOKEN if set in Vercel, else the token whose SHA-256 is API_HASH. */
 export function isPipeline(req: Request): boolean {
-  const t = process.env.STUDIO_API_TOKEN;
   const h = req.headers.get("authorization") || "";
-  return !!t && t.length >= 16 && h.startsWith("Bearer ") && eq(h.slice(7), t);
+  if (!h.startsWith("Bearer ") || h.length < 24) return false;
+  const t = h.slice(7), env = process.env.STUDIO_API_TOKEN;
+  return (!!env && env.length >= 16 && eq(t, env)) || eq(sha(t), API_HASH);
 }
-/** First visit sets the password (stored hashed); later visits sign in. Env STUDIO_OWNER_KEY overrides. */
-export async function signIn(pw: string): Promise<"ok" | "bad" | "short" | "slow" | "down"> {
+/** Burns the code on use. The committed code works once; "Add device" codes work once within 15 minutes. */
+export async function claim(code: string): Promise<"ok" | "bad" | "used" | "slow" | "down"> {
   const r = getRedis();
-  if (!r) return "down";
+  if (!r || !/^[a-f0-9]{16,64}$/.test(code)) return r ? "bad" : "down";
   const tries = await r.incr(K("tries"));
   if (tries === 1) await r.expire(K("tries"), 900);
-  if (tries > 10) return "slow";
-  if (process.env.STUDIO_OWNER_KEY) return eq(pw, process.env.STUDIO_OWNER_KEY) ? "ok" : "bad";
-  const o = await r.get<Owner>(K("owner"));
-  if (!o) {
-    if (pw.length < 10) return "short";
-    const salt = randomBytes(16).toString("hex");
-    return (await r.set(K("owner"), { salt, hash: hashPw(pw, salt) }, { nx: true })) ? "ok" : "bad";
-  }
-  return eq(hashPw(pw, o.salt), o.hash) ? "ok" : "bad";
+  if (tries > 20) return "slow";
+  const h = sha(code);
+  if (eq(h, CLAIM_HASH)) return (await r.set(K("claim:used"), 1, { nx: true })) ? "ok" : "used";
+  return (await r.del(K("dev:" + h))) ? "ok" : "bad";
+}
+export async function newDeviceCode(): Promise<string> {
+  const code = randomBytes(24).toString("hex");
+  await getRedis()?.set(K("dev:" + sha(code)), 1, { ex: 900 });
+  return code;
 }
 
 /* ---------- data ---------- */
@@ -108,6 +110,8 @@ export async function loadAll() {
   ]);
   await r.hsetnx(K("jobs"), SEED_JOB.id, SEED_JOB);
   const map = (await r.hgetall<Record<string, Job>>(K("jobs"))) || {};
+  const old = map[SEED_JOB.id]; // one-time move off the public repo file
+  if (old && old.videoUrl?.startsWith("/studio/queue/")) { old.videoUrl = undefined; old.blob = old.blob || SEED_JOB.blob; await saveJob(old); }
   const jobs = Object.values(map).sort((a, b) => b.created - a.created);
   const versions = (await r.llen(K("rules:log"))) || 0;
   return { products, library, rules, plan, jobs, versions };
@@ -139,3 +143,56 @@ export async function syncStore(existing: Product[]): Promise<Product[]> {
 
 export const today = () => new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10); // US Eastern, no DST handling needed in Dec
 export const newId = () => randomBytes(6).toString("hex");
+
+/* ---------- concepts: proven organic product-reel formats ---------- */
+export type Concept = { id: string; name: string; hook: string; hook_s: string; apply_s: string; show_s: string; example: string; views: string };
+const IG = "https://www.instagram.com/liekickspeed/reel/";
+export const CONCEPTS: Concept[] = [
+  { id: "pov-best", name: "POV: best X finally exists", hook: "POV: The best {p} finally exist 😳", hook_s: "Hold the product up, mechanism already visible, hook text on top.", apply_s: "Show the one surprising move (press, flip, unfold) in a tight close-up.", show_s: "Use it in a real place, glowing or moving, product fills the frame.", example: IG + "DhA2TucIHCt/", views: "2.7M" },
+  { id: "pov-gift", name: "POV: the perfect gift", hook: "POV: the perfect Christmas gift 😍🎄", hook_s: "Product held like a gift, festive lights, hook text on top.", apply_s: "Reaction-free close-up of the key feature working.", show_s: "Product in use in a cosy, giftable scene.", example: IG + "DhGSO72IMZy/", views: "13.9M" },
+  { id: "didnt-know", name: "I didn't know I needed this", hook: "I didn't know I needed this until now 🤯", hook_s: "Frame 1: the product doing its most surprising thing.", apply_s: "One clear 'how it works' beat.", show_s: "Everyday use that makes the need obvious.", example: "", views: "" },
+  { id: "satisfying", name: "Satisfying demo close-up", hook: "Wait for the click… 😍", hook_s: "Macro shot of the product, motion from frame 1.", apply_s: "The satisfying action in slow, tight detail.", show_s: "Pull back to show the finished result.", example: "", views: "" },
+  { id: "problem-fix", name: "Problem → fix in 3 seconds", hook: "POV: you finally found the fix 😮", hook_s: "Show the annoying problem for one second.", apply_s: "The product solves it instantly.", show_s: "Before/after view of the clean result.", example: "", views: "" },
+  { id: "reaction", name: "\"Everyone is buying this\" reaction", hook: "Okay, I get why everyone is buying this 😳", hook_s: "Product reveal with a surprised-style caption (no AI person claims to own it).", apply_s: "The feature that explains the hype.", show_s: "Best-looking angle of it in use.", example: "", views: "" },
+  { id: "scale", name: "Size / scale surprise", hook: "POV: it's way smaller than you think 😳", hook_s: "Product next to a familiar object for scale.", apply_s: "It unfolds / expands / transforms.", show_s: "Full-size result in use.", example: "", views: "" },
+  { id: "unboxing", name: "Unboxing, first try", hook: "POV: unboxing it for the first time 🎁", hook_s: "Box open, product revealed in frame 1.", apply_s: "First use, the key feature in close-up.", show_s: "Product in its real setting.", example: "", views: "" },
+];
+
+/* ---------- add a product from any link ---------- */
+type ShopJson = { product?: { handle: string; title: string; images?: { src: string }[]; variants?: { price: string }[] } };
+const UA = { "user-agent": "AskFirstStudio/1.0" };
+const slug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+async function shopify(u: URL): Promise<Product | null> {
+  const m = /\/products\/([^/?#]+)/.exec(u.pathname);
+  if (!m) return null;
+  let cur = new URL(`${u.origin}/products/${m[1].replace(/\.json$/, "")}.json`);
+  for (let i = 0; i < 3; i++) {
+    if (!safeHost(cur)) return null;
+    const res = await fetch(cur, { redirect: "manual", signal: AbortSignal.timeout(10000), headers: { ...UA, accept: "application/json" } });
+    if (res.status >= 300 && res.status < 400) { const to = res.headers.get("location"); if (!to) return null; cur = new URL(to, cur); continue; }
+    if (!res.ok) return null;
+    const p = ((await res.json().catch(() => null)) as ShopJson | null)?.product;
+    if (!p || !p.title) return null;
+    const url = `${cur.origin}/products/${p.handle}`;
+    return { id: slug(cur.hostname.replace(/^www\./, "") + "-" + p.handle), handle: p.handle, title: p.title.split(/ [–-] /)[0].slice(0, 120), url, photo: p.images?.[0]?.src || "", price: p.variants?.[0]?.price || "", make: true };
+  }
+  return null;
+}
+/** Shopify store: <product>.json. Any other store: og: tags. Never reads private addresses. */
+export async function productFromLink(link: string): Promise<Product> {
+  let u: URL;
+  try { u = new URL(link); } catch { throw new Error("That does not look like a link."); }
+  if (u.protocol !== "https:" || !safeHost(u)) throw new Error("Paste a full https link to the product.");
+  const sp = await shopify(u).catch(() => null);
+  if (sp) return sp;
+  const o = await readProduct(u.toString(), "").catch(() => null);
+  if (!o || !o.name) throw new Error("Could not read that page. Try the product page link.");
+  return { id: slug(u.hostname.replace(/^www\./, "") + u.pathname), handle: "", title: o.name.slice(0, 120), url: o.url || u.toString(), photo: /^https:\/\//.test(o.image || "") ? o.image : "", price: (o.price || "").replace(/[^\d.]/g, ""), make: true };
+}
+
+/* ---------- pipeline tasks (e.g. find product-specific 1M+ reels) ---------- */
+export type Task = { id: string; type: string; productId: string; product: string; url: string; note: string; done: boolean; created: number };
+export async function addTask(t: Task) { await getRedis()?.hsetnx(K("tasks"), t.id, t); }
+export async function openTasks(): Promise<Task[]> { return Object.values((await getRedis()?.hgetall<Record<string, Task>>(K("tasks"))) || {}).filter((t) => !t.done); }
+export async function getTask(id: string): Promise<Task | null> { return (await getRedis()?.hget<Task>(K("tasks"), id)) || null; }
+export async function saveTask(t: Task) { await getRedis()?.hset(K("tasks"), { [t.id]: t }); }
