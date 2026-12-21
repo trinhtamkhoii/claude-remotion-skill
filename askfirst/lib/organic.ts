@@ -1,7 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { getRedis } from "@/lib/redis";
 import seed from "@/lib/organic-seed.json";
-import { readProduct, safeHost } from "@/lib/studio";
 
 /** Organic reel studio: owner gate + data. Every Redis key starts with "studio:" (never touches the drama feed's keys). */
 const K = (s: string) => `studio:${s}`;
@@ -159,6 +158,35 @@ export const CONCEPTS: Concept[] = [
 ];
 
 /* ---------- add a product from any link ---------- */
+/** Blocks local and private addresses, so a pasted link can't make our server read our own network. */
+function safeHost(u: URL): boolean {
+  const h = u.hostname.toLowerCase();
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) return false;
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || !h.includes(".")) return false;
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(h) || h.includes(":")) return false;
+  return true;
+}
+const clean = (s: string, n: number) => s.replace(/\s+/g, " ").trim().slice(0, n);
+type Page = { name: string; image: string; price: string; url: string };
+/** Reads a product page's og: tags (title, image, price). One redirect is followed, and only to a safe address. */
+async function readProduct(url: string): Promise<Page> {
+  const u = new URL(url);
+  if (!safeHost(u)) throw new Error("That link can't be read.");
+  let res = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { ...UA, accept: "text/html" } });
+  if (res.status >= 300 && res.status < 400) {
+    const to = res.headers.get("location");
+    const next = to ? new URL(to, u) : null;
+    if (!next || !safeHost(next)) throw new Error("That link can't be read.");
+    res = await fetch(next, { redirect: "error", signal: AbortSignal.timeout(12000), headers: UA });
+  }
+  const html = (await res.text()).slice(0, 400000);
+  const meta = (k: string) => {
+    const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, "i"));
+    return m ? m[1] : "";
+  };
+  const title = meta("og:title") || (html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? "");
+  return { name: clean(title, 120), image: meta("og:image"), price: meta("product:price:amount"), url };
+}
 type ShopJson = { product?: { handle: string; title: string; images?: { src: string }[]; variants?: { price: string }[] } };
 const UA = { "user-agent": "AskFirstStudio/1.0" };
 const slug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
@@ -185,7 +213,7 @@ export async function productFromLink(link: string): Promise<Product> {
   if (u.protocol !== "https:" || !safeHost(u)) throw new Error("Paste a full https link to the product.");
   const sp = await shopify(u).catch(() => null);
   if (sp) return sp;
-  const o = await readProduct(u.toString(), "").catch(() => null);
+  const o = await readProduct(u.toString()).catch(() => null);
   if (!o || !o.name) throw new Error("Could not read that page. Try the product page link.");
   return { id: slug(u.hostname.replace(/^www\./, "") + u.pathname), handle: "", title: o.name.slice(0, 120), url: o.url || u.toString(), photo: /^https:\/\//.test(o.image || "") ? o.image : "", price: (o.price || "").replace(/[^\d.]/g, ""), make: true };
 }
