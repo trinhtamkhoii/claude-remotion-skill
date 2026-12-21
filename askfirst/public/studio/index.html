@@ -3,237 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>AskFirst Studio: AI ads from a product link</title>
+<meta name="robots" content="noindex,nofollow">
+<title>AskFirst Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b0f;color:#f2f2f5;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
-a{color:#ff5c8a}main{max-width:880px;margin:0 auto;padding:18px 16px 60px}
-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.logo{width:34px;height:34px;border-radius:9px;background:#ff2d6f;display:grid;place-items:center;font-weight:800;font-size:20px}
-header b{font-size:18px}header .sp{flex:1}
-.pill{border:1px solid #333;border-radius:99px;padding:6px 12px;font-size:14px;background:#15151b;color:#f2f2f5;cursor:pointer}
-.banner{background:#2a1c10;border:1px solid #6b4a1e;color:#ffd9a0;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:14px}
-h1{font-size:28px;margin:6px 0 4px}p.sub{color:#a8a8b3;margin:0 0 16px}
-.card{background:#15151b;border:1px solid #26262f;border-radius:14px;padding:16px;margin-bottom:14px}
-label{display:block;font-size:13px;color:#a8a8b3;margin:10px 0 4px}
-input[type=text],input[type=url]{width:100%;padding:12px;border-radius:10px;border:1px solid #33333d;background:#0f0f14;color:#fff;font-size:16px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button.big{background:#ff2d6f;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer}
-button.big:disabled{opacity:.5;cursor:default}button.ghost{background:transparent;border:1px solid #444;color:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:15px}
-.err{color:#ff8a8a;margin-top:8px;font-size:14px}.muted{color:#a8a8b3;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.chip{display:inline-block;background:#2a2a35;border-radius:99px;padding:3px 10px;font-size:12px;color:#ffb3c9;margin-bottom:6px}
-.sc h3{margin:0 0 6px;font-size:16px}.sc ol{padding-left:18px;margin:8px 0;font-size:13px;color:#cfcfd8}.sc li{margin-bottom:4px}
-.out{display:grid;grid-template-columns:270px 1fr;gap:16px}@media(max-width:640px){.out{grid-template-columns:1fr}}
-video{width:100%;max-width:270px;border-radius:12px;background:#000;aspect-ratio:9/16}
-canvas{display:none}
-.bar{height:8px;background:#26262f;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#ff2d6f;transition:width .2s}
-.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:5}.modal.on{display:grid}
-.modal .card{max-width:620px;width:100%;margin:0}
-.plan{border:1px solid #33333d;border-radius:12px;padding:14px}.plan b{font-size:22px}
-footer{margin-top:26px;color:#7f7f8a;font-size:12px}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f5f5f5;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+a{color:#ff5c8a}main{max-width:520px;margin:0 auto;padding:10px 12px 70px}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px 0;max-width:520px;margin:0 auto}
+.logo{width:30px;height:30px;border-radius:8px;background:#ff2d6f;display:grid;place-items:center;font-weight:800;font-size:18px}
+header b{flex:1}header button{font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;max-width:520px;margin:0 auto;position:sticky;top:0;background:#000;z-index:3;scrollbar-width:none}
+nav a{white-space:nowrap;color:#bbb;text-decoration:none;border:1px solid #333;border-radius:99px;padding:6px 14px;font-size:14px}
+nav a.on{color:#fff;border-color:#fff}
+h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0}h3{font-size:14px;color:#9a9a9a;margin:16px 0 6px;font-weight:600}
+.card{border:1px solid #262626;border-radius:12px;padding:12px;margin:10px 0;background:#0c0c0c}
+.big{font-size:28px;font-weight:700}.muted{color:#8e8e8e;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,a.btn{font:inherit;font-size:14px;background:transparent;color:#fff;border:1px solid #fff;border-radius:8px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.pink{background:#ff2d6f;border-color:#ff2d6f;font-weight:700}button:disabled{opacity:.5}
+input,textarea,select{width:100%;background:#121212;color:#fff;border:1px solid #333;border-radius:8px;padding:10px;font:inherit;font-size:15px;margin-top:6px}
+input[type=checkbox]{width:auto;margin:0}
+textarea{min-height:90px}label{display:block;font-size:12px;color:#8e8e8e;margin-top:10px}
+svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+video{width:100%;aspect-ratio:9/16;max-height:70vh;background:#111;border-radius:10px;display:block;object-fit:contain;margin-top:8px}
+.badge{font-size:12px;border:1px solid #444;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.s-planned,.s-making{color:#9a9a9a}.s-ready{border-color:#ffb020;color:#ffb020}.s-fix{border-color:#ff6b6b;color:#ff6b6b}.s-approved{border-color:#3ddc84;color:#3ddc84}.s-posted{border-color:#6aa6ff;color:#6aa6ff}.s-skipped{color:#666}
+.top{display:flex;align-items:center;gap:8px}.top h2{flex:1}
+.box{background:#121212;border:1px solid #262626;border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.lbl{font-size:12px;color:#8e8e8e;margin-top:10px;display:flex;align-items:center;gap:8px}.lbl span{flex:1}
+.chip{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;margin:2px 3px 0 0;border:1px solid #333}.ok{color:#3ddc84;border-color:#1f6b42}.no{color:#ff6b6b;border-color:#7a2f2f}
+.prod{display:flex;gap:12px}.prod img{width:84px;height:84px;border-radius:10px;object-fit:cover;background:#111}
+.sw{display:flex;align-items:center;gap:8px}.step{display:flex;align-items:center;gap:10px}.step button{width:38px;justify-content:center;font-size:20px;padding:4px}.step b{min-width:24px;text-align:center;font-size:20px}
+.note{background:#1b1710;border:1px solid #5b4720;color:#ffd9a0;border-radius:10px;padding:8px 12px;font-size:13px;margin:10px 0}
+.err{color:#ff8a8a;font-size:14px;margin-top:8px}.center{text-align:center;padding:40px 0;color:#8e8e8e}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#000;border-radius:99px;padding:8px 16px;font-size:14px;display:none;z-index:9}
 </style>
 </head>
 <body>
-<main>
-<header><div class="logo">A</div><b>AskFirst Studio</b><span class="sp"></span><button class="pill" id="credBtn">Credits</button></header>
-<div class="banner" id="mockBanner" hidden><b>Preview mode.</b> Sample outputs, no AI is called and nothing is charged. Credits shown are demo credits.</div>
-
-<h1>Ads from a product link</h1>
-<p class="sub">Paste a link, pick a proven ad concept, get a ready-to-run 9:16 video. Every ad is AI-generated and labelled that way.</p>
-
-<section class="card" id="s1">
-  <label for="url">Product link</label>
-  <input id="url" type="url" placeholder="https://yourstore.com/products/..." autocomplete="off">
-  <label for="name">Or just the product name</label>
-  <input id="name" type="text" placeholder="e.g. Cordless mini blender" maxlength="120" autocomplete="off">
-  <label for="photo">Product photo (optional)</label>
-  <input id="photo" type="file" accept="image/*">
-  <div class="row" style="margin-top:14px"><button class="big" id="goScripts">Write 5 ad scripts</button><span class="muted" id="scriptCost"></span></div>
-  <div class="err" id="e1"></div>
-</section>
-
-<section id="s2" hidden>
-  <div class="row" style="justify-content:space-between"><h2 style="margin:6px 0" id="prodTitle"></h2><span class="muted">Pick one to make</span></div>
-  <div class="grid" id="scripts"></div>
-</section>
-
-<section class="card" id="s3" hidden>
-  <h3 style="margin:0 0 10px" id="renderTitle">Making your ad</h3>
-  <div class="bar"><i id="prog"></i></div>
-  <p class="muted" id="stage" style="margin:8px 0 0"></p>
-  <div class="err" id="e3"></div>
-</section>
-
-<section class="card" id="s4" hidden>
-  <div class="out">
-    <video id="result" controls playsinline muted></video>
-    <div>
-      <h3 style="margin:0 0 6px" id="outTitle"></h3>
-      <p class="muted" id="outNote"></p>
-      <div class="row"><a class="big" id="dl" style="text-decoration:none;display:inline-block">Download</a><button class="ghost" id="again">Make another</button></div>
-      <p class="muted" style="margin-top:14px">The video carries an "AI-generated" label. You are responsible for the claims in your ad and for having the rights to your product images.</p>
-    </div>
-  </div>
-</section>
-
-<footer>AskFirst Studio v1 · Ad concepts are structures only (hook, angle, shot order). We never copy another brand's footage, voice or face. No fake reviews or AI "customers" presented as real. Plan prices and credit sizes are placeholders.</footer>
-</main>
-
-<div class="modal" id="plans"><div class="card">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Credits</h2><button class="ghost" id="closePlans">Close</button></div>
-  <p class="muted" id="balLine"></p>
-  <div class="grid" id="planList"></div>
-  <div class="row" style="margin-top:12px"><button class="ghost" id="demoCred" hidden>Add 300 demo credits</button></div>
-  <p class="muted" id="costLine"></p>
-  <div class="err" id="ePlans"></div>
-</div></div>
-
-<canvas id="cv" width="540" height="960"></canvas>
-
+<header><div class="logo">A</div><b>Studio</b><button id="out" hidden>Sign out</button></header>
+<nav id="nav" hidden></nav>
+<main id="v"><div class="center">Loading…</div></main>
+<div id="toast"></div>
 <script>
-(()=>{
-const $=id=>document.getElementById(id);
-const K="af_stu_dev",DK="af_stu_demo";
-let dev=localStorage.getItem(K);if(!dev){dev="s"+Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem(K,dev)}
-let cfg={mock:true,cost:{scripts:5,ad:100},plans:[],payments:false,credits:null};
-let product=null,scripts=[],photoURL="";
-const demo=()=>{const v=localStorage.getItem(DK);return v===null?300:Number(v)};
-const setDemo=n=>{localStorage.setItem(DK,String(Math.max(0,n)));paint()};
-const credits=()=>cfg.mock?demo():(cfg.credits||0);
-const money=c=>"$"+(c/100).toFixed(0);
-function paint(){
-  $("credBtn").textContent=credits()+" credits";
-  $("mockBanner").hidden=!cfg.mock;
-  $("scriptCost").textContent=cfg.cost.scripts+" credits";
-  $("balLine").textContent="You have "+credits()+" credits"+(cfg.mock?" (demo)":"")+". Writing scripts costs "+cfg.cost.scripts+"; one finished ad costs "+cfg.cost.ad+".";
-  $("demoCred").hidden=!cfg.mock;
-  $("planList").innerHTML=cfg.plans.map(p=>'<div class="plan"><b>'+money(p.cents)+'</b><span class="muted"> / month</span><div>'+p.label+': '+p.credits+' credits</div><div class="muted">About $'+p.perAd.toFixed(2)+' per ad ('+Math.floor(p.credits/cfg.cost.ad)+' ads)</div><button class="big" style="margin-top:10px" data-plan="'+p.id+'">Choose '+p.label+'</button></div>').join("");
-  $("costLine").textContent="Cost per ad = "+cfg.cost.ad+" credits. Placeholder plans, final prices to be set.";
-}
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PAGES=[["","Home"],["queue","Queue"],["plan","Plan"],["results","Results"],["products","Products"],["library","Library"],["rules","Rules"]];
+const MARKETS=["US","UK","Canada","Australia","New Zealand","Germany","France","Netherlands","Ireland"];
+const LBL={planned:"Planned",making:"Making",ready:"Needs approval",fix:"Fix requested",approved:"Approved, finish in Edits",posted:"Posted",skipped:"Skipped"};
+const IC={copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',dl:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',fix:'<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+let S=null,GATE=null,page="";
+const api=async(a,body)=>{const r=await fetch("/api/studio/s?a="+a,body===undefined?{cache:"no-store"}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(r.status===401&&a!=="login"){S=null;await boot();throw new Error("auth")}if(!r.ok)throw new Error(j.error||"Something went wrong");return j};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",1800)};
+const fail=e=>{if(e.message!=="auth")toast(e.message)};
+const money=n=>n?"$"+Number(n).toFixed(2):"";
+const when=t=>t?new Date(t).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+const num=n=>n==null?"–":Number(n).toLocaleString();
+
 async function boot(){
-  try{cfg=await (await fetch("/api/studio?device="+dev)).json()}catch(e){}
-  paint();
+  const a=await fetch("/api/studio/s?a=auth",{cache:"no-store"}).then(r=>r.json()).catch(()=>({gate:"down"}));
+  if(!a.owner){S=null;GATE=a.gate;$("#nav").hidden=true;$("#out").hidden=true;return signin()}
+  S=await api("state");$("#nav").hidden=false;$("#out").hidden=false;route();
 }
-const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...b,device:dev})});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}};
-const openPlans=()=>{$("ePlans").textContent="";$("plans").classList.add("on")};
-$("credBtn").onclick=openPlans;$("closePlans").onclick=()=>$("plans").classList.remove("on");
-$("demoCred").onclick=()=>setDemo(demo()+300);
-$("planList").onclick=async e=>{
-  const id=e.target.dataset&&e.target.dataset.plan;if(!id)return;
-  $("ePlans").textContent="";
-  const r=await post("/api/studio/checkout",{plan:id});
-  if(r.ok&&r.j.url)location.href=r.j.url;else $("ePlans").textContent=cfg.mock&&r.status===503?"Payments are not switched on in this preview.":(r.j.error||"Could not start checkout.");
-};
-$("photo").onchange=e=>{const f=e.target.files[0];photoURL="";if(!f)return;if(f.size>8e6){$("e1").textContent="Photo is over 8 MB.";return}const fr=new FileReader();fr.onload=()=>{photoURL=fr.result};fr.readAsDataURL(f)};
+function signin(){
+  const g=GATE;
+  $("#v").innerHTML=g==="down"?'<div class="card"><h2>Database not connected</h2><p class="muted">The studio needs the Upstash Redis store that the site already uses. It is not connected on this deployment.</p></div>':
+  `<div class="card"><h2>${g==="setup"?"Set your owner password":"Sign in"}</h2><p class="muted">${g==="setup"?"First visit: choose a password (10+ characters). Only you know it; it is stored hashed.":"Owner sign-in for AskFirst Studio."}</p><form id="f"><input type="password" id="pw" autocomplete="${g==="setup"?"new-password":"current-password"}" placeholder="Password" required><div class="row"><button class="pink" type="submit">${g==="setup"?"Set password and enter":"Sign in"}</button></div><div class="err" id="e"></div></form></div>`;
+  const f=$("#f");if(f)f.onsubmit=async e=>{e.preventDefault();try{await api("login",{key:$("#pw").value});await boot()}catch(x){$("#e").textContent=x.message}};
+}
+$("#out").onclick=async()=>{await api("logout",{}).catch(()=>{});S=null;boot()};
 
-$("goScripts").onclick=async()=>{
-  const url=$("url").value.trim(),name=$("name").value.trim();$("e1").textContent="";
-  if(!url&&!name){$("e1").textContent="Paste a product link or type the product name.";return}
-  if(credits()<cfg.cost.scripts){openPlans();return}
-  $("goScripts").disabled=true;$("goScripts").textContent="Reading your product...";
-  const r=await post("/api/studio/scripts",{url,name});
-  $("goScripts").disabled=false;$("goScripts").textContent="Write 5 ad scripts";
-  if(!r.ok){if(r.j.needCredits)openPlans();else $("e1").textContent=r.j.error||"Something went wrong.";return}
-  if(cfg.mock)setDemo(demo()-cfg.cost.scripts);else{cfg.credits=Math.max(0,(cfg.credits||0)-cfg.cost.scripts);paint()}
-  product=r.j.product;scripts=r.j.scripts;
-  $("prodTitle").textContent=product.name;
-  $("scripts").innerHTML=scripts.map((s,i)=>'<div class="card sc"><span class="chip">'+esc(s.concept_name)+'</span><h3>'+esc(s.hook)+'</h3><ol>'+s.shots.map(x=>'<li><b>'+esc(x.role)+'</b> ('+x.sec+'s): '+esc(x.visual)+'</li>').join("")+'</ol><button class="big" data-i="'+i+'">Make this ad, '+cfg.cost.ad+' credits</button></div>').join("");
-  $("s2").hidden=false;$("s2").scrollIntoView({behavior:"smooth"});
-};
-$("scripts").onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)make(scripts[+i])};
-$("again").onclick=()=>{$("s4").hidden=true;$("s2").scrollIntoView({behavior:"smooth"})};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function route(){
+  const p=location.pathname.replace(/^\/studio\/?/,"").replace(/\/$/,"");
+  page=PAGES.some(x=>x[0]===p)?p:"";
+  $("#nav").innerHTML=PAGES.map(([k,n])=>`<a href="/studio${k?"/"+k:""}" data-nav="${k}" class="${k===page?"on":""}">${n}${k==="queue"&&ready()?` (${ready()})`:""}</a>`).join("");
+  ({"":home,queue,plan,results,products,library,rules}[page])();
+  document.title="Studio · "+(PAGES.find(x=>x[0]===page)||[0,"Home"])[1];
+}
+const ready=()=>S.jobs.filter(j=>j.status==="ready").length;
+const prodOf=id=>S.products.find(p=>p.id===id);
+const reload=async()=>{S=await api("state");route()};
 
-const prog=(p,t)=>{$("prog").style.width=Math.round(p*100)+"%";if(t)$("stage").textContent=t};
-async function make(sc){
-  $("e3").textContent="";
-  if(credits()<cfg.cost.ad){openPlans();return}
-  $("s3").hidden=false;$("s4").hidden=true;$("s3").scrollIntoView({behavior:"smooth"});
-  $("renderTitle").textContent="Making: "+sc.concept_name;prog(.05,"Starting...");
+/* ---------- Home ---------- */
+function home(){
+  const t=S.today,mine=S.jobs.filter(j=>j.day===t&&j.status!=="skipped");
+  const posted=S.jobs.filter(j=>j.status==="posted"),best=[...posted].sort((a,b)=>(b.stats?.views||0)-(a.stats?.views||0))[0];
+  const target=Object.entries(S.plan.perDay).reduce((n,[id,c])=>n+(prodOf(id)?.make?c:0),0);
+  $("#v").innerHTML=`<h1>Today</h1>
+<div class="grid"><div class="card"><div class="muted">Waiting for you</div><div class="big">${ready()}</div><a href="/studio/queue" data-nav="queue">Open queue</a></div>
+<div class="card"><div class="muted">Today's plan</div><div class="big">${mine.length}/${target}</div><div class="muted">reels made or planned</div></div></div>
+${best?`<div class="card"><div class="muted">Best reel</div><h2>${esc(best.hook||best.product)}</h2><div class="muted">${num(best.stats?.views)} views</div></div>`:""}
+${target?`<div class="row"><button class="pink" data-a="makejobs">Create today's jobs</button></div>`:`<div class="note">No reels per day set yet. <a href="/studio/plan" data-nav="plan">Set your plan</a>.</div>`}
+${!S.pipeline?`<div class="note">The reel-making pipeline is not connected yet: jobs wait as "Planned" until the founder adds STUDIO_API_TOKEN in Vercel and the Mac pipeline picks them up.</div>`:""}`;
+}
+
+/* ---------- Queue ---------- */
+function gateChips(j){const g=j.gate;if(!g)return'<div class="muted">Quality gate: not checked yet.</div>';const e=Object.entries(g),n=e.filter(x=>x[1]).length;return`<div class="muted">Passed gate: ${n}/${e.length}${n<e.length?" (failed below)":""}</div>`+e.filter(x=>!x[1]).map(x=>`<span class="chip no">no · ${esc(x[0].slice(0,60))}</span>`).join("")+(n===e.length?'<span class="chip ok">all yes</span>':"")}
+function card(j){
+  const st=j.status,id=esc(j.id);let act="";
+  if(st==="ready"||st==="fix")act=`<div class="row"><button class="pink" data-a="approve" data-id="${id}">${IC.ok} Approve</button><button data-a="fixopen" data-id="${id}">${IC.fix} Fix it</button><button data-a="skip" data-id="${id}">${IC.x} Skip</button></div><div data-fix hidden><textarea maxlength="600" placeholder="What should change? Short note."></textarea><div class="row"><button class="pink" data-a="fixsend" data-id="${id}">Send note</button></div></div>`;
+  if(st==="approved")act=`<div class="muted" style="margin-top:8px">Download, add on-screen text and trending music in Edits, then post. Paste the post links when live.</div><div class="row"><button class="pink" data-a="postopen" data-id="${id}">Mark as posted</button><button data-a="undo" data-id="${id}">Undo</button></div><div data-post hidden><label>Instagram link</label><input data-k="ig" type="url"><label>Facebook link</label><input data-k="fb" type="url"><label>YouTube link</label><input data-k="yt" type="url"><div class="row"><button class="pink" data-a="postsave" data-id="${id}">Save</button></div></div>`;
+  if(st==="posted"){const p=j.posts||{},s=j.stats||{};act=`<div class="muted" style="margin-top:8px">${["ig","fb","yt"].filter(k=>p[k]).map(k=>`<a href="${esc(p[k])}" target="_blank" rel="noopener">${k.toUpperCase()}</a>`).join(" · ")||"Marked posted"}</div><div class="muted">${num(s.views)} views · ${num(s.likes)} likes · ${num(s.comments)} comments${s.at?" · updated "+when(s.at):""}</div><div class="row"><button data-a="more" data-id="${id}">Make 3 more like this</button></div>`}
+  if(st==="skipped")act=`<div class="row"><button data-a="undo" data-id="${id}">Undo</button></div>`;
+  const vid=j.videoUrl?`<video src="${esc(j.videoUrl)}" muted playsinline controls preload="metadata"></video>`:`<div class="note">${st==="planned"?"Planned. Waiting for the pipeline to make it.":st==="making"?"Being made now.":"No video yet."}</div>`;
+  return`<section class="card"><div class="top"><h2>${esc(j.product)}</h2><span class="badge s-${st}">${LBL[st]}</span></div>
+<div class="muted">${esc(j.market)} · ${esc(j.day)} ${esc(j.time)} ET${j.location?" · "+esc(j.location):""}${j.copyOf?" · copy of a winner":""}</div>
+${vid}${j.hook?`<div class="lbl"><span>Hook text (add in Edits)</span></div><div class="box">${esc(j.hook)}</div>`:""}
+${j.caption?`<div class="lbl"><span>Caption</span><button data-a="copy" data-t="${id}:c">${IC.copy} Copy</button></div><div class="box">${esc(j.caption)}</div>`:""}
+${j.hashtags?`<div class="lbl"><span>Hashtags</span><button data-a="copy" data-t="${id}:h">${IC.copy} Copy</button></div><div class="box">${esc(j.hashtags)}</div>`:""}
+${j.videoUrl?`<div class="muted" style="margin-top:8px">AI label: turn on Instagram "AI info", YouTube "altered or synthetic", Facebook AI label.</div>`:""}
+<div style="margin-top:8px">${gateChips(j)}</div>
+${st==="fix"&&j.note?`<div class="err">Your note: ${esc(j.note)}</div>`:""}
+${j.videoUrl?`<div class="row"><a class="btn" href="${esc(j.videoUrl)}" download="${id}.mp4">${IC.dl} Download clean MP4</a><a class="btn" href="${esc(j.link)}" target="_blank" rel="noopener">Store page</a></div>`:""}${act}</section>`}
+function queue(){
+  const order=["ready","fix","approved","making","planned","posted","skipped"];
+  const js=[...S.jobs].sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status)||b.created-a.created);
+  $("#v").innerHTML=`<h1>Queue</h1>${ready()?"":'<div class="muted">Nothing waiting for approval.</div>'}${js.map(card).join("")||'<div class="center">No reels yet.</div>'}`;
+}
+
+/* ---------- Plan ---------- */
+function plan(){
+  const P=S.plan,on=S.products.filter(p=>p.make),n=on.reduce((s,p)=>s+(P.perDay[p.id]||0),0),cpd=n*S.perReel;
+  $("#v").innerHTML=`<h1>Plan</h1>${on.length?"":'<div class="note">Turn on "Make reels" for a product first.</div>'}
+${on.map(p=>`<div class="card"><div class="top"><h2>${esc(p.title)}</h2></div><div class="muted">Reels per day</div><div class="step" data-pid="${esc(p.id)}"><button data-a="dec">−</button><b>${P.perDay[p.id]||0}</b><button data-a="inc">+</button><span class="muted">0 to 10</span></div></div>`).join("")}
+<div class="card"><label style="margin-top:0">Target market (first-world only)</label><select id="mk">${MARKETS.map(m=>`<option${m===P.market?" selected":""}>${m}</option>`).join("")}</select>
+<label>Post times (ET)</label><div id="times">${P.times.map(t=>`<span class="chip">${esc(t)} <a href="#" data-a="deltime" data-t="${esc(t)}" style="text-decoration:none">✕</a></span>`).join("")}</div><div class="row"><input id="nt" type="time" style="width:140px"><button data-a="addtime">Add time</button></div></div>
+<div class="card"><label style="margin-top:0">Higgsfield credits left</label><div class="row" style="margin-top:0"><input id="bal" type="number" min="0" value="${P.balance||""}" placeholder="number" style="width:160px"><button data-a="savebal">Save</button></div><div class="muted">${P.balanceAt?"Updated "+when(P.balanceAt):"Not set. The CEO updates this each shift."}</div>
+<div style="margin-top:10px" class="muted">About ${S.perReel} credits per reel (Wan 720p). ${n} reels/day = ${cpd} credits/day${P.balance&&cpd?` · <b style="color:#fff">${(P.balance/cpd).toFixed(1)} days left</b>`:""}.</div></div>
+<div class="row"><button class="pink" data-a="saveplan">Save plan</button><button data-a="makejobs">Save and create today's jobs</button></div>`;
+}
+function readPlan(){const perDay={};document.querySelectorAll("[data-pid]").forEach(e=>perDay[e.dataset.pid]=+e.querySelector("b").textContent);return{perDay,market:$("#mk").value,times:S.plan.times}}
+
+/* ---------- Results ---------- */
+function results(){
+  const ps=S.jobs.filter(j=>j.status==="posted"),sum=k=>ps.reduce((n,j)=>n+(j.stats?.[k]||0),0);
+  const best=[...ps].sort((a,b)=>(b.stats?.views||0)-(a.stats?.views||0))[0];
+  $("#v").innerHTML=`<h1>Results</h1><div class="grid">
+<div class="card"><div class="muted">Reels posted</div><div class="big">${ps.length}</div></div><div class="card"><div class="muted">Total views</div><div class="big">${num(sum("views"))}</div></div>
+<div class="card"><div class="muted">Store link clicks</div><div class="big">${num(sum("clicks"))}</div></div><div class="card"><div class="muted">Orders matched</div><div class="big">${num(sum("orders"))}</div></div></div>
+<div class="note">Views, clicks and orders are filled in by the CEO each shift (not live from the platforms). Orders need a Shopify match to be exact.</div>
+${best?`<h3>Best reel</h3>${card(best)}`:'<div class="center">No posted reels yet. Approve a reel, post it, then add its links in the Queue.</div>'}
+${ps.length>1?`<h3>All posted</h3>${ps.filter(j=>j!==best).map(card).join("")}`:""}`;
+}
+
+/* ---------- Products ---------- */
+function products(){
+  $("#v").innerHTML=`<h1>Products</h1><div class="row" style="margin:0 0 6px"><button data-a="sync">Sync from safethelive.com</button></div>
+${S.products.map(p=>`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:""}<div style="flex:1"><h2>${esc(p.title)}</h2><div class="muted">${money(p.price)}</div><a href="${esc(p.url)}" target="_blank" rel="noopener" class="muted">${esc(p.url.replace(/^https:\/\//,""))}</a></div></div>
+<label class="sw" style="margin-top:12px;color:#fff;font-size:15px"><input type="checkbox" data-a="toggle" data-id="${esc(p.id)}"${p.make?" checked":""}> Make reels for this product</label></div>`).join("")||'<div class="center">No products.</div>'}`;
+}
+
+/* ---------- Library ---------- */
+function library(){
+  const types=[...new Set(S.library.map(r=>r.type))];
+  $("#v").innerHTML=`<h1>Proven reels</h1><div class="muted">Reels with 1M+ views we copy the structure of (never the footage).</div>
+${types.map(t=>`<h3>${esc(t)}</h3>${S.library.filter(r=>r.type===t).map(r=>`<div class="card"><div class="top"><h2>${esc(r.hook||"(no hook text)")}</h2><span class="badge">${esc(r.views)}</span></div><div class="muted">@${esc(r.account)}</div><div class="box">${esc(r.parts)}</div>${r.note?`<div class="muted">${esc(r.note)}</div>`:""}<div class="row"><a class="btn" href="${esc(r.url)}" target="_blank" rel="noopener">Open reel</a><button data-a="refdel" data-id="${esc(r.id)}">Remove</button></div></div>`).join("")}`).join("")}
+<h3>Add a reel</h3><div class="card" id="rf"><label style="margin-top:0">Reel link</label><input data-k="url" type="url" placeholder="https://www.instagram.com/…"><label>Product type</label><input data-k="type" placeholder="Roller shoes"><label>Account</label><input data-k="account"><label>Views</label><input data-k="views" placeholder="1.2M"><label>Hook text</label><input data-k="hook"><label>Hook / apply / showcase timings</label><textarea data-k="parts"></textarea><div class="row"><button class="pink" data-a="refadd">Add</button></div></div>`;
+}
+
+/* ---------- Rules ---------- */
+function rules(){
+  const R=S.rules;
+  $("#v").innerHTML=`<h1>Rules</h1><div class="muted">Version ${R.v} · saved ${when(R.at)} · ${S.versions} older version${S.versions===1?"":"s"} kept</div>
+<h3>Method rules</h3><textarea id="rt" style="min-height:260px">${esc(R.rules)}</textarea>
+<h3>Quality gate (one question per line)</h3><textarea id="gt" style="min-height:220px">${esc(R.gate.join("\n"))}</textarea>
+<div class="row"><button class="pink" data-a="saverules">Save as new version</button></div>`;
+}
+
+/* ---------- events ---------- */
+function copyText(t,btn){const done=()=>{const o=btn.innerHTML;btn.textContent="Copied";setTimeout(()=>btn.innerHTML=o,1200)};const fb=()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();done()};navigator.clipboard?navigator.clipboard.writeText(t).then(done,fb):fb()}
+document.addEventListener("click",async e=>{
+  const n=e.target.closest("[data-nav]");
+  if(n){e.preventDefault();history.pushState(null,"",n.getAttribute("href"));if(S)route();return}
+  const b=e.target.closest("[data-a]");if(!b||b.type==="checkbox")return;
+  const a=b.dataset.a,id=b.dataset.id,sec=b.closest(".card");
   try{
-    const r=await post("/api/studio/shots",{script:{shots:sc.shots,vo:sc.vo},image:product&&/^https:/.test(product.image)?product.image:""});
-    if(!r.ok){if(r.j.needCredits)openPlans();throw new Error(r.j.error||"Could not start.")}
-    if(cfg.mock)setDemo(demo()-cfg.cost.ad);else{cfg.credits=Math.max(0,(cfg.credits||0)-cfg.cost.ad);paint()}
-    let media=null;
-    if(!r.j.mock)media=await waitJobs(r.j.jobs);
-    prog(.5,"Putting it together (captions, label, music-free cut)...");
-    const out=await assemble(sc,media,p=>prog(.5+p*.5));
-    $("result").src=out.url;$("dl").href=out.url;$("dl").download=slug(product.name)+"-ad-ai-generated."+out.ext;
-    $("outTitle").textContent=sc.title;
-    $("outNote").textContent=(cfg.mock?"Sample ad (preview mode): drawn scenes and captions, no AI video or voice. ":"")+"File type: "+out.ext.toUpperCase()+(out.ext==="webm"?" (this browser can't write MP4; Chrome or Safari can).":".");
-    $("s3").hidden=true;$("s4").hidden=false;$("s4").scrollIntoView({behavior:"smooth"});
-  }catch(e){$("e3").textContent=(e&&e.message)||"Something went wrong.";}
-}
-const slug=s=>(s||"ad").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"ad";
-
-async function waitJobs(jobs){
-  const res={clips:[],vo:""};const t0=Date.now();
-  await Promise.all(jobs.map(async j=>{
-    for(;;){
-      if(Date.now()-t0>9*60e3)throw new Error("This is taking too long. Your credits stay spent; contact support.");
-      const s=await (await fetch("/api/studio/shots?status="+encodeURIComponent(j.status)+"&resp="+encodeURIComponent(j.resp))).json();
-      if(s.failed)throw new Error("A clip failed to generate.");
-      if(s.done){if(j.kind==="vo")res.vo=s.url;else res.clips[j.i]=s.url;break}
-      await new Promise(k=>setTimeout(k,4000));
-    }
-    prog(.05+.45*(res.clips.filter(Boolean).length+(res.vo?1:0))/jobs.length,"Generating clips and voiceover...");
-  }));
-  return res;
-}
-
-/* ---- assembly in the browser: draw each shot on a canvas with burned-in captions and an AI-generated label, record to MP4 ---- */
-const PAL=[["#ff2d6f","#3b0a24"],["#6a5cff","#14103d"],["#00b3a4","#06302d"],["#ff9f1c","#3a2204"],["#2f9bff","#08213d"]];
-function wrap(ctx,t,w){const ws=t.split(" "),L=[];let c="";for(const x of ws){const n=c?c+" "+x:x;if(ctx.measureText(n).width>w&&c){L.push(c);c=x}else c=n}if(c)L.push(c);return L}
-function pickType(){for(const m of ["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return""}
-async function assemble(sc,media,onP){
-  const cv=$("cv"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
-  const shots=sc.shots,total=shots.reduce((a,s)=>a+s.sec,0);
-  const type=pickType();if(!type)throw new Error("This browser can't record video. Use Chrome or Safari.");
-  const stream=cv.captureStream(30);
-  let vo=null,actx=null;
-  if(media&&media.vo){vo=new Audio(media.vo);vo.crossOrigin="anonymous";actx=new AudioContext();const d=actx.createMediaStreamDestination();actx.createMediaElementSource(vo).connect(d);d.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
-  const clips=[];
-  if(media)for(let i=0;i<shots.length;i++){if(!media.clips[i]){clips.push(null);continue}const v=document.createElement("video");v.muted=true;v.playsInline=true;v.crossOrigin="anonymous";v.src=media.clips[i];await new Promise(ok=>{v.onloadeddata=ok;v.onerror=ok});clips.push(v)}
-  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  const done=new Promise(ok=>rec.onstop=ok);
-  rec.start(500);if(vo)await vo.play().catch(()=>{});
-  const t0=performance.now();let last=-1;
-  await new Promise(fin=>{
-    const tick=now=>{
-      const t=(now-t0)/1000;if(t>=total){fin();return}
-      let acc=0,i=0;for(;i<shots.length-1&&t>=acc+shots[i].sec;i++)acc+=shots[i].sec;
-      const s=shots[i],lt=t-acc;
-      if(clips[i]){if(last!==i){last=i;clips[i].currentTime=0;clips[i].play().catch(()=>{})}ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);const v=clips[i],r=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*r,h=v.videoHeight*r;ctx.drawImage(v,(W-w)/2,(H-h)/2,w,h)}
-      else scene(ctx,W,H,i,lt,s,sc,t/total);
-      caption(ctx,W,H,s.cap);badge(ctx,W,H,!media);
-      ctx.fillStyle="#ffffffcc";ctx.fillRect(0,H-8,W*t/total,8);
-      onP(t/total);requestAnimationFrame(tick);
-    };requestAnimationFrame(tick);
-  });
-  clips.forEach(v=>v&&v.pause());if(vo)vo.pause();
-  rec.stop();await done;if(actx)actx.close();
-  return{url:URL.createObjectURL(new Blob(chunks,{type:type.split(";")[0]})),ext:type.startsWith("video/mp4")?"mp4":"webm"};
-}
-function scene(ctx,W,H,i,lt,s,sc,p){
-  const [a,b]=PAL[i%PAL.length];const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  ctx.globalAlpha=.18;ctx.fillStyle="#fff";for(let k=0;k<4;k++){const x=W*(.2+.2*k)+Math.sin(lt*1.3+k)*40,y=H*(.25+.15*k)+Math.cos(lt*1.1+k*2)*40;ctx.beginPath();ctx.arc(x,y,70+k*22+Math.sin(lt*2+k)*8,0,7);ctx.fill()}ctx.globalAlpha=1;
-  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="700 22px system-ui,sans-serif";ctx.fillText(sc.concept_name.toUpperCase(),W/2,110);
-  ctx.font="800 46px system-ui,sans-serif";const L=wrap(ctx,product?product.name:"Your product",W-90);L.slice(0,3).forEach((t,k)=>ctx.fillText(t,W/2,300+k*56));
-  ctx.globalAlpha=.85;ctx.font="500 22px system-ui,sans-serif";wrap(ctx,s.visual,W-110).slice(0,5).forEach((t,k)=>ctx.fillText(t,W/2,520+k*30));ctx.globalAlpha=1;
-  ctx.font="700 18px system-ui,sans-serif";ctx.fillText("SHOT "+(i+1)+" · "+s.role.toUpperCase(),W/2,170);
-}
-function caption(ctx,W,H,t){
-  ctx.textAlign="center";ctx.font="800 40px system-ui,sans-serif";const L=wrap(ctx,t,W-80),y0=H*.72;
-  L.forEach((l,k)=>{const y=y0+k*50;ctx.lineWidth=9;ctx.strokeStyle="#000";ctx.lineJoin="round";ctx.strokeText(l,W/2,y);ctx.fillStyle="#fff";ctx.fillText(l,W/2,y)})
-}
-function badge(ctx,W,H,mock){
-  ctx.textAlign="left";ctx.font="700 16px system-ui,sans-serif";const t="AI-generated"+(mock?" · sample":"");const w=ctx.measureText(t).width+20;
-  ctx.fillStyle="#000a";ctx.fillRect(14,H-64,w,28);ctx.fillStyle="#fff";ctx.fillText(t,24,H-44);
-}
-if(/[?&]paid=1/.test(location.search))history.replaceState(null,"","/studio");
+    if(a==="copy"){const[jid,k]=b.dataset.t.split(":"),j=S.jobs.find(x=>x.id===jid);copyText(k==="c"?j.caption:j.hashtags,b)}
+    else if(a==="approve"||a==="skip"||a==="undo"){await api("decide",{id,decision:a});await reload()}
+    else if(a==="fixopen")sec.querySelector("[data-fix]").hidden=false;
+    else if(a==="fixsend"){const t=sec.querySelector("[data-fix] textarea").value.trim();if(!t)return;await api("decide",{id,decision:"fix",note:t});await reload()}
+    else if(a==="postopen")sec.querySelector("[data-post]").hidden=false;
+    else if(a==="postsave"){const posts={};sec.querySelectorAll("[data-post] input").forEach(i=>{if(i.value.trim())posts[i.dataset.k]=i.value.trim()});if(!Object.keys(posts).length){toast("Paste at least one link");return}await api("posted",{id,posts});await reload()}
+    else if(a==="more"){await api("more",{id,n:3});toast("3 jobs added");await reload()}
+    else if(a==="makejobs"){if(page==="plan")await api("plan",readPlan());const r=await api("make-jobs",{});toast(r.made+" jobs created");await reload()}
+    else if(a==="inc"||a==="dec"){const el=b.closest("[data-pid]").querySelector("b");el.textContent=Math.max(0,Math.min(10,+el.textContent+(a==="inc"?1:-1)))}
+    else if(a==="addtime"){const v=$("#nt").value;if(v&&!S.plan.times.includes(v)){S.plan.times=[...S.plan.times,v].sort();const pd=readPlan();S.plan.perDay=pd.perDay;S.plan.market=pd.market;plan()}}
+    else if(a==="deltime"){e.preventDefault();if(S.plan.times.length>1){const pd=readPlan();S.plan.perDay=pd.perDay;S.plan.market=pd.market;S.plan.times=S.plan.times.filter(x=>x!==b.dataset.t);plan()}}
+    else if(a==="saveplan"){await api("plan",readPlan());toast("Plan saved");await reload()}
+    else if(a==="savebal"){await api("balance",{balance:$("#bal").value});toast("Saved");await reload()}
+    else if(a==="sync"){b.disabled=true;await api("store-sync",{});toast("Synced");await reload()}
+    else if(a==="refadd"){const o={};sec.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value);await api("ref-add",o);await reload()}
+    else if(a==="refdel"){await api("ref-del",{id});await reload()}
+    else if(a==="saverules"){await api("rules",{rules:$("#rt").value,gate:$("#gt").value.split("\n")});toast("Saved as a new version");await reload()}
+  }catch(x){fail(x);b.disabled=false}
+});
+document.addEventListener("change",async e=>{const c=e.target;if(c.dataset&&c.dataset.a==="toggle"){try{await api("product",{id:c.dataset.id,make:c.checked});await reload()}catch(x){fail(x)}}});
+window.addEventListener("popstate",()=>S&&route());
 boot();
-})();
 </script>
 </body>
 </html>
