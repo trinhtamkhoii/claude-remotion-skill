@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AskFirst Studio: AI ads from a product link</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0b0f;color:#f2f2f5;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+a{color:#ff5c8a}main{max-width:880px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo{width:34px;height:34px;border-radius:9px;background:#ff2d6f;display:grid;place-items:center;font-weight:800;font-size:20px}
+header b{font-size:18px}header .sp{flex:1}
+.pill{border:1px solid #333;border-radius:99px;padding:6px 12px;font-size:14px;background:#15151b;color:#f2f2f5;cursor:pointer}
+.banner{background:#2a1c10;border:1px solid #6b4a1e;color:#ffd9a0;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:14px}
+h1{font-size:28px;margin:6px 0 4px}p.sub{color:#a8a8b3;margin:0 0 16px}
+.card{background:#15151b;border:1px solid #26262f;border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:#a8a8b3;margin:10px 0 4px}
+input[type=text],input[type=url]{width:100%;padding:12px;border-radius:10px;border:1px solid #33333d;background:#0f0f14;color:#fff;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.big{background:#ff2d6f;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer}
+button.big:disabled{opacity:.5;cursor:default}button.ghost{background:transparent;border:1px solid #444;color:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:15px}
+.err{color:#ff8a8a;margin-top:8px;font-size:14px}.muted{color:#a8a8b3;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.chip{display:inline-block;background:#2a2a35;border-radius:99px;padding:3px 10px;font-size:12px;color:#ffb3c9;margin-bottom:6px}
+.sc h3{margin:0 0 6px;font-size:16px}.sc ol{padding-left:18px;margin:8px 0;font-size:13px;color:#cfcfd8}.sc li{margin-bottom:4px}
+.out{display:grid;grid-template-columns:270px 1fr;gap:16px}@media(max-width:640px){.out{grid-template-columns:1fr}}
+video{width:100%;max-width:270px;border-radius:12px;background:#000;aspect-ratio:9/16}
+canvas{display:none}
+.bar{height:8px;background:#26262f;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#ff2d6f;transition:width .2s}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:5}.modal.on{display:grid}
+.modal .card{max-width:620px;width:100%;margin:0}
+.plan{border:1px solid #33333d;border-radius:12px;padding:14px}.plan b{font-size:22px}
+footer{margin-top:26px;color:#7f7f8a;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">A</div><b>AskFirst Studio</b><span class="sp"></span><button class="pill" id="credBtn">Credits</button></header>
+<div class="banner" id="mockBanner" hidden><b>Preview mode.</b> Sample outputs, no AI is called and nothing is charged. Credits shown are demo credits.</div>
+
+<h1>Ads from a product link</h1>
+<p class="sub">Paste a link, pick a proven ad concept, get a ready-to-run 9:16 video. Every ad is AI-generated and labelled that way.</p>
+
+<section class="card" id="s1">
+  <label for="url">Product link</label>
+  <input id="url" type="url" placeholder="https://yourstore.com/products/..." autocomplete="off">
+  <label for="name">Or just the product name</label>
+  <input id="name" type="text" placeholder="e.g. Cordless mini blender" maxlength="120" autocomplete="off">
+  <label for="photo">Product photo (optional)</label>
+  <input id="photo" type="file" accept="image/*">
+  <div class="row" style="margin-top:14px"><button class="big" id="goScripts">Write 5 ad scripts</button><span class="muted" id="scriptCost"></span></div>
+  <div class="err" id="e1"></div>
+</section>
+
+<section id="s2" hidden>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:6px 0" id="prodTitle"></h2><span class="muted">Pick one to make</span></div>
+  <div class="grid" id="scripts"></div>
+</section>
+
+<section class="card" id="s3" hidden>
+  <h3 style="margin:0 0 10px" id="renderTitle">Making your ad</h3>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="muted" id="stage" style="margin:8px 0 0"></p>
+  <div class="err" id="e3"></div>
+</section>
+
+<section class="card" id="s4" hidden>
+  <div class="out">
+    <video id="result" controls playsinline muted></video>
+    <div>
+      <h3 style="margin:0 0 6px" id="outTitle"></h3>
+      <p class="muted" id="outNote"></p>
+      <div class="row"><a class="big" id="dl" style="text-decoration:none;display:inline-block">Download</a><button class="ghost" id="again">Make another</button></div>
+      <p class="muted" style="margin-top:14px">The video carries an "AI-generated" label. You are responsible for the claims in your ad and for having the rights to your product images.</p>
+    </div>
+  </div>
+</section>
+
+<footer>AskFirst Studio v1 · Ad concepts are structures only (hook, angle, shot order). We never copy another brand's footage, voice or face. No fake reviews or AI "customers" presented as real. Plan prices and credit sizes are placeholders.</footer>
+</main>
+
+<div class="modal" id="plans"><div class="card">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Credits</h2><button class="ghost" id="closePlans">Close</button></div>
+  <p class="muted" id="balLine"></p>
+  <div class="grid" id="planList"></div>
+  <div class="row" style="margin-top:12px"><button class="ghost" id="demoCred" hidden>Add 300 demo credits</button></div>
+  <p class="muted" id="costLine"></p>
+  <div class="err" id="ePlans"></div>
+</div></div>
+
+<canvas id="cv" width="540" height="960"></canvas>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const K="af_stu_dev",DK="af_stu_demo";
+let dev=localStorage.getItem(K);if(!dev){dev="s"+Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem(K,dev)}
+let cfg={mock:true,cost:{scripts:5,ad:100},plans:[],payments:false,credits:null};
+let product=null,scripts=[],photoURL="";
+const demo=()=>{const v=localStorage.getItem(DK);return v===null?300:Number(v)};
+const setDemo=n=>{localStorage.setItem(DK,String(Math.max(0,n)));paint()};
+const credits=()=>cfg.mock?demo():(cfg.credits||0);
+const money=c=>"$"+(c/100).toFixed(0);
+function paint(){
+  $("credBtn").textContent=credits()+" credits";
+  $("mockBanner").hidden=!cfg.mock;
+  $("scriptCost").textContent=cfg.cost.scripts+" credits";
+  $("balLine").textContent="You have "+credits()+" credits"+(cfg.mock?" (demo)":"")+". Writing scripts costs "+cfg.cost.scripts+"; one finished ad costs "+cfg.cost.ad+".";
+  $("demoCred").hidden=!cfg.mock;
+  $("planList").innerHTML=cfg.plans.map(p=>'<div class="plan"><b>'+money(p.cents)+'</b><span class="muted"> / month</span><div>'+p.label+': '+p.credits+' credits</div><div class="muted">About $'+p.perAd.toFixed(2)+' per ad ('+Math.floor(p.credits/cfg.cost.ad)+' ads)</div><button class="big" style="margin-top:10px" data-plan="'+p.id+'">Choose '+p.label+'</button></div>').join("");
+  $("costLine").textContent="Cost per ad = "+cfg.cost.ad+" credits. Placeholder plans, final prices to be set.";
+}
+async function boot(){
+  try{cfg=await (await fetch("/api/studio?device="+dev)).json()}catch(e){}
+  paint();
+}
+const post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...b,device:dev})});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}};
+const openPlans=()=>{$("ePlans").textContent="";$("plans").classList.add("on")};
+$("credBtn").onclick=openPlans;$("closePlans").onclick=()=>$("plans").classList.remove("on");
+$("demoCred").onclick=()=>setDemo(demo()+300);
+$("planList").onclick=async e=>{
+  const id=e.target.dataset&&e.target.dataset.plan;if(!id)return;
+  $("ePlans").textContent="";
+  const r=await post("/api/studio/checkout",{plan:id});
+  if(r.ok&&r.j.url)location.href=r.j.url;else $("ePlans").textContent=cfg.mock&&r.status===503?"Payments are not switched on in this preview.":(r.j.error||"Could not start checkout.");
+};
+$("photo").onchange=e=>{const f=e.target.files[0];photoURL="";if(!f)return;if(f.size>8e6){$("e1").textContent="Photo is over 8 MB.";return}const fr=new FileReader();fr.onload=()=>{photoURL=fr.result};fr.readAsDataURL(f)};
+
+$("goScripts").onclick=async()=>{
+  const url=$("url").value.trim(),name=$("name").value.trim();$("e1").textContent="";
+  if(!url&&!name){$("e1").textContent="Paste a product link or type the product name.";return}
+  if(credits()<cfg.cost.scripts){openPlans();return}
+  $("goScripts").disabled=true;$("goScripts").textContent="Reading your product...";
+  const r=await post("/api/studio/scripts",{url,name});
+  $("goScripts").disabled=false;$("goScripts").textContent="Write 5 ad scripts";
+  if(!r.ok){if(r.j.needCredits)openPlans();else $("e1").textContent=r.j.error||"Something went wrong.";return}
+  if(cfg.mock)setDemo(demo()-cfg.cost.scripts);else{cfg.credits=Math.max(0,(cfg.credits||0)-cfg.cost.scripts);paint()}
+  product=r.j.product;scripts=r.j.scripts;
+  $("prodTitle").textContent=product.name;
+  $("scripts").innerHTML=scripts.map((s,i)=>'<div class="card sc"><span class="chip">'+esc(s.concept_name)+'</span><h3>'+esc(s.hook)+'</h3><ol>'+s.shots.map(x=>'<li><b>'+esc(x.role)+'</b> ('+x.sec+'s): '+esc(x.visual)+'</li>').join("")+'</ol><button class="big" data-i="'+i+'">Make this ad, '+cfg.cost.ad+' credits</button></div>').join("");
+  $("s2").hidden=false;$("s2").scrollIntoView({behavior:"smooth"});
+};
+$("scripts").onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)make(scripts[+i])};
+$("again").onclick=()=>{$("s4").hidden=true;$("s2").scrollIntoView({behavior:"smooth"})};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const prog=(p,t)=>{$("prog").style.width=Math.round(p*100)+"%";if(t)$("stage").textContent=t};
+async function make(sc){
+  $("e3").textContent="";
+  if(credits()<cfg.cost.ad){openPlans();return}
+  $("s3").hidden=false;$("s4").hidden=true;$("s3").scrollIntoView({behavior:"smooth"});
+  $("renderTitle").textContent="Making: "+sc.concept_name;prog(.05,"Starting...");
+  try{
+    const r=await post("/api/studio/shots",{script:{shots:sc.shots,vo:sc.vo},image:product&&/^https:/.test(product.image)?product.image:""});
+    if(!r.ok){if(r.j.needCredits)openPlans();throw new Error(r.j.error||"Could not start.")}
+    if(cfg.mock)setDemo(demo()-cfg.cost.ad);else{cfg.credits=Math.max(0,(cfg.credits||0)-cfg.cost.ad);paint()}
+    let media=null;
+    if(!r.j.mock)media=await waitJobs(r.j.jobs);
+    prog(.5,"Putting it together (captions, label, music-free cut)...");
+    const out=await assemble(sc,media,p=>prog(.5+p*.5));
+    $("result").src=out.url;$("dl").href=out.url;$("dl").download=slug(product.name)+"-ad-ai-generated."+out.ext;
+    $("outTitle").textContent=sc.title;
+    $("outNote").textContent=(cfg.mock?"Sample ad (preview mode): drawn scenes and captions, no AI video or voice. ":"")+"File type: "+out.ext.toUpperCase()+(out.ext==="webm"?" (this browser can't write MP4; Chrome or Safari can).":".");
+    $("s3").hidden=true;$("s4").hidden=false;$("s4").scrollIntoView({behavior:"smooth"});
+  }catch(e){$("e3").textContent=(e&&e.message)||"Something went wrong.";}
+}
+const slug=s=>(s||"ad").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"ad";
+
+async function waitJobs(jobs){
+  const res={clips:[],vo:""};const t0=Date.now();
+  await Promise.all(jobs.map(async j=>{
+    for(;;){
+      if(Date.now()-t0>9*60e3)throw new Error("This is taking too long. Your credits stay spent; contact support.");
+      const s=await (await fetch("/api/studio/shots?status="+encodeURIComponent(j.status)+"&resp="+encodeURIComponent(j.resp))).json();
+      if(s.failed)throw new Error("A clip failed to generate.");
+      if(s.done){if(j.kind==="vo")res.vo=s.url;else res.clips[j.i]=s.url;break}
+      await new Promise(k=>setTimeout(k,4000));
+    }
+    prog(.05+.45*(res.clips.filter(Boolean).length+(res.vo?1:0))/jobs.length,"Generating clips and voiceover...");
+  }));
+  return res;
+}
+
+/* ---- assembly in the browser: draw each shot on a canvas with burned-in captions and an AI-generated label, record to MP4 ---- */
+const PAL=[["#ff2d6f","#3b0a24"],["#6a5cff","#14103d"],["#00b3a4","#06302d"],["#ff9f1c","#3a2204"],["#2f9bff","#08213d"]];
+function wrap(ctx,t,w){const ws=t.split(" "),L=[];let c="";for(const x of ws){const n=c?c+" "+x:x;if(ctx.measureText(n).width>w&&c){L.push(c);c=x}else c=n}if(c)L.push(c);return L}
+function pickType(){for(const m of ["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return""}
+async function assemble(sc,media,onP){
+  const cv=$("cv"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  const shots=sc.shots,total=shots.reduce((a,s)=>a+s.sec,0);
+  const type=pickType();if(!type)throw new Error("This browser can't record video. Use Chrome or Safari.");
+  const stream=cv.captureStream(30);
+  let vo=null,actx=null;
+  if(media&&media.vo){vo=new Audio(media.vo);vo.crossOrigin="anonymous";actx=new AudioContext();const d=actx.createMediaStreamDestination();actx.createMediaElementSource(vo).connect(d);d.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+  const clips=[];
+  if(media)for(let i=0;i<shots.length;i++){if(!media.clips[i]){clips.push(null);continue}const v=document.createElement("video");v.muted=true;v.playsInline=true;v.crossOrigin="anonymous";v.src=media.clips[i];await new Promise(ok=>{v.onloadeddata=ok;v.onerror=ok});clips.push(v)}
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(ok=>rec.onstop=ok);
+  rec.start(500);if(vo)await vo.play().catch(()=>{});
+  const t0=performance.now();let last=-1;
+  await new Promise(fin=>{
+    const tick=now=>{
+      const t=(now-t0)/1000;if(t>=total){fin();return}
+      let acc=0,i=0;for(;i<shots.length-1&&t>=acc+shots[i].sec;i++)acc+=shots[i].sec;
+      const s=shots[i],lt=t-acc;
+      if(clips[i]){if(last!==i){last=i;clips[i].currentTime=0;clips[i].play().catch(()=>{})}ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);const v=clips[i],r=Math.max(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*r,h=v.videoHeight*r;ctx.drawImage(v,(W-w)/2,(H-h)/2,w,h)}
+      else scene(ctx,W,H,i,lt,s,sc,t/total);
+      caption(ctx,W,H,s.cap);badge(ctx,W,H,!media);
+      ctx.fillStyle="#ffffffcc";ctx.fillRect(0,H-8,W*t/total,8);
+      onP(t/total);requestAnimationFrame(tick);
+    };requestAnimationFrame(tick);
+  });
+  clips.forEach(v=>v&&v.pause());if(vo)vo.pause();
+  rec.stop();await done;if(actx)actx.close();
+  return{url:URL.createObjectURL(new Blob(chunks,{type:type.split(";")[0]})),ext:type.startsWith("video/mp4")?"mp4":"webm"};
+}
+function scene(ctx,W,H,i,lt,s,sc,p){
+  const [a,b]=PAL[i%PAL.length];const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=.18;ctx.fillStyle="#fff";for(let k=0;k<4;k++){const x=W*(.2+.2*k)+Math.sin(lt*1.3+k)*40,y=H*(.25+.15*k)+Math.cos(lt*1.1+k*2)*40;ctx.beginPath();ctx.arc(x,y,70+k*22+Math.sin(lt*2+k)*8,0,7);ctx.fill()}ctx.globalAlpha=1;
+  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="700 22px system-ui,sans-serif";ctx.fillText(sc.concept_name.toUpperCase(),W/2,110);
+  ctx.font="800 46px system-ui,sans-serif";const L=wrap(ctx,product?product.name:"Your product",W-90);L.slice(0,3).forEach((t,k)=>ctx.fillText(t,W/2,300+k*56));
+  ctx.globalAlpha=.85;ctx.font="500 22px system-ui,sans-serif";wrap(ctx,s.visual,W-110).slice(0,5).forEach((t,k)=>ctx.fillText(t,W/2,520+k*30));ctx.globalAlpha=1;
+  ctx.font="700 18px system-ui,sans-serif";ctx.fillText("SHOT "+(i+1)+" · "+s.role.toUpperCase(),W/2,170);
+}
+function caption(ctx,W,H,t){
+  ctx.textAlign="center";ctx.font="800 40px system-ui,sans-serif";const L=wrap(ctx,t,W-80),y0=H*.72;
+  L.forEach((l,k)=>{const y=y0+k*50;ctx.lineWidth=9;ctx.strokeStyle="#000";ctx.lineJoin="round";ctx.strokeText(l,W/2,y);ctx.fillStyle="#fff";ctx.fillText(l,W/2,y)})
+}
+function badge(ctx,W,H,mock){
+  ctx.textAlign="left";ctx.font="700 16px system-ui,sans-serif";const t="AI-generated"+(mock?" · sample":"");const w=ctx.measureText(t).width+20;
+  ctx.fillStyle="#000a";ctx.fillRect(14,H-64,w,28);ctx.fillStyle="#fff";ctx.fillText(t,24,H-44);
+}
+if(/[?&]paid=1/.test(location.search))history.replaceState(null,"","/studio");
+boot();
+})();
+</script>
+</body>
+</html>
