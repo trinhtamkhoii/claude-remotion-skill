@@ -1,0 +1,730 @@
+[
+ {
+  "id": "pas",
+  "name": "Problem, agitate, solve",
+  "hook": "Name the pain",
+  "angle": "Make the problem hurt, then relieve it",
+  "best_for": "Anything that fixes an annoyance",
+  "vo_style": "Direct, empathetic",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Close-up of a person frustrated by the problem",
+    "cap": "Tired of the same old problem?"
+   },
+   {
+    "role": "agitate",
+    "sec": 4,
+    "visual": "Quick cuts showing the problem getting worse",
+    "cap": "It only gets worse the longer you wait."
+   },
+   {
+    "role": "solve",
+    "sec": 4,
+    "visual": "{p} revealed in hand, clean bright light",
+    "cap": "{p} fixes it."
+   },
+   {
+    "role": "demo",
+    "sec": 4,
+    "visual": "{p} in use, one satisfying result",
+    "cap": "Watch how easy it is."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "{p} on a table, end card",
+    "cap": "Try {p} today."
+   }
+  ]
+ },
+ {
+  "id": "three-reasons",
+  "name": "3 reasons",
+  "hook": "Number promise",
+  "angle": "Three short, punchy reasons to buy",
+  "best_for": "Products with clear features",
+  "vo_style": "Fast, confident",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Product spinning slowly on a plain background",
+    "cap": "3 reasons you need {p}."
+   },
+   {
+    "role": "r1",
+    "sec": 3,
+    "visual": "Feature one in close-up",
+    "cap": "One: it just works."
+   },
+   {
+    "role": "r2",
+    "sec": 3,
+    "visual": "Feature two in use",
+    "cap": "Two: it saves you time."
+   },
+   {
+    "role": "r3",
+    "sec": 3,
+    "visual": "Feature three, a happy result",
+    "cap": "Three: you will actually use it."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "Product with end card",
+    "cap": "Get {p} now."
+   }
+  ]
+ },
+ {
+  "id": "before-after",
+  "name": "Before and after",
+  "hook": "Visual contrast",
+  "angle": "Split between the messy before and the clean after",
+  "best_for": "Cleaning, beauty, organizing, fitness gear",
+  "vo_style": "Calm, then upbeat",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Messy before state, handheld look",
+    "cap": "This was my before."
+   },
+   {
+    "role": "turn",
+    "sec": 3,
+    "visual": "Hand introduces {p}",
+    "cap": "Then I tried {p}."
+   },
+   {
+    "role": "after",
+    "sec": 4,
+    "visual": "Clean after state, same angle as before",
+    "cap": "And this is the after."
+   },
+   {
+    "role": "detail",
+    "sec": 3,
+    "visual": "Close-up of the result",
+    "cap": "Same spot. Big difference."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card with {p}",
+    "cap": "See it for yourself."
+   }
+  ]
+ },
+ {
+  "id": "unboxing",
+  "name": "Unboxing reveal",
+  "hook": "Curiosity gap",
+  "angle": "Open the box, show it step by step",
+  "best_for": "Gadgets, gifts, premium packaging",
+  "vo_style": "Excited, hushed",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Sealed box in hands",
+    "cap": "Wait until you see what is inside."
+   },
+   {
+    "role": "open",
+    "sec": 3,
+    "visual": "Box opening, slow tear",
+    "cap": "Okay, here we go."
+   },
+   {
+    "role": "reveal",
+    "sec": 4,
+    "visual": "{p} lifted out, hero shot",
+    "cap": "Oh. This is {p}."
+   },
+   {
+    "role": "use",
+    "sec": 4,
+    "visual": "First use, genuine reaction framing",
+    "cap": "And it works right away."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "Box and product, end card",
+    "cap": "Yours is one tap away."
+   }
+  ]
+ },
+ {
+  "id": "us-vs-them",
+  "name": "Us vs them",
+  "hook": "Comparison",
+  "angle": "Side by side against the usual alternative",
+  "best_for": "Products with a clear cheaper or worse rival",
+  "vo_style": "Confident, matter-of-fact",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Two products side by side, generic on the left",
+    "cap": "Not all of these are equal."
+   },
+   {
+    "role": "them",
+    "sec": 3,
+    "visual": "The generic option struggles",
+    "cap": "The usual one falls short."
+   },
+   {
+    "role": "us",
+    "sec": 4,
+    "visual": "{p} handles the same task easily",
+    "cap": "{p} does it right."
+   },
+   {
+    "role": "score",
+    "sec": 3,
+    "visual": "Simple checklist, ticks for {p}",
+    "cap": "Better where it counts."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Switch to {p}."
+   }
+  ]
+ },
+ {
+  "id": "pov",
+  "name": "POV day-in-the-life",
+  "hook": "Relatable moment",
+  "angle": "First-person scene where the product saves the moment",
+  "best_for": "Lifestyle, kitchen, travel, pets",
+  "vo_style": "Casual, whispered",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "POV hand reaching, morning light",
+    "cap": "POV: your day just got easier."
+   },
+   {
+    "role": "moment",
+    "sec": 4,
+    "visual": "The moment of need, product in frame",
+    "cap": "You grab {p}."
+   },
+   {
+    "role": "payoff",
+    "sec": 4,
+    "visual": "Smooth result, no fuss",
+    "cap": "And it just works."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Make it your routine."
+   }
+  ]
+ },
+ {
+  "id": "myth-bust",
+  "name": "Myth buster",
+  "hook": "Contrarian opener",
+  "angle": "Challenge a common belief, then show the truth",
+  "best_for": "Health, home, skincare, tools",
+  "vo_style": "Authoritative, brisk",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Bold text over a quick cut",
+    "cap": "Everyone gets this wrong."
+   },
+   {
+    "role": "myth",
+    "sec": 3,
+    "visual": "The common belief shown on screen",
+    "cap": "The myth: it cannot be fixed."
+   },
+   {
+    "role": "truth",
+    "sec": 4,
+    "visual": "{p} proves otherwise",
+    "cap": "The truth: {p} can."
+   },
+   {
+    "role": "demo",
+    "sec": 4,
+    "visual": "Short proof clip",
+    "cap": "See for yourself."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Stop guessing. Try {p}."
+   }
+  ]
+ },
+ {
+  "id": "asmr",
+  "name": "ASMR satisfying",
+  "hook": "Sensory hook",
+  "angle": "Close sounds and textures, almost no talking",
+  "best_for": "Textured, tactile, cleaning or food products",
+  "vo_style": "Whisper, minimal",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Macro of a satisfying texture",
+    "cap": "Listen to this."
+   },
+   {
+    "role": "detail1",
+    "sec": 4,
+    "visual": "Slow macro of {p} in use",
+    "cap": "So satisfying."
+   },
+   {
+    "role": "detail2",
+    "sec": 4,
+    "visual": "Another texture, slow motion",
+    "cap": "Every detail counts."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Feel it yourself."
+   }
+  ]
+ },
+ {
+  "id": "problem-solution-demo",
+  "name": "Quick demo",
+  "hook": "Show first",
+  "angle": "Open on the result, then explain how",
+  "best_for": "Visual, easy-to-demo products",
+  "vo_style": "Quick, upbeat",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "The finished result, no setup",
+    "cap": "This took ten seconds."
+   },
+   {
+    "role": "how",
+    "sec": 4,
+    "visual": "{p} being used, step one",
+    "cap": "Here is how."
+   },
+   {
+    "role": "how2",
+    "sec": 4,
+    "visual": "Step two, close-up",
+    "cap": "Then just this."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Get {p}."
+   }
+  ]
+ },
+ {
+  "id": "founder-story",
+  "name": "Founder story",
+  "hook": "Origin hook",
+  "angle": "Why the product exists, told as a short story",
+  "best_for": "Small brands with a real story",
+  "vo_style": "Warm, personal",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Workshop or desk, product sketch",
+    "cap": "I made {p} because I was fed up."
+   },
+   {
+    "role": "struggle",
+    "sec": 4,
+    "visual": "The problem the founder faced",
+    "cap": "Nothing out there worked."
+   },
+   {
+    "role": "build",
+    "sec": 4,
+    "visual": "Making of {p}, hands working",
+    "cap": "So I built my own."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Now it can be yours."
+   }
+  ]
+ },
+ {
+  "id": "gift-guide",
+  "name": "Gift pick",
+  "hook": "Occasion hook",
+  "angle": "Position the product as the easy gift",
+  "best_for": "Gifts, jewelry, home",
+  "vo_style": "Warm, cheerful",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Gift wrapping, ribbon",
+    "cap": "Still need a gift?"
+   },
+   {
+    "role": "pick",
+    "sec": 4,
+    "visual": "{p} shown with a bow",
+    "cap": "Meet {p}."
+   },
+   {
+    "role": "why",
+    "sec": 4,
+    "visual": "Reactions framed from the back, smile cues",
+    "cap": "They will actually use it."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Order before it sells out."
+   }
+  ]
+ },
+ {
+  "id": "faq",
+  "name": "Answering the top question",
+  "hook": "Question hook",
+  "angle": "Take the most asked objection and answer it",
+  "best_for": "Products with a common doubt",
+  "vo_style": "Friendly, clear",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Text bubble with a question",
+    "cap": "Does {p} really work?"
+   },
+   {
+    "role": "answer",
+    "sec": 4,
+    "visual": "Show the answer in use",
+    "cap": "Yes, and here is how."
+   },
+   {
+    "role": "proof",
+    "sec": 4,
+    "visual": "Close-up of the result",
+    "cap": "See the difference."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Judge for yourself."
+   }
+  ]
+ },
+ {
+  "id": "timer",
+  "name": "Beat the clock",
+  "hook": "Challenge",
+  "angle": "Do a task against a visible timer",
+  "best_for": "Time-saving tools, kitchen, cleaning",
+  "vo_style": "Energetic",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Big timer starting at zero",
+    "cap": "Can {p} do it in 30 seconds?"
+   },
+   {
+    "role": "go",
+    "sec": 5,
+    "visual": "Fast task with {p}, timer running",
+    "cap": "Go."
+   },
+   {
+    "role": "result",
+    "sec": 3,
+    "visual": "Timer stops, clean result",
+    "cap": "Done."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Save your time."
+   }
+  ]
+ },
+ {
+  "id": "hidden-feature",
+  "name": "Hidden feature",
+  "hook": "Secret hook",
+  "angle": "Reveal a small feature most people miss",
+  "best_for": "Gadgets, apps, tools",
+  "vo_style": "Conspiratorial",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Finger over a mystery detail",
+    "cap": "Most people miss this on {p}."
+   },
+   {
+    "role": "reveal",
+    "sec": 4,
+    "visual": "The hidden feature in close-up",
+    "cap": "It does this."
+   },
+   {
+    "role": "use",
+    "sec": 4,
+    "visual": "Feature in real use",
+    "cap": "Game changer."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "See it on {p}."
+   }
+  ]
+ },
+ {
+  "id": "ranking",
+  "name": "Ranked list",
+  "hook": "List hook",
+  "angle": "Rank options and put the product on top",
+  "best_for": "Categories with many options",
+  "vo_style": "Judge-like, decisive",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "List graphic with numbers",
+    "cap": "I ranked every option."
+   },
+   {
+    "role": "low",
+    "sec": 3,
+    "visual": "Others at the bottom",
+    "cap": "These did not make the cut."
+   },
+   {
+    "role": "top",
+    "sec": 4,
+    "visual": "{p} at number one, spotlight",
+    "cap": "Number one: {p}."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "See why."
+   }
+  ]
+ },
+ {
+  "id": "save-money",
+  "name": "Stop wasting money",
+  "hook": "Cost hook",
+  "angle": "Frame the product as the cheaper smart choice",
+  "best_for": "Replacement of recurring spend",
+  "vo_style": "Practical, no hype",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Cash flying away animation",
+    "cap": "You are overpaying for this."
+   },
+   {
+    "role": "math",
+    "sec": 4,
+    "visual": "Simple cost comparison on screen",
+    "cap": "The usual way adds up fast."
+   },
+   {
+    "role": "switch",
+    "sec": 4,
+    "visual": "{p} as the one-time answer",
+    "cap": "{p} costs less."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Keep your money."
+   }
+  ]
+ },
+ {
+  "id": "seasonal",
+  "name": "Seasonal urgency",
+  "hook": "Time hook",
+  "angle": "Tie the product to a season or event",
+  "best_for": "Seasonal products",
+  "vo_style": "Upbeat, urgent",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Seasonal setting, props",
+    "cap": "This season you need {p}."
+   },
+   {
+    "role": "fit",
+    "sec": 4,
+    "visual": "{p} in the seasonal scene",
+    "cap": "It fits right in."
+   },
+   {
+    "role": "limit",
+    "sec": 3,
+    "visual": "Clock or calendar graphic",
+    "cap": "Do not wait."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Get {p} while it is in stock."
+   }
+  ]
+ },
+ {
+  "id": "tutorial",
+  "name": "Mini tutorial",
+  "hook": "How-to hook",
+  "angle": "Teach a tiny skill, product is the tool",
+  "best_for": "Tools, beauty, DIY, food",
+  "vo_style": "Clear, teacherly",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Result image first",
+    "cap": "Do this in three steps."
+   },
+   {
+    "role": "s1",
+    "sec": 3,
+    "visual": "Step one with {p}",
+    "cap": "Step one."
+   },
+   {
+    "role": "s2",
+    "sec": 3,
+    "visual": "Step two",
+    "cap": "Step two."
+   },
+   {
+    "role": "s3",
+    "sec": 3,
+    "visual": "Step three, result",
+    "cap": "Step three. Done."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Grab {p} to try it."
+   }
+  ]
+ },
+ {
+  "id": "review-style",
+  "name": "Honest take",
+  "hook": "Credibility hook",
+  "angle": "A candid take framed as the seller's own opinion, no fake customers",
+  "best_for": "Higher-priced or considered purchases",
+  "vo_style": "Calm, honest",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 3,
+    "visual": "Product on a table, neutral light",
+    "cap": "My honest take on {p}."
+   },
+   {
+    "role": "good",
+    "sec": 4,
+    "visual": "Good points shown in use",
+    "cap": "What I like."
+   },
+   {
+    "role": "limit",
+    "sec": 3,
+    "visual": "Honest limitation",
+    "cap": "Where it is not for you."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "If that fits you, try it."
+   }
+  ]
+ },
+ {
+  "id": "transformation",
+  "name": "Transformation montage",
+  "hook": "Result hook",
+  "angle": "Fast montage of the result across uses",
+  "best_for": "Fashion, fitness, home decor",
+  "vo_style": "Punchy, rhythmic",
+  "shots": [
+   {
+    "role": "hook",
+    "sec": 2,
+    "visual": "Flash of the final look",
+    "cap": "Look at this."
+   },
+   {
+    "role": "m1",
+    "sec": 3,
+    "visual": "Quick cut one with {p}",
+    "cap": "With {p}."
+   },
+   {
+    "role": "m2",
+    "sec": 3,
+    "visual": "Quick cut two",
+    "cap": "Again."
+   },
+   {
+    "role": "m3",
+    "sec": 3,
+    "visual": "Quick cut three",
+    "cap": "And again."
+   },
+   {
+    "role": "cta",
+    "sec": 3,
+    "visual": "End card",
+    "cap": "Make it yours."
+   }
+  ]
+ }
+]
