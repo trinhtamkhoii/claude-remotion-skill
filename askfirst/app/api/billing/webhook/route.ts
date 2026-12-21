@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { claimSession } from "@/lib/credits";
 import { stripe, verifyWebhook } from "@/lib/stripe";
-import { grantPlan } from "@/lib/studio";
 
 export const runtime = "nodejs";
 
@@ -40,17 +39,6 @@ export async function POST(req: Request) {
   const obj = event.data.object;
   try {
     // "completed" arrives paid for cards and wallets; slow methods (bank debit) arrive unpaid and then send "async_payment_succeeded".
-    // AskFirst Studio plans: credits for the first month (checkout) and for each renewal (invoice), once per Stripe object.
-    const sm = obj.metadata as Record<string, string> | undefined;
-    if (event.type === "checkout.session.completed" && sm?.kind === "studio" && obj.payment_status === "paid" && typeof obj.id === "string") {
-      await grantPlan(sm.device, sm.plan, obj.id);
-      return NextResponse.json({ received: true });
-    }
-    const sub = (obj.subscription_details as { metadata?: Record<string, string> } | undefined)?.metadata;
-    if (event.type === "invoice.paid" && obj.billing_reason === "subscription_cycle" && sub?.kind === "studio" && typeof obj.id === "string") {
-      await grantPlan(sub.device, sub.plan, obj.id);
-      return NextResponse.json({ received: true });
-    }
     if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && typeof obj.id === "string") {
       await claimSession(obj.id); // idempotent: gives the credits or the Part 2 unlock once, and does nothing while it is still unpaid
     }
