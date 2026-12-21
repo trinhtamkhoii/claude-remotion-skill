@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const ACCESS = process.env.BLOB_ACCESS === "public" ? "public" : "private"; // must match the Blob store's mode
 const MAX_UPLOAD = 4.3 * 1024 * 1024; // a Vercel function takes at most 4.5 MB per request
 const page = (msg: string, status: number) => new NextResponse(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><body style="font:16px system-ui;padding:40px 20px;max-width:420px;margin:auto"><b style="color:#ff2d6f">A</b> ${msg}`, { status, headers: { "content-type": "text/html; charset=utf-8" } });
-const setCookie = async (res: NextResponse) => res.cookies.set("af_s", await makeSession(), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
+const setCookie = (res: NextResponse, v: string) => res.cookies.set("af_s", v, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
 
 /** One endpoint, ?a=<action>. Owner = signed-in cookie. Pipeline = Authorization: Bearer STUDIO_API_TOKEN (open jobs, job updates, post stats only). */
 const out = (o: unknown, status = 200) => NextResponse.json(o, { status, headers: { "cache-control": "no-store" } });
@@ -30,9 +30,10 @@ export async function GET(req: Request) {
   if (a === "claim") {
     const u = new URL(req.url);
     if (await isOwner(cookie(req))) return NextResponse.redirect(new URL("/studio", u.origin), 303);
-    const r = await claim(u.searchParams.get("c") || "");
-    if (r === "ok") { const res = NextResponse.redirect(new URL("/studio", u.origin), 303); await setCookie(res); return res; }
-    return page(r === "used" ? "This owner link was already used. Ask for a new one." : r === "slow" ? "Too many tries. Wait 15 minutes." : r === "down" ? "The database is not connected." : "This link is not valid.", r === "used" ? 410 : 403);
+    // GET only shows a button: link previews (iMessage, Slack, WhatsApp) fetch with GET and must not burn the code. POST signs in.
+    const c = u.searchParams.get("c") || "";
+    if (!/^[a-f0-9]{16,64}$/.test(c)) return page("This link is not valid.", 403);
+    return page(`<h2 style="margin:12px 0">Sign in on this phone?</h2><form method="post" action="/studio/claim?c=${c}"><button style="width:100%;font:600 16px system-ui;padding:14px;border:0;border-radius:12px;background:#ff2d6f;color:#fff">Sign in on this phone</button></form>`, 200);
   }
   if (a === "video") {
     if (!(await isOwner(cookie(req)))) return bad("sign in", 401);
@@ -66,6 +67,14 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const a = new URL(req.url).searchParams.get("a");
   if (!getRedis()) return bad("The database is not connected.", 503);
+  if (a === "claim") {
+    const u = new URL(req.url);
+    if (await isOwner(cookie(req))) return NextResponse.redirect(new URL("/studio", u.origin), 303);
+    const session = await makeSession(); // made first, so a failure here can't burn the code; the session is a signed cookie, nothing stored to undo
+    const r = await claim(u.searchParams.get("c") || "");
+    if (r === "ok") { const res = NextResponse.redirect(new URL("/studio", u.origin), 303); setCookie(res, session); return res; }
+    return page(r === "used" ? "This owner link was already used. Ask for a new one." : r === "slow" ? "Too many tries. Wait 15 minutes." : r === "down" ? "The database is not connected." : "This link is not valid.", r === "used" ? 410 : 403);
+  }
   if (a === "upload") {
     if (!isPipeline(req)) return bad("unauthorized", 401);
     if (!process.env.BLOB_READ_WRITE_TOKEN) return bad("Video storage is not connected yet.", 503);

@@ -7,7 +7,7 @@ const K = (s: string) => `studio:${s}`;
 const STORE = "https://safethelive.com";
 export const CREDITS_PER_REEL = 25;
 
-export type Product = { id: string; title: string; handle: string; url: string; photo: string; price: string; make: boolean };
+export type Product = { id: string; title: string; handle: string; url: string; photo: string; price: string; cur?: string; make: boolean };
 export type Ref = { id: string; type: string; url: string; account: string; views: string; hook: string; parts: string; note?: string };
 export type Plan = { market: string; times: string[]; perDay: Record<string, number>; balance: number; balanceAt: number };
 export type Job = {
@@ -75,12 +75,13 @@ export function isPipeline(req: Request): boolean {
 export async function claim(code: string): Promise<"ok" | "bad" | "used" | "slow" | "down"> {
   const r = getRedis();
   if (!r || !/^[a-f0-9]{16,64}$/.test(code)) return r ? "bad" : "down";
-  const tries = await r.incr(K("tries"));
-  if (tries === 1) await r.expire(K("tries"), 900);
-  if (tries > 20) return "slow";
+  if ((Number(await r.get(K("tries"))) || 0) >= 20) return "slow";
   const h = sha(code);
   if (eq(h, CLAIM_HASH)) return (await r.set(K("claim:used"), 1, { nx: true })) ? "ok" : "used";
-  return (await r.del(K("dev:" + h))) ? "ok" : "bad";
+  if (await r.del(K("dev:" + h))) return "ok";
+  await r.incr(K("tries"));
+  await r.expire(K("tries"), 900); // only failed tries count, and every failure renews the 15 minutes
+  return "bad";
 }
 export async function newDeviceCode(): Promise<string> {
   const code = randomBytes(24).toString("hex");
@@ -167,7 +168,7 @@ function safeHost(u: URL): boolean {
   return true;
 }
 const clean = (s: string, n: number) => s.replace(/\s+/g, " ").trim().slice(0, n);
-type Page = { name: string; image: string; price: string; url: string };
+type Page = { name: string; image: string; price: string; cur: string; url: string };
 /** Reads a product page's og: tags (title, image, price). One redirect is followed, and only to a safe address. */
 async function readProduct(url: string): Promise<Page> {
   const u = new URL(url);
@@ -185,7 +186,7 @@ async function readProduct(url: string): Promise<Page> {
     return m ? m[1] : "";
   };
   const title = meta("og:title") || (html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? "");
-  return { name: clean(title, 120), image: meta("og:image"), price: meta("product:price:amount"), url };
+  return { name: clean(title, 120), image: meta("og:image"), price: meta("product:price:amount") || meta("og:price:amount"), cur: (meta("product:price:currency") || meta("og:price:currency")).toUpperCase(), url };
 }
 type ShopJson = { product?: { handle: string; title: string; images?: { src: string }[]; variants?: { price: string }[] } };
 const UA = { "user-agent": "AskFirstStudio/1.0" };
@@ -215,7 +216,7 @@ export async function productFromLink(link: string): Promise<Product> {
   if (sp) return sp;
   const o = await readProduct(u.toString()).catch(() => null);
   if (!o || !o.name) throw new Error("Could not read that page. Try the product page link.");
-  return { id: slug(u.hostname.replace(/^www\./, "") + u.pathname), handle: "", title: o.name.slice(0, 120), url: o.url || u.toString(), photo: /^https:\/\//.test(o.image || "") ? o.image : "", price: (o.price || "").replace(/[^\d.]/g, ""), make: true };
+  return { id: slug(u.hostname.replace(/^www\./, "") + u.pathname), handle: "", title: o.name.slice(0, 120), url: o.url || u.toString(), photo: /^https:\/\//.test(o.image || "") ? o.image : "", price: (o.price || "").replace(/[^\d.]/g, ""), cur: /^[A-Z]{3}$/.test(o.cur) ? o.cur : undefined, make: true };
 }
 
 /* ---------- pipeline tasks (e.g. find product-specific 1M+ reels) ---------- */
