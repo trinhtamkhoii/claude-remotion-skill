@@ -56,7 +56,7 @@ let S=null,GATE=null,page="";
 const api=async(a,body)=>{const r=await fetch("/api/studio/s?a="+a,body===undefined?{cache:"no-store"}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(r.status===401&&a!=="login"){S=null;await boot();throw new Error("auth")}if(!r.ok)throw new Error(j.error||"Something went wrong");return j};
 const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",1800)};
 const fail=e=>{if(e.message!=="auth")toast(e.message)};
-const money=n=>n?"$"+Number(n).toFixed(2):"";
+const money=(n,c)=>n?(c?Number(n).toFixed(2)+" "+c:"$"+Number(n).toFixed(2)):"";
 const when=t=>t?new Date(t).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
 const num=n=>n==null?"–":Number(n).toLocaleString();
 
@@ -93,7 +93,7 @@ function home(){
   $("#v").innerHTML=`<h1>Paste your product link</h1>
 <input id="lk" type="url" inputmode="url" value="${esc(ST.link)}" placeholder="https://yourstore.com/products/…"><div class="row"><button class="pink" data-a="addlink">Find product</button></div><div class="err">${esc(ST.err)}</div>
 ${S.products.length>1?`<div class="muted" style="margin-top:8px">Your products</div><div>${S.products.map(x=>`<span class="chip" style="cursor:pointer;${x.id===ST.pid?"border-color:#ff2d6f;color:#e0245e":""}" data-a="usep" data-id="${esc(x.id)}">${esc(x.title.slice(0,28))}</span>`).join("")}</div>`:""}
-${p?`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="">`:""}<div><h2>${esc(p.title)}</h2><div class="muted">${p.price?"$"+esc(p.price):""}</div><a class="muted" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https:\/\//,"").slice(0,40))}</a></div></div></div>
+${p?`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="">`:""}<div><h2>${esc(p.title)}</h2><div class="muted">${esc(money(p.price,p.cur))}</div><a class="muted" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https:\/\//,"").slice(0,40))}</a></div></div></div>
 <h3>Pick proven concepts (tap to select)</h3>${cs.map(c=>`<div class="card pick${ST.sel.has(c.id)?" on":""}" data-a="pick" data-id="${esc(c.id)}"><div class="top"><h2>${esc(c.name)}</h2>${c.views?`<span class="badge">${esc(c.views)} views</span>`:'<span class="badge">format, example coming</span>'}</div>
 <div class="box" style="margin-top:8px">${esc(c.hook.replace("{p}",p.title))}</div><ol class="beats"><li>Hook 0–3 s: ${esc(c.hook_s)}</li><li>Apply 3–8 s: ${esc(c.apply_s)}</li><li>Showcase 8–15 s: ${esc(c.show_s)}</li></ol>${c.example?`<div class="muted" style="margin-top:6px"><a href="${esc(c.example)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Example reel</a></div>`:""}</div>`).join("")}
 <h3>How many reels?</h3><div class="card"><div class="step"><button data-a="ndec">−</button><b>${ST.n}</b><button data-a="ninc">+</button><span class="muted">≈${S.perReel} credits per reel · ≈${ST.n*S.perReel} total</span></div>
@@ -153,7 +153,7 @@ ${ps.length>1?`<h3>All posted</h3>${ps.filter(j=>j!==best).map(card).join("")}`:
 /* ---------- Products ---------- */
 function products(){
   $("#v").innerHTML=`<h1>Products</h1><div class="row" style="margin:0 0 6px"><button data-a="sync">Sync from safethelive.com</button></div>
-${S.products.map(p=>`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:""}<div style="flex:1"><h2>${esc(p.title)}</h2><div class="muted">${money(p.price)}</div><a href="${esc(p.url)}" target="_blank" rel="noopener" class="muted">${esc(p.url.replace(/^https:\/\//,""))}</a></div></div>
+${S.products.map(p=>`<div class="card"><div class="prod">${p.photo?`<img src="${esc(p.photo)}" alt="" loading="lazy">`:""}<div style="flex:1"><h2>${esc(p.title)}</h2><div class="muted">${esc(money(p.price,p.cur))}</div><a href="${esc(p.url)}" target="_blank" rel="noopener" class="muted">${esc(p.url.replace(/^https:\/\//,""))}</a></div></div>
 <label class="sw" style="margin-top:12px;color:#fff;font-size:15px"><input type="checkbox" data-a="toggle" data-id="${esc(p.id)}"${p.make?" checked":""}> Make reels for this product</label></div>`).join("")||'<div class="center">No products.</div>'}`;
 }
 
