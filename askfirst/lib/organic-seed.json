@@ -1,0 +1,24 @@
+{
+ "rules": "1. Target first-world countries: US, UK, Canada, Australia, NZ, Western Europe. Pick one market per reel and use that market's signals.\n2. Follow founder_video_guide.md step by step. It is the proven 3-part hook/apply/showcase method from 3 reels with 1M+ views.\n3. Make the stills from a real product photo. Then image-to-video with sound on. Max 2 tries per clip.\n4. Use the exact proven hook text and emoji. Put the chosen market's place cues in frame (streets, car plates, shops, signage).\n5. Length 10-15 s. Export 1080x1920, 30 fps, under 10 MB.\n6. Check with sound on, and again on mute.\n7. Use the chosen market's English spelling for on-screen text and caption.\n8. Hashtags: market tags (e.g. #usa #newyork for US, #uk #london for UK, #australia #sydney for AU), plus a local city location tag.\n9. Post at the market's prime time. Default market US: 9am, 12pm, 3pm, 6pm, 8pm ET. Use a sound trending in that market.\n10. Post 3-5 reels a day, all with the same product.\n11. Caption = hook line + 1 benefit + emoji + \"Comment [WORD] for the link\" + 5-7 hashtags.\n12. Comment-for-link replaces the older \"no comment-bait\" rule for organic. Replies with the link are sent by hand or by an approved DM tool, never by fake accounts.\n13. Replaced for organic: length (20-45 s becomes 10-15 s), one narrator voice (not required; natural sound + trending sound instead), no comment-bait (see 11-12).\n14. Still in force from below: legal rules, AI label, exact product, one-tap founder approval, never spend Higgsfield credits without the founder's explicit yes, mute while testing.\n15. After 24 h: check views, watch time and audience country. Keep winners, remake losers with a new hook.\n16. Our export is a CLEAN cut with no burned-in text or music. Every reel is finalised in the Edits app: on-screen hook text (exact proven text + emoji, white with black outline, top third, first 3 s) and a viral/trending music track (20-30% under natural sound). Then delete the Edits project after export.\n17. Reels are reviewed and approved by the founder on the askfirst.now web platform, not sent in chat.",
+ "gate": [
+  "Does frame 1 show the product doing something surprising, with bold text and motion?",
+  "Is there no logo intro, no empty or dark screen, and no static shot over 3 s?",
+  "Does a cold viewer (a fresh agent seeing only the video) say what the product is and why it matters within 3 s?",
+  "Is there exactly one narrator (plus at most 1-2 extra lines), from an approved voice?",
+  "Is every line 8 words or fewer, with speech under 190 wpm and no gap over 1.3 s?",
+  "Are loudness (-14 LUFS), peak (-1.5 dBTP or lower), hiss and clicks within limits?",
+  "Do captions stay off faces, avoid doubling, and make the video understandable on mute?",
+  "Does the product match the real photos in every shot (shape, colour, size, details)?",
+  "Is every claim on the real product page, with no health, guarantee, rating or scarcity claim invented?",
+  "Is there no fake testimonial, no AI person claiming to have used it, and no copied footage, voice or face?",
+  "Is the AI label set, and is any price shown the live price?",
+  "Is there one reveal before the last 25%, and a clear ending with the CTA?",
+  "Is the file vertical, under 10 MB, with no other app's watermark?",
+  "Is the Edits project deleted, with a music-free copy saved for YouTube and the site?",
+  "Does the log name the flop fix and the reference reels?",
+  "Hook/apply/showcase each copied from a live 1M+ reel?",
+  "Same person and place in all clips?",
+  "Target-market signal visible in frame + matching caption/hashtags?",
+  "Makes sense with sound off?"
+ ]
+}
