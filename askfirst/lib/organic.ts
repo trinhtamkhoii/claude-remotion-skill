@@ -99,6 +99,10 @@ async function get<T>(k: string, dflt: T): Promise<T> {
 }
 export const put = (k: string, v: unknown) => getRedis()?.set(K(k), v);
 
+/* ---------- paid orders (the CEO feeds these from Stripe each shift) ---------- */
+export type Order = { id: string; email: string; link: string; market: string; amount: number; at: number };
+export async function addOrder(o: Order): Promise<boolean> { return !!(await getRedis()?.hsetnx(K("orders"), o.id, o)); }
+
 export async function loadAll() {
   const r = getRedis();
   if (!r) throw new Error("no database");
@@ -114,7 +118,8 @@ export async function loadAll() {
   if (old && old.videoUrl?.startsWith("/studio/queue/")) { old.videoUrl = undefined; old.blob = old.blob || SEED_JOB.blob; await saveJob(old); }
   const jobs = Object.values(map).sort((a, b) => b.created - a.created);
   const versions = (await r.llen(K("rules:log"))) || 0;
-  return { products, library, rules, plan, jobs, versions };
+  const orders = Object.values((await r.hgetall<Record<string, Order>>(K("orders"))) || {}).sort((a, b) => b.at - a.at).slice(0, 200);
+  return { products, library, rules, plan, jobs, versions, orders };
 }
 export async function getJob(id: string): Promise<Job | null> {
   return (await getRedis()?.hget<Job>(K("jobs"), id)) || null;
