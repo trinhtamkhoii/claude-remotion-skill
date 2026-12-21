@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // The whole site is the static feed app in public/feed/; the API lives in app/api/.
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/feed/index.html" }, { source: "/studio", destination: "/studio/index.html" }, { source: "/studio/queue", destination: "/studio/queue/index.html" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [{ source: "/", destination: "/feed/index.html" }, ...["", "/products", "/library", "/rules", "/plan", "/queue", "/results"].map((p) => ({ source: "/studio" + p, destination: "/studio/index.html" }))], afterFiles: [], fallback: [] };
   },
   // Old page addresses (Stripe and Google link to these) point at the feed's legal pages.
   async redirects() {
