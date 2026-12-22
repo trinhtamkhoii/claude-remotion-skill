@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AskFirst: 1-minute dramas where you decide",
-  description: "Binge 1-minute dramas and vote on what happens next.",
+  title: "AskFirst: marketing videos for SaaS",
+  description: "Ads and social videos made from your website link.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
