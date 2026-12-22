@@ -12,6 +12,7 @@ const clips=new Map();
 
 const day=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const active=()=>!!(me&&me.plan&&me.plan.active);
+const owes=()=>!!(me&&me.plan&&!me.plan.active);
 const canMake=()=>!me?false:active()?me.plan.used<me.plan.limit:me.freeLeft>0;
 async function loadMe(){me=await api('/api/me');$('#test').hidden=!me.test;$('#mine').hidden=$('#logout').hidden=!me.user;return me}
 const bannerHtml=()=>{if(!flash)return'';const f=flash;flash=null;return`<div class="banner${f.bad?' bad':''}" role="status">${esc(f.text)}</div>`};
@@ -47,8 +48,9 @@ function authView(mode){
       await loadMe();
       if(!me.user)throw new Error('You are signed up, but this browser did not keep you logged in. Allow cookies and try again.');
       history.replaceState({},'',location.pathname==='/login'?'/create':'/create'+(new URLSearchParams(location.search).get('v')?location.search:''));
+      if(store.get('af_session'))return boot(); /* back from Stripe logged out: confirm the payment now */
       const pending=store.get('af_intent');
-      if(signup&&pending&&!store.get('af_session'))return start(pending);
+      if(signup&&pending)return start(pending);
       return route();
     }catch(e){
       btn.disabled=false;btn.textContent=label;
@@ -119,6 +121,18 @@ function planHtml(){
     <button type="button" class="link" id="${p.cancelAtEnd?'resume':'cancel'}">${p.cancelAtEnd?'Resume plan':'Cancel plan'}</button>
     <p class="status err" id="planerr" role="alert"></p></section>`;
 }
+/* a renewal that failed: pay the open invoice, or end the plan now */
+function owedHtml(){
+  if(!owes())return'';
+  const url=me.plan.invoiceUrl||'';
+  return`<section class="panel" id="owed" aria-labelledby="owed-h">
+    <div class="banner bad" role="alert" style="margin-bottom:12px"><h2 id="owed-h">Your payment did not go through</h2></div>
+    <p class="sub">Your plan is paused until the open invoice is paid.</p>
+    ${url.startsWith('https://')?`<a class="btn" id="payinvoice" href="${esc(url)}" target="_blank" rel="noopener">Pay the open invoice</a><p class="note">Paid? Refresh this page after a minute.</p>`:''}
+    <button type="button" class="link" id="cancel">Cancel plan</button>
+    <p class="note">Cancelling ends the plan now and stops further payment attempts. Help: <a href="mailto:${HELP}">${HELP}</a></p>
+    <p class="status err" id="planerr" role="alert"></p></section>`;
+}
 function wirePlan(){
   let armed=false;
   const send=async(resume,b)=>{b.disabled=true;
@@ -154,7 +168,7 @@ async function dashboard(){
       wireList();const t=setTimeout(()=>{if(token===view)dashboard()},4000);leaveView=()=>clearTimeout(t);return;
     }
   }
-  const unpaid=!!me.plan&&!me.plan.active;
+  const unpaid=owes();
   const ok=canMake(),used=!ok&&!active()&&!unpaid;
   const quota=active()?'':me.freeLeft>0?'<p class="sub">Your first video is free.</p>':'';
   let top='';
@@ -168,8 +182,8 @@ async function dashboard(){
       <p class="status err" id="newerr" role="alert"></p>
       <button class="btn" type="submit">${active()?'Make video':'Make my free video'}</button></form>`;
   else if(used)top=upgradeHtml();
-  else top=`<div class="panel"><h2>All ${me.plan.limit} videos used</h2><p class="sub">${me.plan.cancelAtEnd?'Your plan ends':'Your next 10 arrive'} ${esc(day(me.plan.renews))}. You can still edit and download the ones below.</p></div>`;
-  if(unpaid)top=`<div class="banner bad" role="alert">Your last payment did not go through, so your plan is paused. Email <a href="mailto:${HELP}">${HELP}</a> and we will sort it out.</div>`+top;
+  else if(active())top=`<div class="panel"><h2>All ${me.plan.limit} videos used</h2><p class="sub">${me.plan.cancelAtEnd?'Your plan ends':'Your next 10 arrive'} ${esc(day(me.plan.renews))}. You can still edit and download the ones below.</p></div>`;
+  top=owedHtml()+top;
   if(offerPlan&&!used&&!active()&&!unpaid)top+=upgradeHtml().replace('Your free video is used. Get 10 a month.','Or get 10 videos a month');
   offerPlan=false;
   app.innerHTML=`${bannerHtml()}<div><h1>Your videos</h1>${quota}</div>${top}${active()?planHtml():''}${listHtml(videos)}
@@ -305,7 +319,7 @@ async function videoView(id,known,autoRender){
     paintUp();
   }
   function paintUp(){
-    const show=!active()&&me.freeLeft===0&&downloaded;
+    const show=!active()&&!owes()&&me.freeLeft===0&&downloaded;
     if(show&&!$('#upgrade')){$('#up').innerHTML=upgradeHtml();$('#up-h').textContent='That was your free video. Get 10 a month.';wireUpgrade()}
   }
   async function render(btn){
@@ -315,7 +329,7 @@ async function videoView(id,known,autoRender){
       if(v.status==='rendering'){clip=null;await redraw(false);if(!on())return;paintState();schedule()}else await showClip()}
     catch(e){if(!on())return;if(e.code==='login'){await loadMe().catch(()=>{});return authView('login')}
       if(btn)btn.disabled=false;const el=$('#rerr');if(el)el.textContent=e.message;else{flash={bad:true,text:e.message};return videoView(v.id)}
-      if(e.code==='need_plan'&&!active()&&!$('#upgrade')){$('#up').innerHTML=upgradeHtml().replace('Your free video is used. Get 10 a month.','Get 10 videos a month');wireUpgrade()}}
+      if(e.code==='need_plan'&&!active()&&!owes()&&!$('#upgrade')){$('#up').innerHTML=upgradeHtml().replace('Your free video is used. Get 10 a month.','Get 10 videos a month');wireUpgrade()}}
   }
   function schedule(){
     clearTimeout(poll);if(v.status!=='rendering')return;
@@ -404,7 +418,8 @@ async function boot(){
     screen('<div class="panel" role="status"><div class="work"><span class="spin" aria-hidden="true"></span><div><b>Confirming your payment…</b></div></div></div>');
     try{await api('/api/billing/confirm',{method:'POST',body:{session_id:session}});await loadMe();
       flash=active()?{text:'You are subscribed. 10 videos a month.'}:{text:'Payment received. Your plan can take a minute to show; refresh this page.'};store.del('af_session')}
-    catch(e){flash={bad:true,text:e.message+' If you were charged, refresh this page or email '+HELP+'.'};if(e.status&&e.status<500&&e.code!=='not_paid')store.del('af_session')}
+    catch(e){flash={bad:true,text:e.message+' If you were charged, refresh this page or email '+HELP+'.'};
+      if(e.code==='not_yours')store.del('af_session')} /* anything else (no connection, not paid yet) is tried again */
     return go('/create',true);
   }
   const fromGoogle=store.get('af_google'),intent=store.get('af_intent');store.del('af_google');
