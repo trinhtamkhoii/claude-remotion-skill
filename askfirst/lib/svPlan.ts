@@ -1,7 +1,7 @@
 /** US$99 a month for 10 videos. The plan is read from Stripe (cached 5 minutes), never taken from the browser. */
 import { originOf } from "@/lib/config";
 import { stripe } from "@/lib/stripe";
-import { ENV, Fail, K, MOCK_OK, db, real } from "@/lib/sv";
+import { ENV, Fail, K, MOCK_OK, db, has, real } from "@/lib/sv";
 import type { User } from "@/lib/svAccount";
 
 export const LIMIT = 10;
@@ -10,20 +10,22 @@ const MONTH = 30 * 86400 * 1000;
 const CS = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 
 type SubRec = { sub: string; mock?: boolean; start?: number; cancel?: boolean };
-export type Plan = { sub: string; active: boolean; start: number; end: number; cancelAtEnd: boolean };
+export type Plan = { sub: string; active: boolean; start: number; end: number; cancelAtEnd: boolean; invoiceUrl?: string };
 type Period = { current_period_start?: number; current_period_end?: number };
-type Sub = Period & { id: string; status: string; cancel_at_period_end?: boolean; cancel_at?: number | null; items?: { data?: Period[] } };
+type Sub = Period & {
+  id: string; status: string; cancel_at_period_end?: boolean; cancel_at?: number | null; items?: { data?: Period[] };
+  latest_invoice?: { hosted_invoice_url?: string | null } | string | null;
+};
 type Session = {
   id: string; mode: string; status?: string; payment_status: string; url?: string | null;
   client_reference_id?: string | null; subscription?: string | null; metadata?: Record<string, string> | null;
 };
 
-const getSub = (id: string) => stripe<Sub>("GET", `subscriptions/${encodeURIComponent(id)}`);
+const getSub = (id: string) => stripe<Sub>("GET", `subscriptions/${encodeURIComponent(id)}`, { "expand[]": "latest_invoice" });
 const ended = (s: string) => s === "canceled" || s === "incomplete_expired";
+const unpaid = (s: string) => s === "past_due" || s === "unpaid" || s === "incomplete";
 
-async function load(uid: string): Promise<Plan | null> {
-  const rec = await db().get<SubRec>(K(`sub:${uid}`));
-  if (!rec) return null;
+async function fromRec(rec: SubRec): Promise<Plan | null> {
   if (rec.mock) {
     if (!MOCK_OK) return null;
     let start = rec.start || Date.now();
@@ -32,15 +34,30 @@ async function load(uid: string): Promise<Plan | null> {
   }
   const s = await getSub(rec.sub);
   if (ended(s.status)) return null;
+  const active = s.status === "active" || s.status === "trialing";
   // Newer Stripe API versions keep the billing period on the subscription item, older ones on the subscription.
   const item = s.items?.data?.[0];
-  const start = item?.current_period_start ?? s.current_period_start;
-  const end = item?.current_period_end ?? s.current_period_end;
-  if (!start || !end) return null;
+  const start = item?.current_period_start ?? s.current_period_start ?? 0;
+  const end = item?.current_period_end ?? s.current_period_end ?? 0;
+  if (active && (!start || !end)) return null;
+  const invoice = typeof s.latest_invoice === "object" ? s.latest_invoice?.hosted_invoice_url : undefined;
   return {
-    sub: s.id, active: s.status === "active" || s.status === "trialing", start: start * 1000, end: end * 1000,
-    cancelAtEnd: Boolean(s.cancel_at_period_end || s.cancel_at),
+    sub: s.id, active, start: start * 1000, end: end * 1000, cancelAtEnd: Boolean(s.cancel_at_period_end || s.cancel_at),
+    invoiceUrl: !active && invoice?.startsWith("https://") ? invoice : undefined,
   };
+}
+
+async function load(uid: string): Promise<Plan | null> {
+  const r = db();
+  const rec = await r.get<SubRec>(K(`sub:${uid}`));
+  const plan = rec ? await fromRec(rec) : null;
+  if (plan || !has.billing) return plan;
+  // Paid but never came back (tab closed): ask Stripe about the checkout we opened. planOf's cache limits how often.
+  const openId = await r.get<string>(K(`open:${uid}`));
+  // A failure here must not break the page: it is tried again after the cache expires.
+  if (!openId || !(await getSession(openId).then((s) => apply(s, uid)).catch(() => false))) return null;
+  const fresh = await r.get<SubRec>(K(`sub:${uid}`));
+  return fresh ? fromRec(fresh) : null;
 }
 
 export async function planOf(uid: string): Promise<Plan | null> {
@@ -48,7 +65,8 @@ export async function planOf(uid: string): Promise<Plan | null> {
   const hit = await r.get<{ p: Plan | null }>(K(`plan:${uid}`));
   if (hit) return hit.p;
   const p = await load(uid);
-  await r.set(K(`plan:${uid}`), { p }, { ex: 300 });
+  // A failed payment is re-checked soon, so paying the invoice unpauses the plan quickly.
+  await r.set(K(`plan:${uid}`), { p }, { ex: p && !p.active ? 30 : 300 });
   return p;
 }
 export const forget = (uid: string) => db().del(K(`plan:${uid}`));
@@ -58,7 +76,10 @@ export async function publicPlan(uid: string) {
   const p = await planOf(uid);
   if (!p) return null;
   const used = Number(await db().get(usedKey(p))) || 0;
-  return { active: p.active, used: Math.min(used, LIMIT), limit: LIMIT, renews: new Date(p.end).toISOString(), cancelAtEnd: p.cancelAtEnd };
+  return {
+    active: p.active, used: Math.min(used, LIMIT), limit: LIMIT, renews: new Date(p.end).toISOString(), cancelAtEnd: p.cancelAtEnd,
+    invoiceUrl: p.invoiceUrl,
+  };
 }
 
 /** Save the subscription from a finished Checkout session of this user. Safe to repeat. */
@@ -73,15 +94,17 @@ async function apply(s: Session, uid: string): Promise<boolean> {
 }
 const getSession = (id: string) => stripe<Session>("GET", `checkout/sessions/${id}`);
 
-export async function confirm(user: User, sessionId: string): Promise<boolean> {
+export async function confirm(user: User, sessionId: string): Promise<"ok" | "not_paid" | "not_yours"> {
   if (!real("billing")) {
-    if (sessionId !== `mock_${user.id}`) return false;
+    if (sessionId !== `mock_${user.id}`) return "not_yours";
     await db().set(K(`sub:${user.id}`), { sub: `mock_${user.id}`, mock: true, start: Date.now() } satisfies SubRec, { nx: true });
     await forget(user.id);
-    return true;
+    return "ok";
   }
-  if (!CS.test(sessionId)) return false;
-  return apply(await getSession(sessionId), user.id);
+  if (!CS.test(sessionId)) return "not_yours";
+  const s = await getSession(sessionId);
+  if (s.client_reference_id !== user.id || s.metadata?.uid !== user.id) return "not_yours";
+  return (await apply(s, user.id)) ? "ok" : "not_paid";
 }
 
 const already = () => new Fail(409, "already_subscribed", "You already have a plan. Email askfirsthelp@gmail.com if something looks wrong.");
@@ -105,6 +128,8 @@ export async function subscribe(req: Request, user: User): Promise<string> {
       const open = await getSession(openId);
       if (open.status === "open" && open.url) return open.url;
       if (await apply(open, user.id)) throw already();
+      // Finished but still being paid: a second checkout could charge twice.
+      if (open.status === "complete" && open.subscription && !ended((await getSub(open.subscription)).status)) throw already();
     }
     const s = await stripe<Session>("POST", "checkout/sessions", {
       mode: "subscription",
@@ -125,7 +150,8 @@ export async function subscribe(req: Request, user: User): Promise<string> {
       cancel_url: `${origin}/create?checkout=cancel`,
     }, `sv-sub:${ENV}:${user.id}:${rec?.sub || "new"}:${openId || "first"}`);
     if (!s.url) throw new Error("checkout without url");
-    await r.set(K(`open:${user.id}`), s.id, { ex: 86400 });
+    await r.set(K(`open:${user.id}`), s.id, { ex: 35 * 86400 });
+    await forget(user.id);
     return s.url;
   } finally {
     await r.del(lock).catch(() => {});
@@ -140,7 +166,12 @@ export async function setCancel(user: User, resume: boolean) {
     real("billing");
     await r.set(K(`sub:${user.id}`), { ...rec, cancel: !resume });
   } else {
-    await stripe("POST", `subscriptions/${encodeURIComponent(rec.sub)}`, { cancel_at_period_end: !resume });
+    const { status } = await getSub(rec.sub);
+    const path = `subscriptions/${encodeURIComponent(rec.sub)}`;
+    if (resume && status !== "active" && status !== "trialing") throw new Fail(409, "no_plan", "This plan can't be resumed. Pay the open invoice or start a new plan.");
+    // With a failed payment, end it now: waiting for the period end would leave Stripe retrying the open invoice.
+    if (!resume && unpaid(status)) await stripe("DELETE", path);
+    else if (!ended(status)) await stripe("POST", path, { cancel_at_period_end: !resume });
   }
   await forget(user.id);
   return publicPlan(user.id);

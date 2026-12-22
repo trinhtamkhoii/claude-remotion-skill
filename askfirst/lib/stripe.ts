@@ -16,7 +16,7 @@ function form(params: Params): string {
 }
 
 export async function stripe<T = Record<string, unknown>>(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "DELETE",
   path: string,
   params: Params = {},
   idempotencyKey?: string,

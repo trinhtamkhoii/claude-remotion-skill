@@ -16,12 +16,14 @@ end
 if redis.call('EXISTS', KEYS[1]) == 1 then return 'free_used' end
 if tonumber(redis.call('GET', KEYS[2]) or '0') >= tonumber(ARGV[4]) then return 'ip' end
 if tonumber(redis.call('GET', KEYS[3]) or '0') >= tonumber(ARGV[5]) then return 'domain' end
+if tonumber(redis.call('GET', KEYS[7]) or '0') >= tonumber(ARGV[8]) then return 'site_full' end
 local ai = ARGV[3] == '1'
 if ai and tonumber(redis.call('GET', KEYS[4]) or '0') >= tonumber(ARGV[6]) then return 'ai_full' end
 redis.call('SET', KEYS[1], ARGV[2])
 redis.call('INCR', KEYS[2]) redis.call('EXPIRE', KEYS[2], 172800)
-redis.call('INCR', KEYS[3])
-local held = {KEYS[1], KEYS[2], KEYS[3]}
+if redis.call('INCR', KEYS[3]) == 1 then redis.call('EXPIRE', KEYS[3], 2592000) end
+redis.call('INCR', KEYS[7]) redis.call('EXPIRE', KEYS[7], 172800)
+local held = {KEYS[1], KEYS[2], KEYS[3], KEYS[7]}
 if ai then redis.call('INCR', KEYS[4]) redis.call('EXPIRE', KEYS[4], 172800) table.insert(held, KEYS[4]) end
 redis.call('SET', KEYS[6], cjson.encode(held))
 return 'ok'`;
@@ -60,14 +62,16 @@ export async function reserve(req: Request, uid: string, vid: string, domain: st
   const active = plan && plan.active ? plan : null;
   const keys = [
     K(`free:${uid}`), K(`freeip:${ipHash(req)}:${day()}`), K(`freedom:${siteOf(domain)}`), K(`freeai:${day()}`),
-    active ? usedKey(active) : K("used:none"), holdKey(vid),
+    active ? usedKey(active) : K("used:none"), holdKey(vid), K(`freeall:${day()}`),
   ];
   const aiMax = Number(process.env.FREE_AI_DAILY_MAX || 40);
+  const allMax = Number(process.env.FREE_DAILY_MAX || 200);
   const run = async (mode: "plan" | "free") =>
-    (await r.eval(RESERVE, keys, [mode, vid, ai ? "1" : "0", "3", "3", String(aiMax), String(LIMIT)])) as string;
+    (await r.eval(RESERVE, keys, [mode, vid, ai ? "1" : "0", "3", "3", String(aiMax), String(LIMIT), String(allMax)])) as string;
   if (active && (await run("plan")) === "ok") return;
   const res = await run("free");
   if (res === "ok") return;
+  if (res === "site_full") throw await needPlan(uid, "Today's free videos are all taken. Try again tomorrow, or get 10 videos a month.");
   if (res === "ai_full") throw await needPlan(uid, "Today's free AI videos are all taken. Pick 2D or 3D motion, or try again tomorrow.");
   if (active) throw await needPlan(uid, "You've used all 10 videos for this month.");
   if (res === "free_used") throw await needPlan(uid, "You've used your free video.");
