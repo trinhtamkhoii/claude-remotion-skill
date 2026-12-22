@@ -64,7 +64,8 @@ export async function GET(req: Request) {
   if (a === "sample") { // public on purpose, for the offer page: serves ONLY the one sample job's video, whatever the query says
     const j = await getJob("glowskate-v1-us");
     if (!j?.blob) return bad("no video", 404);
-    return streamBlob(req, j.blob, "public, max-age=3600");
+    // private: with "public" Vercel's cache answers Range requests with the whole file, which iPhones can't play
+    return streamBlob(req, j.blob, "private, max-age=3600");
   }
   if (a === "open") {
     if (!isPipeline(req)) return bad("unauthorized", 401);
