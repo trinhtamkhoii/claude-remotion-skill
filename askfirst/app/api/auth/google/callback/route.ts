@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { K } from "@/lib/sv";
+import { googleSignIn } from "@/lib/svAccount";
 import { originOf, safeNext } from "@/lib/config";
 import { getRedis } from "@/lib/redis";
 import { setViewer } from "@/lib/viewer";
@@ -14,7 +17,9 @@ export async function GET(req: Request) {
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   if (!state || !code) return fail();
-  const next = await getRedis()?.getdel<string>(`oauth:${state}`);
+  const mine = (await cookies()).get("af_sv_o")?.value === state;
+  const videoNext = mine ? await getRedis()?.getdel<string>(K(`oauth:${state}`)) : null;
+  const next = videoNext || (await getRedis()?.getdel<string>(`oauth:${state}`));
   if (!next) return fail();
 
   try {
@@ -37,10 +42,13 @@ export async function GET(req: Request) {
       headers: { Authorization: `Bearer ${access_token}` },
     });
     if (!infoRes.ok) return fail();
-    const info = (await infoRes.json()) as { email?: string; email_verified?: boolean };
+    const info = (await infoRes.json()) as { sub?: string; name?: string; email?: string; email_verified?: boolean };
     if (!info.email || !info.email_verified) return fail();
 
-    await setViewer(info.email.toLowerCase());
+    if (videoNext) {
+      if (!info.sub) return fail();
+      await googleSignIn(String(info.sub), info.email.toLowerCase(), String(info.name || ""));
+    } else await setViewer(info.email.toLowerCase());
     return NextResponse.redirect(`${origin}${safeNext(next)}`);
   } catch (err) {
     console.error("Google sign-in failed", err);
