@@ -19,6 +19,7 @@ export async function stripe<T = Record<string, unknown>>(
   method: "GET" | "POST",
   path: string,
   params: Params = {},
+  idempotencyKey?: string,
 ): Promise<T> {
   const url = `https://api.stripe.com/v1/${path}` + (method === "GET" && Object.keys(params).length ? `?${form(params)}` : "");
   const res = await fetch(url, {
@@ -26,6 +27,7 @@ export async function stripe<T = Record<string, unknown>>(
     headers: {
       Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
     body: method === "POST" ? form(params) : undefined,
   });
