@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { claimSession } from "@/lib/credits";
+import { webhook as svWebhook } from "@/lib/svPlan";
 import { stripe, verifyWebhook } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -38,6 +39,11 @@ export async function POST(req: Request) {
 
   const obj = event.data.object;
   try {
+    // The video subscription marks its sessions and subscriptions with metadata.sv; the old one-off purchases never have it.
+    if ((obj.metadata as Record<string, string> | null | undefined)?.sv === "1") {
+      await svWebhook(event.type, obj);
+      return NextResponse.json({ received: true });
+    }
     // "completed" arrives paid for cards and wallets; slow methods (bank debit) arrive unpaid and then send "async_payment_succeeded".
     if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && typeof obj.id === "string") {
       await claimSession(obj.id); // idempotent: gives the credits or the Part 2 unlock once, and does nothing while it is still unpaid
