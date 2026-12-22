@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The whole site is the static feed app in public/feed/; the API lives in app/api/.
+  // Static pages: the video product in public/app/, the older drama feed in public/feed/. The API lives in app/api/.
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/feed/index.html" }, ...["", "/make", "/more", "/thanks", "/products", "/library", "/rules", "/plan", "/queue", "/results"].map((p) => ({ source: "/studio" + p, destination: "/studio/index.html" })), { source: "/try", destination: "/studio/index.html" }, { source: "/studio/claim", destination: "/api/studio/s?a=claim" }], afterFiles: [], fallback: [] };
+    // "/" is the video product. Old Part 2 links, share links and Stripe returns carry a query and still open the old feed.
+    const old = ["p2", "paid", "g", "team", "fast"].map((key) => ({
+      source: "/", has: [{ type: "query" as const, key }], destination: "/feed/index.html",
+    }));
+    return { beforeFiles: [...old, { source: "/", destination: "/app/index.html" }, { source: "/create", destination: "/app/create.html" }, { source: "/login", destination: "/app/create.html" }, { source: "/play", destination: "/feed/index.html" }, ...["", "/make", "/more", "/thanks", "/products", "/library", "/rules", "/plan", "/queue", "/results"].map((p) => ({ source: "/studio" + p, destination: "/studio/index.html" })), { source: "/try", destination: "/studio/index.html" }, { source: "/studio/claim", destination: "/api/studio/s?a=claim" }], afterFiles: [], fallback: [] };
   },
   // Old page addresses (Stripe and Google link to these) point at the feed's legal pages.
   async redirects() {
