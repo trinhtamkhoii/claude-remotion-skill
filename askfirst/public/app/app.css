@@ -84,6 +84,7 @@ body.made .stage{max-width:clamp(200px,calc((100svh - 330px)*9/16),340px)}
 .f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:12px}
 .f input,.f textarea{display:block;width:100%;min-height:48px;margin-top:5px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-size:16px;font-weight:400}
 .f textarea{resize:vertical;line-height:1.4}
+.f textarea.one{resize:none;overflow:hidden}
 .f input:focus,.f textarea:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,45,85,.35)}
 .f .hint{float:right;font-weight:400}.f .hint.over{color:#ff9bac}
 .gbtn{background:#fff;border-color:#fff;color:#111}

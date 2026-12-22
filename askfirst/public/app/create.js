@@ -115,7 +115,7 @@ function planHtml(){
   return`<section class="panel" id="plan" aria-label="Your plan">
     <b>${p.used} of ${p.limit} used this month, ${p.cancelAtEnd?'ends':'renews'} ${esc(day(p.renews))}</b>
     <div class="meter" aria-hidden="true"><i style="width:${Math.min(100,p.used/p.limit*100)}%"></i></div>
-    <p class="note">${p.cancelAtEnd?`Cancelled. You will not be charged again. You can make videos until ${esc(day(p.renews))}.`:'US$99 a month. Unused videos do not carry over.'}</p>
+    <p class="note">${p.cancelAtEnd?`Cancelled. You will not be charged again.${p.used<p.limit?` You can make videos until ${esc(day(p.renews))}.`:''}`:'US$99 a month. Unused videos do not carry over.'}</p>
     <button type="button" class="link" id="${p.cancelAtEnd?'resume':'cancel'}">${p.cancelAtEnd?'Resume plan':'Cancel plan'}</button>
     <p class="status err" id="planerr" role="alert"></p></section>`;
 }
@@ -191,6 +191,19 @@ async function brandOf(v){
   const b=await brandFrom(read||{},domain,!!read);
   return{...b,name:vb.name||b.name,domain};
 }
+/* Every video gets its own layout and music, by its place among their videos (oldest first), so two in a row never match.
+   Worked out once, then kept on this device; "Change layout" overrides the layout. */
+const lookKey=id=>'af_look:'+id,family=style=>style==='3d'?'3d':'2d';
+const keep=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
+async function lookOf(v){
+  try{const x=JSON.parse(localStorage.getItem(lookKey(v.id)));if(x&&x.layout>=0)return x}catch(e){}
+  let list=[];try{list=(await api('/api/videos')).videos||[]}catch(e){}
+  const old=[...list].sort((a,b)=>a.created-b.created||String(a.id).localeCompare(b.id)),at=old.findIndex(x=>x.id===v.id);
+  if(at<0)return{layout:0,music:0};
+  const n=old.slice(0,at).filter(x=>family(x.style)===family(v.style)).length;
+  const look={layout:n%window.AFEngine.LAYOUTS[family(v.style)],music:at%F.BEDS};
+  keep(lookKey(v.id),look);return look;
+}
 async function getClip(v){
   const key=v.id+':'+v.rendersLeft;
   if(!clips.has(key)){
@@ -207,7 +220,7 @@ async function videoView(id,known,autoRender){
   try{if(!v)v=(await api('/api/videos/'+encodeURIComponent(id))).video}
   catch(e){if(token!==view)return;if(e.code==='login'){await loadMe().catch(()=>{});return authView('login')}
     if(e.status===404){flash={bad:true,text:'That video was not found on this account.'};return go('/create',true)}return fatal(e)}
-  const base=await brandOf(v);if(token!==view)return;
+  const [base,look]=await Promise.all([brandOf(v),lookOf(v)]);if(token!==view)return;
   const s=styleOf(v.style),script={...v.script};
   let clip=null,poll=0,saveTimer=0,dirty=false,saving=null,downloaded=store.get('af_dl:'+v.id);
   app.innerHTML=`${bannerHtml()}<div><button type="button" class="link" id="back">← My videos</button><h1>${esc(base.name)}</h1><p class="sub">${esc(s.label)}${s.ai?' (AI-generated clip)':''} · ${esc(GOALS[v.goal]||'')}</p></div>
@@ -216,12 +229,13 @@ async function videoView(id,known,autoRender){
     <div id="actions" hidden>
       <button type="button" class="btn" id="download" style="margin-top:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download video</button>
       <button type="button" class="btn ghost" id="copy">Copy caption</button>
+      <button type="button" class="btn ghost" id="layout">Change layout</button>
       <div id="progress" hidden><progress id="pbar" max="100" value="0" aria-label="Making your video file"></progress><p class="note">Making your file… keep this tab open. <button type="button" class="link" id="stop">Cancel</button></p></div>
       <p class="status" id="saved" role="status"></p><div id="after"></div>
     </div>
     <div id="up"></div>
     <section class="panel" aria-labelledby="ed-h"><h2 id="ed-h">Edit your script</h2>
-      ${FIELDS.map(([k,l,n])=>`<label class="f">${l}<span class="hint" id="h-${k}"></span><input id="s-${k}" data-k="${k}" type="text" maxlength="120" autocomplete="off"></label>`).join('')}
+      ${FIELDS.map(([k,l,n])=>`<label class="f">${l}<span class="hint" id="h-${k}"></span><textarea class="one" id="s-${k}" data-k="${k}" rows="1" maxlength="120"></textarea></label>`).join('')}
       <label class="f">Caption for your post<textarea id="s-caption" data-k="caption" rows="5" maxlength="600"></textarea></label>
       ${s.ai?`<label class="f">Opening clip scene (used when the clip is made or redone)<textarea id="s-scene" data-k="scene" rows="4" maxlength="900"></textarea></label>`:''}
       <p class="status" id="savestate" role="status"></p>
@@ -235,8 +249,10 @@ async function videoView(id,known,autoRender){
   const on=()=>token===view;
   $('#back').onclick=()=>go('/create');
   app.querySelectorAll('[data-k]').forEach(el=>{el.value=script[el.dataset.k]||''});
+  const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+el.offsetHeight-el.clientHeight+'px'};
+  app.querySelectorAll('textarea.one').forEach(el=>{el.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};el.addEventListener('input',()=>{el.value=el.value.replace(/\n+/g,' ');grow(el)});requestAnimationFrame(()=>grow(el))});
 
-  const spec=()=>({brand:{...base,hook:'',lines:[script.line1,script.line2,script.cta]},style:v.style==='3d'?'3d':'2d',hook:script.hook,clip:clip&&clip.el});
+  const spec=()=>({brand:{...base,hook:'',layout:look.layout,lines:[script.line1,script.line2,script.cta]},style:family(v.style),hook:script.hook,music:look.music,clip:clip&&clip.el});
   async function redraw(keepTime){
     await player.set(spec(),{keepTime});if(!on())return;
     $('#badge').textContent=s.ai&&!clip?'Product film only. The opening clip is not here yet.':s.ai?'Opening clip is AI-generated':'';
@@ -253,7 +269,7 @@ async function videoView(id,known,autoRender){
         let trimmed=false;
         for(const [k,x] of Object.entries((j.video&&j.video.script)||{})){
           const el=on()&&$('#s-'+k);if(!el||script[k]!==sent[k]||document.activeElement===el||x===sent[k])continue;
-          script[k]=el.value=x;trimmed=true}
+          script[k]=el.value=x;if(el.classList.contains('one'))grow(el);trimmed=true}
         if(trimmed){counters();redraw(true)}
         if(note){note.className='status ok';note.textContent='Saved'}})
       .catch(e=>{ok=false;dirty=true;if(note){note.className='status err';note.textContent='Not saved: '+e.message}});
@@ -264,7 +280,7 @@ async function videoView(id,known,autoRender){
   app.querySelectorAll('[data-k]').forEach(el=>{
     const k=el.dataset.k;
     el.onfocus=()=>{if(k in AT)player.show(AT[k]+(clip&&k!=='hook'?F.CLIP:0))};
-    el.oninput=()=>{script[k]=el.value;dirty=true;counters();clearTimeout(saveTimer);saveTimer=setTimeout(save,900);if(k in AT){clearTimeout(el.t);el.t=setTimeout(()=>redraw(true),150)}};
+    el.oninput=()=>{if(el.classList.contains('one'))el.value=el.value.replace(/\n+/g,' ');script[k]=el.value;dirty=true;counters();clearTimeout(saveTimer);saveTimer=setTimeout(save,900);if(k in AT){clearTimeout(el.t);el.t=setTimeout(()=>redraw(true),150)}};
   });
 
   /* ---- state of the video ---- */
@@ -345,6 +361,10 @@ async function videoView(id,known,autoRender){
       }
     }catch(e){console.error(e);if(on()){saved.className='status err';saved.textContent='This browser could not make the video file. Try the latest Chrome or Safari, or email '+HELP+'.'}}
     finally{exporting=null;if(on()){btn.disabled=false;$('#progress').hidden=true;player.busy(false)}}
+  };
+  $('#layout').onclick=async()=>{
+    if(exporting)return;look.layout=(look.layout+1)%window.AFEngine.LAYOUTS[family(v.style)];keep(lookKey(v.id),look);
+    $('#saved').textContent='';await redraw(false);player.play();
   };
   $('#stop').onclick=()=>{if(exporting)exporting.stop=true};
   $('#copy').onclick=async()=>{

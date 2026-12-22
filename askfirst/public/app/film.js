@@ -5,33 +5,81 @@
 const E=window.AFEngine,FILM=E.DUR,FPS=E.FPS,CLIP=5,RATE=48000;
 const yieldUI=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
 
-/* ---------- soundtrack: the music made in code; with a clip, its own sound first, faded into the music ---------- */
-async function soundtrack(clipBlob){
+/* ---------- soundtrack: four music beds made in code; with a clip, its own sound first, faded into the music ----------
+   beat = seconds per beat; cuts = the beats the picture changes on. */
+const beds=(bpm,cutBeats,o)=>({bpm,beat:60/bpm,cuts:cutBeats.map(n=>n*60/bpm),...o});
+const BEDS=[
+  beds(120,[4,9,13],{roots:[45,41,48,43,45]}),           /* A minor, four to the floor, saw arpeggios */
+  beds(90,[3,7,10],{roots:[41,48,38,46]}),               /* F major, slow and warm, soft keys */
+  beds(132,[4,10,15],{roots:[40,40,43,38]}),             /* E minor, driving, square bass and stabs */
+  beds(100,[3,7,11],{roots:[50,55,45,50]}),              /* D major, bright, claps and marimba */
+];
+/* EBU R128 integrated loudness of a rendered buffer */
+function loudness(chs,rate){
+  const k=(x,b0,b1,b2,a1,a2)=>{let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<x.length;i++){const v=x[i],y=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=y;x[i]=y}return x};
+  const hop=Math.round(rate*.1),n=Math.floor(chs[0].length/hop),e=new Float64Array(n);
+  for(const ch of chs){const y=k(k(Float32Array.from(ch),1.53512485958697,-2.69169618940638,1.19839281085285,-1.69065929318241,.73248077421585),1,-2,1,-1.99004745483398,.99007225036621);
+    for(let h=0;h<n;h++){let s=0;for(let i=h*hop;i<(h+1)*hop;i++)s+=y[i]*y[i];e[h]+=s/hop}}
+  const blocks=[];for(let h=0;h+4<=n;h++)blocks.push((e[h]+e[h+1]+e[h+2]+e[h+3])/4);
+  const db=z=>-.691+10*Math.log10(z),mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+  const loud=blocks.filter(z=>db(z)>-70);if(!loud.length)return -70;const gate=db(mean(loud))-10;return db(mean(loud.filter(z=>db(z)>gate)));
+}
+/* bring the mix to about -15 LUFS (aimed a little high: encoding to AAC loses up to 1 dB) with a look-ahead limiter; the -2.5 dB ceiling leaves room for true peaks after AAC */
+const TARGET_LUFS=-14.4,CEIL=Math.pow(10,-2.5/20);
+function master(buf){
+  const src=[0,1].map(i=>Float32Array.from(buf.getChannelData(i))),len=buf.length,rate=buf.sampleRate,look=Math.round(rate*.004),rel=Math.exp(-1/(rate*.09));
+  let gain=Math.pow(10,(TARGET_LUFS-loudness(src,rate))/20);
+  for(let pass=0;pass<8;pass++){
+    const need=new Float32Array(len);for(let i=0;i<len;i++){const a=Math.max(Math.abs(src[0][i]),Math.abs(src[1][i]))*gain;need[i]=a>CEIL?CEIL/a:1}
+    /* lowest gain needed within the look-ahead, then a smooth release */
+    const q=new Int32Array(len);let head=0,tail=0,g=1,j=0;const env=new Float32Array(len);
+    for(let i=0;i<len;i++){for(;j<len&&j<=i+look;j++){while(tail>head&&need[q[tail-1]]>=need[j])tail--;q[tail++]=j}while(q[head]<i-look)head++;const m=need[q[head]];g=m<g?m:m+(g-m)*rel;env[i]=g}
+    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=clampS(src[c][i]*gain*env[i])}
+    const got=loudness([buf.getChannelData(0),buf.getChannelData(1)],rate);if(Math.abs(got-TARGET_LUFS)<.15)break;gain*=Math.pow(10,(TARGET_LUFS-got)/20);
+  }
+  return buf;
+}
+const clampS=x=>x>CEIL?CEIL:x<-CEIL?-CEIL:x;
+async function soundtrack(clipBlob,which=0){
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return null;
-  const off=clipBlob?CLIP:0,dur=off+FILM,c=new OC(2,Math.round(RATE*dur),RATE);
-  let own=null;
+  const id=(which|0)%BEDS.length,bed=BEDS[id],B=bed.beat,off=clipBlob?CLIP:0,dur=off+FILM,c=new OC(2,Math.round(RATE*dur),RATE);
+  let own=null,ownGain=1;
   if(clipBlob)try{own=await c.decodeAudioData(await clipBlob.arrayBuffer())}catch(e){own=null}
-  /* a near-silent clip would open the video on nothing: play the music from the first frame instead */
-  if(own){let peak=0;for(let k=0;k<own.numberOfChannels;k++){const d=own.getChannelData(k);for(let i=0;i<d.length;i+=16){const x=Math.abs(d[i]);if(x>peak)peak=x}}if(peak<.05)own=null}
-  const out=c.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=6;const master=c.createGain();master.gain.value=.8;out.connect(master);master.connect(c.destination);
+  if(own){const ch=[];for(let k=0;k<own.numberOfChannels;k++)ch.push(own.getChannelData(k));
+    let peak=0;for(const d of ch)for(let i=0;i<d.length;i+=16){const x=Math.abs(d[i]);if(x>peak)peak=x}
+    /* a near-silent clip would open the video on nothing: play the music from the first frame instead */
+    if(peak<.05)own=null;else ownGain=Math.min(8,Math.pow(10,(TARGET_LUFS-loudness(ch.length>1?ch:[ch[0],ch[0]],own.sampleRate))/20))}
+  const out=c.createDynamicsCompressor();out.threshold.value=-16;out.ratio.value=4;out.connect(c.destination);
   const music=c.createGain();music.connect(out);
   if(own){
-    music.gain.setValueAtTime(0,0);music.gain.setValueAtTime(0,off-.9);music.gain.linearRampToValueAtTime(1,off+.1);
+    music.gain.setValueAtTime(0,0);music.gain.setValueAtTime(0,off-.9);music.gain.linearRampToValueAtTime(1,off);
     const s=c.createBufferSource(),g=c.createGain();s.buffer=own;s.connect(g);g.connect(out);
-    g.gain.setValueAtTime(1,0);g.gain.setValueAtTime(1,off-.6);g.gain.linearRampToValueAtTime(0,off+.15);s.start(0);
+    g.gain.setValueAtTime(ownGain,0);g.gain.setValueAtTime(ownGain,off-.6);g.gain.linearRampToValueAtTime(0,off+.15);s.start(0);
   }
   const noise=c.createBuffer(1,RATE,RATE),n=noise.getChannelData(0);let seed=7;for(let i=0;i<RATE;i++){seed=(seed*16807)%2147483647;n[i]=seed/1073741823-1}
   const env=(t,a,d,v)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(music);return g};
-  const osc=(type,f0,f1,t,a,d,v,det=0)=>{if(t<0)return;const o=c.createOscillator();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(d,.12));o.connect(env(t,a,d,v));o.start(t);o.stop(t+a+d+.05)};
-  const hiss=(t,a,d,v,type,freq,to)=>{if(t<0)return;const x=c.createBufferSource(),q=c.createBiquadFilter();x.buffer=noise;x.loop=true;q.type=type;q.frequency.setValueAtTime(freq,t);if(to)q.frequency.exponentialRampToValueAtTime(to,t+a+d);x.connect(q);q.connect(env(t,a,d,v));x.start(t);x.stop(t+a+d+.05)};
-  const hz=m=>440*Math.pow(2,(m-69)/12),roots=[45,41,48,43,45];
-  for(let b=-Math.round(off*2);b<FILM*2;b++){const t=off+b*.5,root=roots[((Math.floor(b/4)%5)+5)%5];
-    osc('sine',150,46,t,.003,.26,.9);hiss(t+.25,.002,.05,.16,'highpass',8000);if(b&1)hiss(t,.002,.13,.22,'bandpass',1900);
-    osc('triangle',hz(root),hz(root),t+.25,.008,.2,.34);
-    [0,7,12,15].forEach((iv,i)=>osc('sawtooth',hz(root+24+iv),hz(root+24+iv),t+i*.125,.004,.11,.035,i%2?6:-6))}
-  for(const x of [...(off?[0]:[]),...E.CUTS]){hiss(off+x-.32,.3,.05,.2,'bandpass',500,6000);osc('sine',90,38,off+x,.004,.5,.7)}
-  [69,76,81].forEach((m,i)=>osc('triangle',hz(m),hz(m),off+8.3+i*.07,.005,.6,.16));
-  return c.startRendering();
+  const osc=(type,f0,f1,t,a,d,v,det=0)=>{if(t<0||t>=dur)return;const o=c.createOscillator();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(d,.12));o.connect(env(t,a,d,v));o.start(t);o.stop(t+a+d+.05)};
+  const hiss=(t,a,d,v,type,freq,to)=>{if(t<0||t>=dur)return;const x=c.createBufferSource(),q=c.createBiquadFilter();x.buffer=noise;x.loop=true;q.type=type;q.frequency.setValueAtTime(freq,t);if(to)q.frequency.exponentialRampToValueAtTime(to,t+a+d);x.connect(q);q.connect(env(t,a,d,v));x.start(t);x.stop(t+a+d+.05)};
+  const hz=m=>440*Math.pow(2,(m-69)/12),kick=(t,v=.9)=>osc('sine',150,46,t,.003,.26,v),roots=bed.roots;
+  /* the grid starts on the film's first frame and runs back under the clip */
+  for(let b=-Math.ceil(off/B);off+b*B<dur;b++){
+    const t=off+b*B,bar=Math.floor(b/4),root=roots[((bar%roots.length)+roots.length)%roots.length],beat=((b%4)+4)%4;
+    if(id===0){kick(t);hiss(t+B/2,.002,.05,.16,'highpass',8000);if(beat%2)hiss(t,.002,.13,.22,'bandpass',1900);
+      osc('triangle',hz(root),hz(root),t+B/2,.008,.2,.34);[0,7,12,15].forEach((iv,i)=>osc('sawtooth',hz(root+24+iv),hz(root+24+iv),t+i*B/4,.004,.11,.035,i%2?6:-6))}
+    else if(id===1){if(beat===0||beat===2)kick(t,.75);if(beat===2)hiss(t,.003,.2,.18,'bandpass',1500);[0,1].forEach(i=>hiss(t+i*B/2+(i?B/12:0),.002,.04,.07,'highpass',7000));
+      osc('sine',hz(root),hz(root),t,.02,B*.8,.4);if(beat===0||beat===2)[0,4,7,11].forEach((iv,i)=>{osc('triangle',hz(root+24+iv),hz(root+24+iv),t+i*.018,.012,B*1.6,.1);osc('sine',hz(root+36+iv),hz(root+36+iv),t+i*.018,.012,B,.03)});
+      osc('sine',hz(root+36+[7,11,12,9][beat]),hz(root+36+[7,11,12,9][beat]),t+B*.5,.01,B*.6,.09)}
+    else if(id===2){kick(t);hiss(t+B/2,.003,.11,.17,'highpass',6500);if(beat%2)hiss(t,.002,.1,.24,'bandpass',2400);
+      [0,.5].forEach(x=>osc('square',hz(root),hz(root),t+x*B,.005,B*.32,.13));[.75,.25].forEach((x,i)=>{if((beat+i)%2===0)[0,3,7].forEach(iv=>osc('sawtooth',hz(root+36+iv),hz(root+36+iv),t+x*B,.004,.09,.05,iv?9:-9))});
+      osc('square',hz(root+48+[0,7,3,10][beat]),hz(root+48+[0,7,3,10][beat]),t,.003,.07,.035)}
+    else{if(beat===0||beat===2)kick(t,.85);if(beat===2)kick(t-B/2,.6);if(beat%2){[0,.012,.024].forEach(x=>hiss(t+x,.001,.05,.16,'bandpass',1300));hiss(t+.036,.002,.12,.18,'bandpass',1400)}
+      [0,.25,.5,.75].forEach(x=>hiss(t+x*B,.001,.025,x?.04:.08,'highpass',9000));osc('triangle',hz(root-12),hz(root-12),t,.006,B*.4,.4);osc('triangle',hz(root),hz(root),t+B*.75,.006,B*.2,.25);
+      [[0,0],[.75,4],[1.5,7]].forEach(([x,iv],i)=>{if(x<1||beat%2===0){const f=hz(root+24+[0,4,7,9][(beat+i)%4]);osc('sine',f,f,t+x*B,.002,.22,.17);osc('sine',f*4,f*4,t+x*B,.001,.05,.025)}})}
+  }
+  for(const x of [...(off?[0]:[]),...bed.cuts]){hiss(off+x-.32,.3,.05,.2,'bandpass',500,6000);osc('sine',90,38,off+x,.004,.5,.7)}
+  /* a closing chord just after the last scene settles */
+  [0,4,7].forEach((iv,i)=>{const f=hz(roots[0]+24+(id===0||id===2?[0,3,7][i]:iv));osc('triangle',f,f,off+bed.cuts[2]+B*2+i*.07,.005,.6,.14)});
+  return master(await c.startRendering());
 }
 
 /* ---------- picture ---------- */
@@ -56,7 +104,7 @@ function painter(canvas){
     async set(s){
       if(s.style==='3d')try{await engine.load3d()}catch(e){}
       const clip=!!s.clip;
-      const ok=await engine.setBrand({...s.brand,hook:clip?'':s.hook||''});if(ok)spec=s;return ok;
+      const ok=await engine.setBrand({...s.brand,hook:clip?'':s.hook||'',cuts:BEDS[(s.music|0)%BEDS.length].cuts});if(ok)spec=s;return ok;
     },
     get spec(){return spec},
     get duration(){return spec&&spec.clip?CLIP+FILM:FILM},
@@ -82,8 +130,8 @@ function player(canvas,{playButton,soundButton,clipAudio}={}){
   const stopSound=()=>{if(src){try{src.stop()}catch(e){}src=null}};
   async function startSound(){
     stopSound();if(!soundOn||!playing||reading||!ctx)return;
-    const blob=p.spec&&p.spec.clip?p.spec.clip.afBlob:null;
-    if(!buf||bufFor!==blob){bufFor=blob;buf=null;buf=await soundtrack(blob)}
+    const blob=p.spec&&p.spec.clip?p.spec.clip.afBlob:null,music=p.spec?p.spec.music|0:0,want=music+(blob?':'+blob.size:'');
+    if(!buf||bufFor!==want){bufFor=want;buf=null;const made=await soundtrack(blob,music);if(bufFor!==want)return;buf=made}
     if(!buf||!soundOn||!playing)return;stopSound();src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start(0,Math.min(clock()%p.duration,buf.duration-.05));
   }
   function size(){const css=canvas.clientWidth||300,w=Math.min(720,Math.max(360,Math.round(css*Math.min(2,devicePixelRatio||1)/2)*2)),want=p.spec&&p.spec.style==='3d'?Math.min(w,648):w;
@@ -182,13 +230,13 @@ async function record(paint,canvas,buf,onProgress,stopped){
   return{blob:new Blob(chunks,{type:'video/'+ext}),ext,sound:!!src,duration:dur};
 }
 /* -> {blob, ext, sound, duration} or null if cancelled */
-async function exportVideo({brand,style,hook,clipBlob},{onProgress=()=>{},stopped=()=>false}={}){
+async function exportVideo({brand,style,hook,clipBlob,music},{onProgress=()=>{},stopped=()=>false}={}){
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
   const paint=painter(canvas);let clip=null;
   try{
     if(clipBlob){clip=await loadClip(clipBlob);clip.afBlob=clipBlob}
-    await paint.set({brand,style,hook,clip});
-    const buf=await soundtrack(clipBlob||null),dur=paint.duration;
+    await paint.set({brand,style,hook,clip,music});
+    const buf=await soundtrack(clipBlob||null,music),dur=paint.duration;
     let bitrate=Math.round(Math.min(8e6,TARGET*8/dur-AUDIO_BPS));
     if(await videoConfig(bitrate))try{
       const audio=await encodeAudio(buf);
@@ -206,5 +254,5 @@ async function exportVideo({brand,style,hook,clipBlob},{onProgress=()=>{},stoppe
   }finally{paint.dispose();if(clip){clip.removeAttribute('src');clip.load()}}
 }
 
-window.AFFilm={player,exportVideo,loadClip,soundtrack,CLIP,FILM};
+window.AFFilm={player,exportVideo,loadClip,soundtrack,CLIP,FILM,BEDS:BEDS.length};
 })();
