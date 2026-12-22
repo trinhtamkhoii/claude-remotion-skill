@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     const old = ["p2", "paid", "g", "team", "fast"].map((key) => ({
       source: "/", has: [{ type: "query" as const, key }], destination: "/feed/index.html",
     }));
-    return { beforeFiles: [...old, { source: "/", destination: "/app/index.html" }, { source: "/create", destination: "/app/create.html" }, { source: "/login", destination: "/app/create.html" }, { source: "/play", destination: "/feed/index.html" }, ...["", "/make", "/more", "/thanks", "/products", "/library", "/rules", "/plan", "/queue", "/results"].map((p) => ({ source: "/studio" + p, destination: "/studio/index.html" })), { source: "/try", destination: "/studio/index.html" }, { source: "/studio/claim", destination: "/api/studio/s?a=claim" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [...old, { source: "/", destination: "/app/index.html" }, { source: "/create", destination: "/app/create.html" }, { source: "/login", destination: "/app/create.html" }, { source: "/play", destination: "/feed/index.html" }, ...["", "/make", "/more", "/thanks", "/products", "/library", "/rules", "/plan", "/queue", "/results"].map((p) => ({ source: "/studio" + p, destination: "/studio/index.html" })), { source: "/studio/claim", destination: "/api/studio/s?a=claim" }], afterFiles: [], fallback: [] };
   },
   // Old page addresses (Stripe and Google link to these) point at the feed's legal pages.
   async redirects() {
@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       { source: "/terms", destination: "/feed/legal/terms.html", permanent: false },
       { source: "/refund", destination: "/feed/legal/terms.html", permanent: false },
       { source: "/contact", destination: "/feed/legal/help.html", permanent: false },
+      { source: "/try", destination: "/", permanent: false },
       { source: "/s/:slug", destination: "/", permanent: false },
     ];
   },
