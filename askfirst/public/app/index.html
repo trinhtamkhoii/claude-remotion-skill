@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0b11">
+<title>AskFirst: paste your SaaS link, get a marketing video</title>
+<meta name="description" content="Marketing videos for SaaS companies: ads and organic posts made from your own site. First video free, then US$99 a month for 10.">
+<link rel="canonical" href="https://askfirst.now/">
+<meta property="og:title" content="Paste your SaaS link, get a marketing video">
+<meta property="og:description" content="First video free. US$99 a month for 10.">
+<meta property="og:url" content="https://askfirst.now/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff2d55'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><span class="logo" aria-hidden="true">A</span>AskFirst</a><span class="test" id="test" hidden>Test mode</span><a class="nav" href="#price">Pricing</a><a class="nav" href="/login" id="account">Log in</a></header>
+<main class="home">
+  <div class="hero">
+    <section class="intro">
+      <h1>Paste your SaaS link.<br><em>Get a marketing video.</em></h1>
+      <p class="sub">Ads and organic posts made from your own site. First one free.</p>
+      <form id="form" novalidate>
+        <label for="url" class="sr">Your SaaS website link</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="yourapp.com" aria-describedby="status">
+        </div>
+        <button class="btn" id="go" type="submit">Make my video</button>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="stage" aria-label="Video preview">
+    <div class="screen"><canvas id="view" width="540" height="960" role="img" aria-label="Video preview"></canvas>
+      <span class="badge" id="badge">Demo: Tidepad is an invented app</span>
+      <div class="ctrl">
+        <button type="button" class="icon play" id="play" aria-label="Pause video"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+        <button type="button" class="icon sound" id="sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-off"><path d="M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-on"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+      </div>
+    </div>
+    </section>
+    <section class="pick" id="pick" hidden aria-label="Choose your video">
+      <fieldset><legend>Pick a style</legend><div class="chips" id="styles"></div></fieldset>
+      <p class="note" id="stylenote"></p>
+      <fieldset><legend class="sr">What is it for?</legend><div class="seg"><label><input type="radio" name="goal" value="ad" checked><span>Ad</span></label><label><input type="radio" name="goal" value="organic"><span>Organic post</span></label></div></fieldset>
+      <a class="btn" id="get" href="/create">Get this video free</a>
+      <p class="note center">No card. Sign up and edit every line.</p>
+    </section>
+  </div>
+
+  <section class="block" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="steps">
+      <li><h3>Paste your link</h3><p>We read your public page: name, colours, logo and what you say you do.</p></li>
+      <li><h3>Pick a style, check the words</h3><p>AI writes a short script. Change any line.</p></li>
+      <li><h3>Download and post</h3><p>A vertical 1080×1920 MP4 with sound, plus a ready caption.</p></li>
+    </ol>
+  </section>
+
+  <div class="two block">
+    <section aria-labelledby="get-h">
+      <h2 id="get-h">What you get each month</h2>
+      <ul class="ticks">
+        <li>10 videos, each as an ad or an organic post</li>
+        <li>Six styles: 2D, 3D, 3D cartoon, Clay, Anime, Realistic (the last four AI-generated)</li>
+        <li>A script and caption for each, every line editable</li>
+        <li>One free redo of each AI opening clip</li>
+        <li>Vertical MP4 for Reels, Shorts, Stories and TikTok</li>
+      </ul>
+    </section>
+    <section id="price" aria-labelledby="price-h">
+      <div class="card">
+        <h2 id="price-h">One plan</h2>
+        <p class="price">US$99 <small>a month</small></p>
+        <p>10 videos a month. Your first video is free.</p>
+        <a class="btn" href="#url" id="try">Make my free video</a>
+        <p class="note">Renews monthly until you cancel. Cancel any time. Unused videos don’t carry over. Not happy with your first month? Email us and we refund it in full.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="block narrow" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <details><summary>Is the first video really free?</summary><p>Yes. One free video per account, no card. You can download it and post it.</p></details><details><summary>What are the AI-generated styles?</summary><p>3D cartoon, Clay, Anime and Realistic start with a 5 second AI-generated clip, followed by a 9 second film of your product drawn from your own site. The AI clip never shows your screens, text or logo, so those stay exact.</p></details><details><summary>Can I change the words?</summary><p>Yes. Every line on screen and the caption can be edited before you download. For AI styles you can also redo the opening clip once per video.</p></details><details><summary>Can I run them as ads?</summary><p>Yes. The finished video is yours to post or to run as an ad. Check the claims in it are true for your product and that it follows the rules of the platform you use.</p></details><details><summary>How do I cancel?</summary><p>On your account page, press Cancel plan. You keep your videos until the end of the month you paid for and you are not charged again.</p></details><details><summary>What if I am not happy?</summary><p>Not happy with your first month? Email us and we refund it in full.</p></details><details><summary>What if my site cannot be read?</summary><p>The preview still plays with your domain name. You can edit every line after you sign up, so the video says what you want.</p></details>
+  </section>
+</main>
+<footer><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:askfirsthelp@gmail.com">askfirsthelp@gmail.com</a></footer>
+<noscript><p class="sub" style="padding:16px">This page needs JavaScript to draw your video.</p></noscript>
+<script src="/app/engine.js"></script>
+<script src="/app/mp4.js"></script>
+<script src="/app/film.js"></script>
+<script src="/app/common.js"></script>
+<script src="/app/home.js"></script>
+</body>
+</html>
