@@ -8,7 +8,8 @@ export async function POST(req: Request) {
   return handle(req, async () => {
     const user = await requireUser();
     const { session_id } = await readBody(req);
-    if (!(await confirm(user, String(session_id || "")))) throw new Fail(402, "not_paid", "We couldn't confirm that payment yet.");
+    const result = await confirm(user, String(session_id || ""));
+    if (result !== "ok") throw new Fail(result === "not_paid" ? 402 : 403, result, "We couldn't confirm that payment yet.");
     return json({ ok: true });
   });
 }
