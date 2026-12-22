@@ -91,7 +91,7 @@ export async function POST(req: Request) {
       client_reference_id: wallet,
       ...(openKey ? { expires_at: Math.floor(Date.now() / 1000) + 1900 } : {}), // an open checkout is reused for about 30 minutes, so it must not outlive that
       success_url: pack.unlock ? `${origin}/?paid={CHECKOUT_SESSION_ID}&p2=${story}` : `${origin}/?paid={CHECKOUT_SESSION_ID}${back}`,
-      cancel_url: pack.unlock ? `${origin}/?p2=${story}` : `${origin}/${back}`,
+      cancel_url: pack.unlock ? `${origin}/?p2=${story}` : `${origin}/play${back}`,
     });
     if (openKey && s.url) await r.set(openKey, s.url, { ex: 1890 }); // just under the session's own 1900 s, so a payable session never goes unseen
     await count(pack.unlock ? "credits:checkout_p2" : "credits:checkout");
