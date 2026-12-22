@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /create
+Disallow: /login
 Sitemap: https://askfirst.now/sitemap.xml
