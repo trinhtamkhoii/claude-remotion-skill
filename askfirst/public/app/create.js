@@ -194,23 +194,92 @@ function authView(mode){
 /* the progress screen: their own preview, and what is happening in plain words */
 const workHtml=(title,steps,note)=>`<div class="making"><div class="screen"><canvas id="working" width="360" height="640" role="img" aria-label="Preview"></canvas></div>
   <div class="panel" role="status"><div class="work"><span class="spin" aria-hidden="true"></span><div><b id="stagetext">${title}</b>${steps}<p class="note">${note}</p></div></div></div></div>`;
+/* ---------- the optional card: make it sound like you ---------- */
+const VOICE='af_voice:'; /* what they typed, per site, kept in this browser only */
+/* Resolves with what to send when they press the button, or null if they leave. */
+function voiceCard(intent,b,head){
+  const key=VOICE+b.domain;
+  let kept={};try{kept=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+  screen(`${head('Before we write it')}<div class="making voice"><div class="screen"><canvas id="working" width="360" height="640" role="img" aria-label="Preview of your video"></canvas></div>
+    <form class="panel" id="voice" novalidate><h2>Make it sound like you <small>(optional)</small></h2>
+      <label class="f">Your social links<textarea id="vlinks" rows="3" maxlength="900" placeholder="youtube.com/@yourapp" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="vhelp"></textarea></label>
+      <p class="note" id="vhelp">Up to 3, one per line: YouTube, Instagram, X, LinkedIn, TikTok, Facebook or any public page.</p>
+      <ul class="found" id="vfound" aria-live="polite"></ul>
+      <label class="f" id="vcapbox" hidden>One of your best captions<textarea id="vcap" rows="3" maxlength="600"></textarea></label>
+      <label class="f">Who pays you, and why?<textarea id="vnote" rows="3" maxlength="300" placeholder="Freelancers who chase late invoices. They pay to get paid on time." aria-describedby="vfrom"></textarea></label>
+      <p class="note" id="vfrom" role="status"></p>
+      <button type="submit" class="btn" id="write">Write my video</button>
+      <p class="note center">What you add is read and sent to our AI provider to write the script.</p>
+      <button type="button" class="link" id="vback">Back</button>
+    </form></div>`);
+  starting=true;
+  mini($('#working'),previewOf(b,intent));
+  const f=$('#voice'),links=$('#vlinks'),cap=$('#vcap'),capbox=$('#vcapbox'),note=$('#vnote'),from=$('#vfrom'),list=$('#vfound');
+  let edited=typeof kept.note==='string',found=[],asked='',checking=Promise.resolve(),timer=0;
+  links.value=kept.links||'';cap.value=kept.caption||'';note.value=edited?kept.note:'';
+  capbox.hidden=!cap.value;from.textContent=edited&&kept.note?'From last time. Change it if it’s wrong.':'';
+  const save=()=>keep(key,{links:links.value,caption:cap.value,note:edited?note.value:undefined});
+  const show=(r,extra)=>{
+    list.innerHTML=r.map(x=>x.ok?`<li class="yes"><b>${esc(x.site)}</b> ${esc(short(x.text,90))}</li>`:`<li class="no">${esc(x.text)}</li>`).join('')+(extra?'<li class="no">Only the first 3 links are used.</li>':'');
+    capbox.hidden=!cap.value&&!r.some(x=>!x.ok);
+  };
+  function check(){
+    clearTimeout(timer);
+    const all=links.value.split(/[\s,]+/).filter(Boolean),three=all.slice(0,3),want=three.join(' ');
+    if(want===asked)return checking;asked=want;found=[];
+    if(!three.length){show([]);return checking=Promise.resolve()}
+    list.innerHTML='<li>Reading your links…</li>';
+    return checking=api('/api/read?'+three.map(l=>'link='+encodeURIComponent(l)).join('&'),{timeout:12000}).then(
+      j=>{if(want===asked){found=j.links||[];show(found,all.length>3)}},
+      ()=>{if(want===asked){asked='';show([{ok:false,text:'We couldn’t read your links just now. Paste one of your best captions instead.'}])}});
+  }
+  links.oninput=()=>{save();clearTimeout(timer);timer=setTimeout(()=>{if(links.value.trim().split(/[\s,]+/).every(x=>/.\../.test(x)))check()},1200)}; /* not while half typed */
+  links.onchange=check;cap.oninput=save;
+  note.oninput=()=>{edited=true;from.textContent='';save()};
+  if(links.value)check();
+  if(!edited){
+    const own=short(b.description||b.headline,200); /* the site's own words, if no better guess */
+    from.textContent='Looking at your site…';
+    api('/api/guess',{method:'POST',timeout:30000,body:{url:intent.url,brand:{name:b.name,headline:short(b.headline,120),description:short(b.description,220)}}})
+      .then(j=>j.guess||own,()=>own).then(g=>{if(edited||!f.isConnected)return;note.value=g;from.textContent=g?'Our guess from your site. Change it if it’s wrong.':''});
+  }
+  return new Promise(done=>{
+    leaveView=()=>{clearTimeout(timer);starting=false;done(null)};
+    $('#vback').onclick=()=>dashboard();
+    f.onsubmit=async ev=>{
+      ev.preventDefault();const btn=$('#write');if(btn.disabled)return;btn.disabled=true;
+      if(links.value.trim()){btn.textContent='Reading your links…';await check()}
+      if(!f.isConnected)return;
+      save();leaveView=()=>{};
+      done({note:edited?note.value:'',guess:edited?'':note.value,caption:capbox.hidden?'':cap.value,social:found.filter(x=>x.ok).map(x=>x.site+': '+x.text)});
+    };
+  });
+}
 async function start(intent){
   if(starting)return;starting=true;
   intent=offered(intent);
   const s=styleOf(intent.style),domain=hostOf(intent.url);
-  /* consumed before the request: a refresh or the back button can never make it twice */
-  store.del('af_intent');store.set('af_pending',{...intent,at:Date.now(),known:lastVideos&&lastVideos.map(v=>v.id)});
+  /* kept until the request goes: Back or a reload brings them to it again */
+  store.set('af_intent',intent);store.del('af_pending');
   history.replaceState({},'','/create');
-  const token=screen(`<div><h1>Making your video</h1><p class="sub">${esc(domain)} · ${esc(nameOf(intent))} · ${esc(GOALS[intent.goal]||'Ad')}</p></div>${workHtml('Reading your site…',
-    `<ol class="stages"><li id="st1" class="now">Read your site</li><li id="st2">Write your script</li>${s.ai?'<li id="st3">Make the opening clip</li>':''}</ol>`,
-    'This can take up to a minute. If the page reloads, we pick up where we were.')}`);
-  const reading=mini($('#working'),{reading:domain});
+  const head=title=>`<div><h1>${title}</h1><p class="sub">${esc(domain)} · ${esc(nameOf(intent))} · ${esc(GOALS[intent.goal]||'Ad')}</p></div>`;
+  const making=(title,read,done)=>screen(head('Making your video')+workHtml(title,
+    `<ol class="stages"><li id="st1" class="${done?'done':'now'}">${read}</li><li id="st2"${done?' class="now"':''}>Write your script</li>${s.ai?'<li id="st3">Make the opening clip</li>':''}</ol>`,
+    'This can take up to a minute. If the page reloads, we pick up where we were.'));
+  let token=making('Reading your site…','Read your site');
+  leaveView=()=>{starting=false};
+  mini($('#working'),{reading:domain});
   try{
     const b=await brandFor(intent.url);
-    if(token===view){$('#st1').className='done';$('#st1').textContent=b.unread?'Could not read your site, using your link':'Read your site';$('#st2').className='now';$('#stagetext').textContent='Writing your script…';
-      killMinis($('#working').parentNode);mini($('#working'),previewOf(b,intent))}
+    if(token!==view)return; /* they moved on before anything was made */
+    const voice=await voiceCard(intent,b,head);
+    if(!voice)return;
+    /* consumed before the request: a refresh or the back button can never make it twice */
+    store.del('af_intent');store.set('af_pending',{...intent,at:Date.now(),known:lastVideos&&lastVideos.map(v=>v.id)});
+    token=making('Writing your script…',b.unread?'Could not read your site, using your link':'Read your site',true);starting=true;
+    mini($('#working'),previewOf(b,intent));
     const {video}=await api('/api/videos',{method:'POST',timeout:120000,body:{url:intent.url,style:s.id,opening:intent.opening||undefined,goal:intent.goal==='organic'?'organic':'ad',
-      brand:{name:b.name,domain:b.domain,headline:short(b.headline,200),description:short(b.description,500)}}});
+      voice,brand:{name:b.name,domain:b.domain,headline:short(b.headline,200),description:short(b.description,500)}}});
     store.del('af_pending');await loadMe().catch(()=>{});starting=false;
     if(token!==view)return; /* they moved on; it is in My videos */
     history.replaceState({},'','/create?v='+encodeURIComponent(video.id));
@@ -727,7 +796,7 @@ async function boot(){
 }
 $('#mine').onclick=()=>go('/create');
 $('#logout').onclick=async()=>{try{await api('/api/auth/logout',{method:'POST'})}catch(e){flash={bad:true,text:e.message+' You are still logged in.'};return route()}
-  signedIn=false;lastVideos=null;store.del('af_intent');store.del('af_pending');store.del('af_session');store.del('af_draft');clips.clear();await loadMe().catch(()=>{});go('/login')};
+  signedIn=false;lastVideos=null;store.del('af_intent');store.del('af_pending');store.del('af_session');store.del('af_draft');try{Object.keys(localStorage).forEach(k=>{if(k.startsWith(VOICE))localStorage.removeItem(k)})}catch(e){}clips.clear();await loadMe().catch(()=>{});go('/login')};
 addEventListener('popstate',()=>{if(me)route()});
 addEventListener('beforeunload',e=>{if(exporting)e.preventDefault()});
 boot();

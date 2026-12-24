@@ -31,6 +31,13 @@ label.f+.in,label.f+.pw{margin:6px 0 12px}
 /* progress */
 .making{display:flex;flex-direction:column;gap:16px}
 .making>.screen{width:clamp(150px,calc(40svh * 9 / 16),230px);margin:0 auto}
+/* the optional card */
+.voice h2{margin:0;font-size:20px}.voice h2 small{font-size:14px;font-weight:400;color:var(--mute)}
+.voice>.screen{width:120px}
+.voice label.f{display:block;margin-top:10px}
+.voice .btn{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:2}
+.found{list-style:none;margin:8px 0 0;padding:0;font-size:14px;overflow-wrap:anywhere}.found:empty{margin:0}
+.found li{margin-top:4px;color:var(--mute)}.found .yes::before{content:"✓ ";color:var(--ok);font-weight:700}.found .no{color:var(--ink)}
 
 /* look picker */
 .newform{display:flex;flex-direction:column;gap:10px}
@@ -133,6 +140,7 @@ label.f+.in,label.f+.pw{margin:6px 0 12px}
   .gobar .status{grid-column:1/3}
   .making{flex-direction:row;align-items:center}
   .making>.screen{margin:0;width:200px;flex:none}
+  .making.voice{align-items:flex-start}.voice>.screen{width:240px}
   .making>.panel{flex:1}
   .app .vgrid .stage{max-width:clamp(260px,calc((100vh - 120px) * 9 / 16),380px)}
 }
