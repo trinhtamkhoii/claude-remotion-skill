@@ -45,3 +45,4 @@ table.stack td{display:block;border:0;padding:3px 0}
 table.stack td:nth-child(2)::before{content:"Where: ";color:#ffe14d;font-weight:800}
 table.stack td:nth-child(3)::before{content:"Why: ";color:#ffe14d;font-weight:800}
 }
+header a{display:inline-flex;align-items:center;min-height:44px}small,.updated{font-size:14px}
