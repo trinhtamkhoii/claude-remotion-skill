@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // "/" is the video product. Only a Stripe return from an old purchase still opens the old feed, so the buyer gets what they paid for.
     const paid = { source: "/", has: [{ type: "query" as const, key: "paid" }], destination: "/feed/index.html" };
-    return { beforeFiles: [paid, { source: "/", destination: "/app/index.html" }, { source: "/create", destination: "/app/create.html" }, { source: "/login", destination: "/app/create.html" }, ...studioPages.map((p) => ({ source: "/studio" + p, destination: "/studio/index.html" })), { source: "/studio/claim", destination: "/api/studio/s?a=claim" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [paid, { source: "/api/:old(videos|guess|read)/:rest*", destination: "/closed" }, // the instant video maker is closed
+ { source: "/", destination: "/app/index.html" }, { source: "/create", destination: "/app/create.html" }, { source: "/login", destination: "/app/create.html" }, ...studioPages.map((p) => ({ source: "/studio" + p, destination: "/studio/index.html" })), { source: "/studio/claim", destination: "/api/studio/s?a=claim" }], afterFiles: [], fallback: [] };
   },
   // Old page addresses (Stripe and Google link to these) point at the feed's legal pages.
   async redirects() {
