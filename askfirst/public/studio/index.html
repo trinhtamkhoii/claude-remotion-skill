@@ -19,10 +19,7 @@ header b{flex:1}header button{font-size:13px;padding:6px 12px}
 .hero+.sub+video{height:52vh;width:auto;max-width:100%;margin:8px auto 0}.st{display:flex;gap:14px;align-items:center;margin:14px 0}.st i{flex:none;width:48px;height:48px;border-radius:50%;background:#fff0f5;display:grid;place-items:center}.st svg{width:24px;height:24px;stroke:#e0245e}.st b{display:block;font-size:17px}.st span{color:#555;font-size:14px}
 .price{text-align:center;font-size:17px;font-weight:700;margin:22px 0 12px}.price span{display:block;color:#555;font-weight:400;font-size:14px;margin-top:4px}
 a.cta{display:flex;justify-content:center;background:#ff2d6f;color:#fff;font-size:20px;font-weight:800;padding:18px;border-radius:14px;text-decoration:none}
-.gh{font-size:22px;font-weight:800;margin:28px 0 10px;letter-spacing:-.3px}.fl{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 6px;padding:2px 14px;scrollbar-width:none}.fl button{white-space:nowrap;border-radius:99px;padding:8px 16px;border-color:#dbdbdb;color:#555}.fl button.on{border-color:#111;color:#111;font-weight:700}
-.gc .emb{min-height:420px;margin-top:8px;background:#fafafa;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:#a0a0a0;font-size:13px}.gc blockquote{margin:0!important;min-width:0!important;max-width:100%!important;width:100%!important}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}.sheet>div{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.sheet h2{font-size:19px;margin-bottom:12px}.sheet a.cta{margin-top:10px}.sheet a.alt{background:#fff;color:#111;border:2px solid #111}
-.foot{text-align:center;margin:28px 0 0;font-size:12px}.foot a{color:#737373}
+.foot{text-align:center;margin:28px 0 0;font-size:14px}.foot a{color:#737373;display:inline-block;padding:14px 10px}
 h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0}h3{font-size:14px;color:#737373;margin:16px 0 6px;font-weight:600}
 .card{border:1px solid #dbdbdb;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
 .card.pick{cursor:pointer}.card.on{border-color:#ff2d6f;box-shadow:0 0 0 1px #ff2d6f}
@@ -71,55 +68,12 @@ const num=n=>n==null?"–":Number(n).toLocaleString();
 
 const SVG={link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',fire:'<svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>',send:'<svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>'};
 async function boot(){
-  const PUB=location.pathname==="/try"||location.pathname==="/studio/thanks";
+  const PUB=location.pathname==="/studio/thanks";
   const a=PUB?{owner:false}:await fetch("/api/studio/s?a=auth",{cache:"no-store"}).then(r=>r.json()).catch(()=>({gate:"down"}));
   $("#tabs").hidden=$("#more").hidden=!a.owner;$("#hb").textContent=a.owner?"Studio":"AskFirst";
-  if(!a.owner){S=null;GATE=a.gate;return location.pathname==="/studio/thanks"?thanks():!PUB&&new URLSearchParams(location.search).has("owner")?signin():offer()}
+  if(!a.owner){S=null;GATE=a.gate;return location.pathname==="/studio/thanks"?thanks():!PUB&&new URLSearchParams(location.search).has("owner")?signin():location.replace("/")}
   S=await api("state");route();
 }
-function offer(){
-  const ref=(new URLSearchParams(location.search).get("s")||"").replace(/[^\w-]/g,"").slice(0,60)||"direct";
-  document.title="Paste your product link. Get 10 viral reels.";
-  $("#v").innerHTML=`<h1 class="hero">Paste your product link. Get 10 viral reels.</h1><p class="sub">Made from hooks that already hit 1M+ views. Delivered in 48 h.</p>
-<video src="/api/studio/s?a=sample" autoplay muted loop playsinline preload="auto" onerror="this.remove()" onclick="this.play()"></video>
-<h2 class="gh">Proven concepts we can make for your product</h2><div class="fl" id="fl"></div><div id="gal"></div>
-<div class="st"><i>${SVG.link}</i><div><b>1. Paste your link</b><span>Any Shopify product page.</span></div></div>
-<div class="st"><i>${SVG.fire}</i><div><b>2. We copy proven hooks</b><span>Formats that already got 1M+ views, made for your product.</span></div></div>
-<div class="st"><i>${SVG.send}</i><div><b>3. You post</b><span>Download, add music, post. 1 round of fixes.</span></div></div>
-<div class="price">$99 for 10 reels · 1 round of fixes · full refund if not happy</div>
-<a class="cta" href="https://buy.stripe.com/eVqfZa1EycXW0220Woes000?client_reference_id=${encodeURIComponent(ref)}">Try it — $99</a>
-<div class="foot"><a href="/studio?owner=1">Owner sign in</a></div>`;
-  gallery(ref);
-}
-/* Proven-concepts gallery: official Instagram embeds only (never re-hosted), each loaded when scrolled near */
-let GAL=[],GCAT="All",IO=null,IGJS=false;
-async function gallery(ref){
-  GAL=await fetch("/api/studio/s?a=gallery").then(r=>r.json()).catch(()=>[]);if(!Array.isArray(GAL)||!GAL.length){$("#fl").parentNode&&($(".gh").hidden=true);return}
-  GREF=ref;drawGal();
-}
-let GREF="direct";
-function drawGal(){
-  const cats=["All",...new Set(GAL.map(g=>g.category).filter(Boolean))];
-  $("#fl").innerHTML=cats.length>2?cats.map(c=>`<button class="${c===GCAT?"on":""}" data-gc="${esc(c)}">${esc(c)}</button>`).join(""):"";
-  if(IO)IO.disconnect();
-  $("#gal").innerHTML=GAL.filter(g=>GCAT==="All"||g.category===GCAT).map(g=>`<section class="card gc"><div class="top"><b>@${esc(g.account)} · ${esc(g.views)} views</b></div>
-<div class="emb" data-u="${esc(g.url)}">Loading reel…</div><div class="box" style="margin-top:10px"><b>${esc(g.hook)}</b></div><div class="muted" style="margin-top:6px">${esc(g.structure)}</div>
-<button class="pink wide" data-gm="${esc(g.id)}">Make this for my product</button></section>`).join("");
-  IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;IO.unobserve(e.target);embed(e.target)}),{rootMargin:"400px"});
-  document.querySelectorAll(".emb").forEach(e=>IO.observe(e));
-}
-function embed(el){
-  const u=el.dataset.u;if(!/^https:\/\/www\.instagram\.com\//.test(u))return;
-  el.innerHTML=`<blockquote class="instagram-media" data-instgrm-permalink="${esc(u)}?utm_source=ig_embed&utm_campaign=loading" data-instgrm-version="14"><a href="${esc(u)}" target="_blank" rel="noopener">View on Instagram</a></blockquote>`;
-  if(window.instgrm)return window.instgrm.Embeds.process();
-  if(IGJS)return;IGJS=true;const s=document.createElement("script");s.async=true;s.src="https://www.instagram.com/embed.js";document.body.appendChild(s);
-}
-function sheet(id){
-  const g=GAL.find(x=>x.id===id);if(!g)return;
-  const d=document.createElement("div");d.className="sheet";d.innerHTML=`<div><h2>Make “${esc(g.hook.slice(0,50))}” for my product</h2><a class="cta alt" href="https://ig.me/m/askfirst.now" target="_blank" rel="noopener">Free first video → DM @askfirst.now</a><a class="cta" href="https://buy.stripe.com/eVqfZa1EycXW0220Woes000?client_reference_id=${encodeURIComponent("concept-"+g.id)}">10 reels — $99</a><button class="wide" data-gx>Close</button></div>`;
-  d.onclick=e=>{if(e.target===d||e.target.closest("[data-gx]"))d.remove()};document.body.appendChild(d);
-}
-document.addEventListener("click",e=>{const c=e.target.closest("[data-gc]"),m=e.target.closest("[data-gm]");if(c){GCAT=c.dataset.gc;drawGal()}else if(m)sheet(m.dataset.gm)});
 function thanks(){document.title="Paid";$("#v").innerHTML=`<div class="center" style="padding-top:60px"><div class="big" style="color:#188038">Paid ✓</div><p style="font-size:18px;color:#111">Your 10 reels arrive by email within 48 h.</p><p>Reply to the receipt for fixes.</p></div>`}
 function signin(){
   $("#v").innerHTML=GATE==="down"?'<div class="card"><h2>Database not connected</h2><p class="muted">The studio needs the Upstash Redis store the site already uses.</p></div>':
