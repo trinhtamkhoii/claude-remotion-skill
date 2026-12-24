@@ -7,20 +7,21 @@ const STYLES=[
   {id:'clay',label:'Clay',ai:true},{id:'anime',label:'Anime',ai:true},{id:'real',label:'Realistic',ai:true}];
 /* 5 s 3D stories that open the 9 s film, drawn in the browser by scenes.js in the customer's own brand */
 const OPENINGS=[
-  {id:'button',name:'The needy button',line:'Your button begs for the click',hook:'Please click me',tags:'3d char'},
+  {id:'button',name:'The lonely app icon',line:'Your app icon begs to be opened',hook:'You never open me',tags:'3d char'},
   {id:'drop',name:'The big drop',line:'Your logo flattens the old way',hook:'The old way had it coming',tags:'3d'},
   {id:'marbles',name:'Falls into place',line:'Marbles land as your logo',hook:'Wait for it',tags:'3d calm'},
   {id:'domino',name:'Domino effect',line:'One tiny push, then your page',hook:'Wait for the last one',tags:'3d calm'},
   {id:'wheel',name:'Stuck loading',line:'Trapped until you show up',hook:'Still doing it by hand?',tags:'3d char'},
   {id:'wall',name:'The flip wall',line:'2,000 tiles become your app',hook:'Don’t blink',tags:'3d calm'}];
 /* 9 s character stories, drawn in 2D by templates/. `on` switches one on for the home gallery, the picker and /create.
-   A story replaces the opening. */
+   A story replaces the opening.
+   `retired`: videos saved with it still draw; new ones are never offered it. */
 const STORIES=[
-  {id:'story-button',file:'button',on:true,tags:'2d char',name:'The button that won’t let go',line:'It will not let your visitor go',hook:'Please click me'},
+  {id:'story-button',file:'button',on:true,retired:true},
   {id:'story-mess',file:'mess',on:true,tags:'2d char',name:'Pain first',line:'Buried in busywork until you arrive',hook:'Still doing it by hand?'},
   {id:'story-feature',file:'feature',on:true,tags:'2d char',name:'One feature',line:'Your feature, acted out',hook:'Watch this'}];
-const TEMPLATES=STORIES.filter(s=>s.on).map(s=>s.id);
-const templateOf=story=>story&&TEMPLATES.includes(story.template)?story.template:null;
+const TEMPLATES=STORIES.filter(s=>s.on&&!s.retired).map(s=>s.id);
+const templateOf=story=>story&&STORIES.some(s=>s.on&&s.id===story.template)?story.template:null;
 const scripts={};
 const addScript=name=>scripts[name]=scripts[name]||new Promise((res,rej)=>{const el=document.createElement('script');el.src=`/app/templates/${name}.js`;el.onload=res;el.onerror=()=>{delete scripts[name];el.remove();rej(new Error('template '+name))};document.head.append(el)});
 const loadTemplate=async id=>{try{await addScript('core');await addScript(STORIES.find(s=>s.id===id).file);return true}catch(e){console.warn(e);return false}};

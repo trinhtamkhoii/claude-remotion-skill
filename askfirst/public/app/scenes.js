@@ -89,62 +89,72 @@ function caption(g,w,hook,t){
   g.restore();
 }
 
-/* ================= 1 the button that wants to be clicked ================= */
+/* ================= 1 the app icon nobody opens: it sits on a home screen, gets passed over, and grabs the cursor ================= */
 function button(B){
-  const w=world(B,{fov:35,floor:-1.72}),{mat,mesh,group,hero}=w,V=(x,y,z)=>new T.Vector3(x,y,z);
-  const HERO=mat(hero),DARK=mat(w.dark),WHITE=mat('#ffffff'),BLACK=mat(w.ink,{roughness:.15});
-  const socket=mesh(box(5,.5,2.3,.24),mat(w.dark),w.S,0,-1.47,0);
-  const btn=group(),skin=group(btn);mesh(box(4.3,2.3,1.5,.62,7),HERO,skin);
-  const lc=mk(1024,300),c=lc.getContext('2d'),words=B.lines[2]||('Try '+B.name),one=fit(words,{w:980,max:128,min:84,lines:1,weight:900}),lf=one.lines.length===1&&!/…$/.test(one.lines[0])?one:fit(words,{w:980,h:280,max:130,min:62,lines:2,weight:900,lh:1});
-  c.fillStyle=inkOn(hero);c.textAlign='center';c.textBaseline='middle';lf.lines.forEach((l,i)=>{setType(c,lf.size,900,l);c.fillText(l,512,150+(i-(lf.lines.length-1)/2)*lf.lh)});
-  w.decal(lc,3.75,1.1,skin,0,-.64,.775);
-  const eyes=eyePair(w,skin,{y:.5,z:.72}),brows=[-1,1].map(s=>mesh(box(.86,.18,.2,.09),BLACK,skin,s*.72,1.05,.86,false));
-  const frown=mesh(new T.TorusGeometry(.22,.055,12,28,PI),BLACK,skin,0,-.08,.8,false);
-  const sh=new T.Shape();sh.moveTo(-.4,0);sh.lineTo(.4,0);sh.absarc(0,0,.4,0,-PI,true);const smile=group(skin,0,.13,.77);mesh(new T.ShapeGeometry(sh,20),new T.MeshBasicMaterial({color:'#2a0a14'}),smile,0,0,0,false);
-  const tongue=mesh(new T.CircleGeometry(.2,24),new T.MeshBasicMaterial({color:'#ff6f86'}),smile,0,-.24,.005,false);tongue.scale.y=.6;
+  const w=world(B,{fov:35,floor:null,sun:[-5,9,13]}),{mat,mesh,group,hero}=w,V=(x,y,z)=>new T.Vector3(x,y,z),SZ=2.9,CY=-.3;
+  const DARK=mat(w.dark),WHITE=mat('#ffffff'),BLACK=mat(w.ink,{roughness:.15});
+  /* the home screen: a wall of quiet icons with ours in the middle */
+  mesh(new T.PlaneGeometry(60,60),mat(w.tint(.66),{roughness:.8,clearcoat:0}),w.S,0,0,-1.15);
+  const glyph=k=>{const cv=mk(256,256),c=cv.getContext('2d');c.fillStyle=c.strokeStyle='rgba(18,17,26,.34)';c.lineWidth=20;c.lineCap='round';c.beginPath();
+    if(k===0){c.arc(128,128,62,0,TAU);c.stroke()}else if(k===1){for(const y of[78,128,178]){c.moveTo(66,y);c.lineTo(y===178?138:190,y)}c.stroke()}
+    else if(k===2){rr(c,60,76,136,104,26);c.stroke()}else{for(const[x,h]of[[78,58],[128,108],[178,82]]){c.moveTo(x,184);c.lineTo(x,184-h)}c.stroke()}return cv};
+  const shades=['#ffffff','#e9ebf2','#d9dce6'],near=[];
+  [4.05,.0,-4.05].forEach((y,j)=>[-3.35,0,3.35].forEach((x,i)=>{if(!x&&!y)return;const g=group(w.S,x,y+CY,-.75);mesh(box(2.5,2.5,.6,.26,6),mat(shades[(i+j)%3],{roughness:.45}),g);w.decal(glyph((i+j*2)%4),1.9,1.9,g,0,0,.315);near.push(g)}));
+  const lc=mk(700,120),c=lc.getContext('2d'),lf=fit(B.name,{w:680,max:84,min:40,lines:1,weight:800});setType(c,lf.size,800,lf.lines[0]);c.textAlign='center';c.textBaseline='middle';c.fillStyle=inkOn(w.tint(.66));c.fillText(lf.lines[0],350,60);
+  w.decal(lc,3.2,.55,w.S,0,CY-SZ/2-.5,-1.1);
+  const btn=group(),skin=group(btn);mesh(box(SZ,SZ,1.1,.5,8),mat(hero),skin,0,CY,0);w.decal(w.logo(),SZ*.8,SZ*.8,skin,0,CY-.1,.565);
+  const eyes=eyePair(w,skin,{r:.52,gap:.68,y:1.22,z:.42}),brows=[-1,1].map(s=>mesh(box(.86,.18,.2,.09),BLACK,skin,s*.68,1.85,.62,false));
+  /* the red badge: what is waiting inside, going up while nobody looks */
+  const badge=group(skin,1.6,.62,.66),disc=mesh(new T.CylinderGeometry(.56,.56,.26,40),mat('#ff2d3d',{roughness:.2}),badge);disc.rotation.x=PI/2;
+  const nums=['1','7','28','99+'].map(n=>{const cv=mk(256,256),c=cv.getContext('2d');setType(c,n.length>2?112:150,900,n);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(n,128,134);return w.decal(cv,1.05,1.05,badge,0,0,.145)});
+  /* opened: the real page springs out behind the icon */
+  const pc=B.card.c,PW=4.1,PH=Math.min(3,PW*pc.height/pc.width),pv=mk(860,Math.round(860*PH/PW)),pg=pv.getContext('2d');rr(pg,0,0,pv.width,pv.height,44);pg.clip();pg.fillStyle='#fff';pg.fillRect(0,0,pv.width,pv.height);pg.drawImage(pc,0,0,860,860*pc.height/pc.width);
+  const page=group();mesh(box(PW+.24,PH+.24,.2,.09,4),WHITE,page,0,0,-.12);w.decal(pv,PW,PH,page,0,0,.01);
   /* arms: a bent tube from shoulder to glove */
   const hand=s=>{const h=group(btn);mesh(box(.5,1.02,.85,.23),WHITE,h);for(let i=0;i<3;i++){const f=mesh(new T.CapsuleGeometry(.14,.52,6,16),WHITE,h,-s*.32,.34-i*.31,.42);f.rotation.z=PI/2}
     mesh(new T.CapsuleGeometry(.14,.46,6,16),WHITE,h,-s*.3,.45,.24).rotation.z=PI/2;/* thumb folded: never one raised finger */mesh(box(.3,.7,.7,.14),DARK,h,s*.38,0,0);return h};
   const arms=[-1,1].map(s=>({s,tube:mesh(new T.BufferGeometry(),DARK,btn),h:hand(s)}));
-  const arm=(a,hp,rz,bend)=>{const s=a.s,A=V(s*2,-.1,0),end=hp.clone().add(V(s*.42,0,0).applyAxisAngle(V(0,0,1),rz)),mid=V((A.x+hp.x)/2+s*bend,(A.y+hp.y)/2-.25,.25);
+  const arm=(a,hp,rz,bend)=>{const s=a.s,A=V(s*1.3,-.35,0),end=hp.clone().add(V(s*.42,0,0).applyAxisAngle(V(0,0,1),rz)),mid=V((A.x+hp.x)/2+s*bend,(A.y+hp.y)/2-.25,.25);
     a.tube.geometry.dispose();a.tube.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([A,mid,end]),28,.23,14);a.h.position.copy(hp);a.h.rotation.z=rz};
   const cur=cursorMesh(w,.8),XO=-.58;
   const at=t=>{ /* the tip */
     if(t<.95){const k=eio(P(t,-.35,.95));return[mix(3.9,.15,k),mix(5.4,2.35,k)+.1*Math.sin(t*7),mix(.25,0,k)]}
     if(t<1.5)return[.15,2.35-.3*hump(t,.95,1.5),0];
-    if(t<2.2){const k=eio(P(t,1.5,2.2));return[mix(.15,2.8,k),mix(2.35,2.75,k),.45*k]}
-    if(t<3.08){const k=P(t,2.2,3.08);return[2.8-.35*back(P(t,2.2,2.4))+.09*Math.sin(t*61)-.2*k,2.75-.3*k+.07*Math.sin(t*53),.45-.5*k]}
+    if(t<2.2){const k=eio(P(t,1.5,2.2));return[mix(.15,2.8,k),mix(2.35,1.5,k)+.5*hump(t,1.5,2.2),.3*k]}
+    if(t<3.08){const k=P(t,2.2,3.08);return[2.8-.35*back(P(t,2.2,2.4))+.09*Math.sin(t*61)-.2*k,1.5+.95*eio(k)+.07*Math.sin(t*53),.3-.35*k]}
     if(t<3.35){const k=ei(P(t,3.08,3.35));return[mix(2.25,0,k),mix(2.45,1.28,k)+1.1*hump(t,3.08,3.35),mix(-.05,0,k)]}
     if(t<3.52)return[0,1.28-.75*hump(t,3.33,3.55),0];
     const k=eo(P(t,3.52,4.3));return[mix(0,2.75,k),mix(1.2,4.3,k)-.25*Math.sin((t-3.5)*5)*k,-TAU*k]};
-  const ring=mesh(new T.TorusGeometry(1,.07,10,64),w.flat('#ffffff',{transparent:true}),w.S,0,-1.2,0,false);ring.rotation.x=PI/2;
+  const ring=mesh(new T.TorusGeometry(1,.07,10,64),w.flat('#ffffff',{transparent:true}),w.S,0,CY,-.3,false);
   const conf=w.confetti(110,5);
-  return{w,cues:[[.12,'pop'],[.95,'tick'],[1.55,'whoosh',.5],[2.2,'pop'],[2.24,'squeak'],[2.6,'squeak',.7],[3.08,'whoosh'],[3.35,'click',1.3],[3.36,'hit'],[3.5,'rise'],[4.1,'pop'],[4.62,'whoosh']],
+  return{w,cues:[[.12,'pop'],[.95,'tick'],[1.55,'whoosh',.5],[1.7,'tick',.6],[1.9,'tick',.7],[2.08,'tick',.8],[2.2,'pop'],[2.24,'squeak'],[2.6,'squeak',.7],[3.08,'whoosh'],[3.35,'click',1.3],[3.36,'hit'],[3.5,'rise'],[4.1,'pop'],[4.62,'whoosh']],
     seek(t){
       const [cx,cy,cr]=at(t),hit=t>=3.35;cur.position.set(cx+XO*Math.cos(cr),cy,.15);cur.rotation.set(0,0,cr-.6);
       const joy=back(P(t,3.42,3.7)),hop=hit?Math.abs(Math.sin(P(t,3.5,4.6)*TAU))*1.15:0,fly=ei(P(t,4.52,5));
       const tip=.1*hump(t,.95,1.5),sy=1+tip-.5*(hit?Math.max(0,1-P(t,3.35,3.5)):P(t,3.31,3.35))+.3*wob(t,3.5,3.4,5)+.015*Math.sin(t*9);
       skin.scale.set(1+(1-sy)*.55,sy,1);const lean=t<2.2?0:t<3.1?-.13*back(P(t,2.2,2.45)):-.13*(1-P(t,3.1,3.3));
-      btn.position.set(0,hop+fly*4+(sy-1)*1.1,fly*10.8);btn.rotation.z=lean+.09*Math.sin(t*11)*joy*(1-fly);
+      btn.position.set(0,hop*.55+fly*3.2+(sy-1)*1.1,joy*.35+fly*11);btn.rotation.z=lean+.09*Math.sin(t*11)*joy*(1-fly);
       const sad=P(t,1.6,1.85)*(1-P(t,2.2,2.3)),strain=P(t,2.2,2.35)*(1-P(t,3.3,3.36)),hope=1-P(t,1.5,1.7);
       const lx=clamp((cx-.1)/2.6,-1,1),ly=clamp((cy-1)/2.6,-1,1),blink=t>.62&&t<.74?.1:1;
       eyes.set(joy>0?0:lx,joy>0?.1:ly,1+.14*hope+.2*sad,joy>0?1:blink*(1-.4*strain),1+.3*hope+.35*sad+.25*joy);
-      brows.forEach((b,i)=>{const s=i?1:-1;b.position.y=1.1+.14*hope+.12*sad+.16*joy-.1*strain;b.rotation.z=s*(strain*.42-sad*.5-hope*.22)});
-      frown.visible=!joy;frown.rotation.z=hope>.5?PI:0;frown.position.y=hope>.5?.1:-.1;frown.scale.set(1+.35*strain,.75+.12*Math.sin(t*37)*(sad+strain),1);smile.visible=!!joy;smile.scale.setScalar(.6+.55*joy);
+      brows.forEach((b,i)=>{const s=i?1:-1;b.position.y=1.85+.12*hope+.1*sad+.14*joy-.22*strain;b.rotation.z=s*(strain*.42-sad*.5-hope*.22)});
+      const n=hit?3:t<1.7?0:t<1.9?1:t<2.08?2:3,bump=[0,1.7,1.9,2.08][n];nums.forEach((d,i)=>d.visible=i===n);badge.scale.setScalar(Math.max(.001,(1+.4*(n&&!hit?hump(t,bump,bump+.2):0)+.03*Math.sin(t*8))*(1-back(P(t,3.36,3.6)))));badge.visible=t<3.6;
+      const op=P(t,3.44,3.8),shut=ei(P(t,4.5,4.85));page.visible=op>0;page.scale.setScalar(Math.max(.001,back(op)*(1+.25*shut)));page.position.set(0,mix(0,3.1,eo(op)),mix(-.6,-.25,op)+3*shut);page.rotation.z=.03*Math.sin(t*5);
+      near.forEach((g,i)=>{g.position.z=-.75-.35*eio(P(t,3.4,3.7));g.rotation.z=.05*wob(t,3.35,18+i,7)});
       for(const a of arms){const s=a.s;let hp,rz,bend=1;
-        if(t<1.5){const up=hump(t,.8,1.6);hp=V(s*mix(2.3,1.2,up),mix(.35,1.3,up)+.09*Math.sin(t*15),mix(1,1.3,up));rz=s*mix(-.25,-.2,up)}
+        if(t<1.5){const up=hump(t,.8,1.6);hp=V(s*mix(2.35,1.75,up),mix(.2,-.75,up)+.09*Math.sin(t*15),mix(1,1.3,up));rz=s*mix(-.25,-.2,up)}
         else if(t<2.2){const k=eio(P(t,1.85,2.2)),d=eo(P(t,1.5,1.7));hp=V(mix(mix(s*.5,s*2.5,d),cx+s*.6-.1,k),mix(mix(-.4,-.7,d),cy+1.15,k),mix(1.2,.35,k));rz=mix(s*.3,s*.14,k)}
         else if(t<3.35){hp=V(cx+s*.6-.1,cy+1.15,.35);rz=s*.14}
         else{const k=back(P(t,3.42,3.75));hp=V(s*mix(1.4,2.55,k),mix(1,2.15,k)+.35*Math.sin(t*15+s),.35);rz=-s*.35*k;bend=.7}
         /* holding the cursor: its place in the world, seen from the moving button */
         if(t>=1.85&&t<3.35){const k=P(t,1.85,2.2);hp.lerp(hp.clone().sub(btn.position).applyAxisAngle(V(0,0,1),-btn.rotation.z),k);rz-=btn.rotation.z*k}
         arm(a,hp,rz,bend)}
-      const q=P(t,3.35,3.85);ring.visible=q>0&&q<1;ring.scale.setScalar(1+eo(q)*6);ring.material.opacity=1-q;
-      conf(t-3.38,0,1,0);socket.visible=true;
+      const q=P(t,3.35,3.85);ring.visible=q>0&&q<1;ring.scale.setScalar(1.6+eo(q)*5);ring.material.opacity=1-q;
+      conf(t-3.38,0,1,.8);
       const pull=eio(P(t,1.4,2.3))*(1-eio(P(t,3.1,3.4))),shake=.2*(wob(t,3.35,12,8)),push=eio(P(t,0,1.3));
-      w.look(.7*Math.sin(t*.6-.5)+shake+pull*.7,5.6+shake,18.6-1.1*push+1.7*pull,pull*.75,2.15+shake*.6,0);
+      w.look(.9*Math.sin(t*.6-.5)+shake+pull*.7,2.6+shake,18.4-1.1*push+1.5*pull,pull*.7,1.75+shake*.6,0);
     },
-    over(g,t){const [x,y]=spot(w,-1.1,1.35,1);bubble(g,'Pick me?',x-30,y-10,t,.12,1.5);bubble(g,'Wait!',x-60,y+10,t,2.2,3.1);const [a,b]=spot(w,-1.2,btn.position.y+1.6,1);bubble(g,'YES!',a,b,t,3.6,4.55)}};
+    over(g,t){const [x,y]=spot(w,-1.1,1.35,1);bubble(g,'Open me?',x-60,y-70,t,.12,1.5);bubble(g,'Wait!',x-80,y-70,t,2.2,3.1);const [a,b]=spot(w,-1.2,btn.position.y+1.6,1);bubble(g,'YES!',a,b,t,3.6,4.55)}};
 }
 
 /* ================= 2 dominoes, each bigger than the last, ending with their page ================= */

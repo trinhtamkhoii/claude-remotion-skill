@@ -10,7 +10,7 @@ const smooth=()=>calm.matches?'auto':'smooth';
 if(['ig','igl','igp','fb','yt'].includes(new URLSearchParams(location.search).get('s')))$('#hook').hidden=false;
 if(inApp)$('#out').innerHTML=outNote(location.href);
 /* the gallery: one key per style, in the order shown. Words for openings and stories are in common.js, where a story is also switched on. */
-const GALLERY=['open:button','story-mess','open:drop','open:marbles','story-button','open:domino','open:wheel','story-feature','open:wall','3d','2d'];
+const GALLERY=['open:button','story-mess','open:drop','open:marbles','open:domino','open:wheel','story-feature','open:wall','3d','2d'];
 const MOTION={'3d':{name:'3D motion',line:'Your page, filmed in 3D',tags:'3d'},'2d':{name:'2D motion',line:'Your page, in crisp 2D',tags:'2d'}};
 function card(k){
   const o=openingOf(k.slice(5)),s=STORIES.find(s=>s.id===k),x=o||s||MOTION[k];if(s&&!s.on||k==='2d'&&TEMPLATES.length)return''; /* with stories on, "2d" is the story animation */
