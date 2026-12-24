@@ -12,7 +12,7 @@ export const runtime = "nodejs";
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const origin = originOf(req);
-  const fail = () => NextResponse.redirect(`${origin}/?login=failed`);
+  const fail = () => NextResponse.redirect(`${origin}/create?login=failed`);
 
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
