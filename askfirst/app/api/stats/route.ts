@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getRedis } from "@/lib/redis";
+import { COUNTS, countKey } from "@/lib/sv";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,11 +21,14 @@ export async function GET(req: Request) {
   const eps: Record<string, { run: number; step3: number; win: number }> = {};
   const src: Record<string, Record<string, number>> = {};
   const p2: Record<string, Record<string, number>> = {}; // Part 2 funnel: "<story>:<source>" -> { p2_view, p2_vote, ... } summed over the days
+  const made: Record<string, Record<string, number>> = {}; // per day: sign-ups, idea sets written and videos ordered
   for (let i = 0; i < days; i++) {
     const d = new Date(Date.now() - i * 86400e3).toISOString().slice(0, 10);
     const h = ((await r.hgetall(`ev:${d}`)) || {}) as Record<string, unknown>;
     out[d] = Object.fromEntries(DAY.map((k) => [k, Number(h[k] || 0)]));
     src[d] = {};
+    const n = ((await r.hgetall(countKey(d))) || {}) as Record<string, unknown>;
+    made[d] = Object.fromEntries(COUNTS.map((k) => [k, Number(n[k] || 0)]));
     for (const [k, v] of Object.entries(h)) {
       const sv = /^visit:([a-z0-9-]+):0$/.exec(k);
       if (sv) { src[d][sv[1]] = Number(v); continue; }
@@ -37,5 +41,5 @@ export async function GET(req: Request) {
     }
   }
   const revenue_cents = Number(await r.get("stat:revenue_cents")) || 0; // all time, USD cents actually paid
-  return NextResponse.json({ days: out, sources: src, episodes: eps, part2: p2, revenue_cents }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ days: out, sources: src, made, episodes: eps, part2: p2, revenue_cents }, { headers: { "cache-control": "no-store" } });
 }
