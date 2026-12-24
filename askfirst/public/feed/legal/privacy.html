@@ -5,35 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Privacy · AskFirst</title>
 <meta name="description" content="What AskFirst stores about you, who processes it and how to delete it. We do not sell your data.">
-<meta name="theme-color" content="#faf9f7">
-<link rel="icon" href="/feed/icon.png">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app/theme.css">
 <link rel="stylesheet" href="/feed/legal/legal.css">
 </head>
 <body>
-<header><div class="hwrap"><a class="logo" href="/">ASK<b>FIRST</b></a><a class="back" href="/">Home</a></div></header>
+<header><div class="hwrap"><a class="logo" href="/"><img src="/favicon.svg" width="28" height="28" alt="">AskFirst</a><a class="back" href="/">Home</a></div></header>
 <main>
 <h1>Privacy</h1>
-<p class="updated">Last updated 24 December 2026</p>
+<p class="updated">Last updated 25 December 2026</p>
 
-<div class="lead"><b>Short version:</b> to make videos you have an account with your email. We keep your scripts so you can come back to them. Stripe handles payments and we never see your card number. <b>We do not sell your data and we do not use ad trackers.</b></div>
+<div class="lead"><b>Short version:</b> to make videos you have an account with your email. We keep your orders so you can come back to them. Stripe handles payments and we never see your card number. <b>We do not sell your data and we do not use ad trackers.</b></div>
 
 <h2>The video service: what we store</h2>
 <table class="stack">
 <tr><th>What</th><th>Where</th><th>Why</th></tr>
 <tr><td><b>Your email</b>, and your password only as a scrambled (hashed) value we cannot read. With Google sign-in: your email and name.</td><td>Our database</td><td>Your account</td></tr>
-<tr><td><b>The links you paste, your scripts and captions</b></td><td>Our database</td><td>To make your videos and let you edit them</td></tr>
 <tr><td><b>Social links, captions and the note you paste</b> (optional). The text we read from your social pages is not stored.</td><td>Your browser. Not our database</td><td>Read and sent to our AI provider to write your script</td></tr>
+<tr><td><b>Your video orders</b> (website, what the video is about, style, concept, the idea you picked, your note)</td><td>Our database, and our own order list</td><td>So we can make the video and show you where it is. We use AI tools, including Claude, to make it</td></tr>
 <tr><td><b>Your plan and how many videos you used</b></td><td>Our database, and Stripe</td><td>So the plan works</td></tr>
 <tr><td><b>A sign-in cookie</b></td><td>Your browser</td><td>To keep you logged in</td></tr>
 <tr><td><b>A scrambled form of your IP address</b></td><td>Our database, for a short time</td><td>To limit password guessing and free-video abuse</td></tr>
-<tr><td><b>Details read from your site</b> (name, colours, logo, headline) and your choices</td><td>Also your browser's storage</td><td>So a refresh does not lose your video</td></tr>
+<tr><td><b>What you typed and picked before ordering</b></td><td>Your browser's storage, until you close the tab</td><td>So a refresh does not lose it</td></tr>
 </table>
 <p>The finished MP4 is put together in your own browser.</p>
 
 <h2>Who processes it for us</h2>
 <ul>
-<li><b>Anthropic</b> (Claude): receives your website's public text and address, any captions and notes you paste, and the public text of the social pages you link, to write the script.</li>
+<li><b>Anthropic</b> (Claude): receives your website's address and public text and what you type about the video, to write the ideas. If you order, also your order.</li>
+<li><b>YouTube</b> (Google): plays the example videos on our home page. When one plays, YouTube receives your IP address and may store data in your browser under its own privacy policy. We use its no-cookie player.</li>
 <li><b>Stripe</b>: payments and subscriptions, under <a href="https://stripe.com/privacy" rel="noopener">Stripe's privacy policy</a>.</li>
 <li><b>Vercel</b>: web hosting and technical logs.</li>
 <li><b>Upstash</b>: database.</li>
