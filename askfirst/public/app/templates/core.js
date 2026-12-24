@@ -26,13 +26,10 @@ const INK='#17121f';
 function tones(c){const l=lum(c);return{base:c,
   lt:blend(c,'#ffffff',l<.05?.3:.34),dk:l>.7?blend(c,'#5b567a',.3):blend(c,'#0b0616',.34),
   line:l>.7?blend(c,'#3b3556',.55):blend(c,'#0b0616',l<.05?.6:.55),ink:inkOn(c),face:l<.06?'#cfcbe0':blend(c,'#0b0616',l>.7?.75:.65)}} /* face: brows, mouth, eye rims; stays visible on black */
-/* the set: dark behind a colour that glows on dark, warm and light behind a dark colour */
+/* the set: a light tint of the brand colour, always */
 function theme(B){
-  const A=B.pal.A,dark=contrast(A,'#1b1730')>=3;
-  const bg=dark?[blend('#2b2552',A,.12),blend('#120f24',A,.07),blend('#3a3266',A,.14)]:[blend('#fff6ea',A,.05),blend('#f3e2d6',A,.09),blend('#e2cdc4',A,.14)];
-  const ink=dark?'#ffffff':INK;
-  const mark=contrast(A,bg[0])>=1.8?A:ink;
-  return{dark,bg,ink,mark,markInk:inkOn(mark),A,T:tones(A),B2:tones(contrast(B.pal.B,bg[2])>=1.5?B.pal.B:(dark?'#ffd166':'#3b6cf6'))};
+  const A=B.pal.A,bg=[blend(A,'#ffffff',.9),blend(A,'#ffffff',.82),blend(A,'#ffffff',.72)],mark=contrast(A,bg[0])>=1.8?A:INK;
+  return{bg,ink:INK,mark,markInk:inkOn(mark),A,T:tones(A),B2:tones(contrast(B.pal.B,bg[2])>=1.5?B.pal.B:'#3b6cf6')};
 }
 
 /* ---------- text ---------- */
@@ -174,10 +171,10 @@ function backdrop(th,floor){
     const cv=c.canvas;
     if(!art||art.width!==cv.width){art=document.createElement('canvas');art.width=cv.width;art.height=cv.height;const g=art.getContext('2d');g.scale(cv.width/W,cv.width/W);
       g.fillStyle=lg(g,0,0,0,floor,th.bg[0],th.bg[2]);g.fillRect(0,0,W,floor);
-      const q=g.createRadialGradient(CX,floor-330,40,CX,floor-330,720);q.addColorStop(0,rgba(th.A,th.dark?.34:.2));q.addColorStop(1,rgba(th.A,0));g.fillStyle=q;g.fillRect(0,0,W,H);
+      const q=g.createRadialGradient(CX,floor-330,40,CX,floor-330,720);q.addColorStop(0,rgba(th.A,.2));q.addColorStop(1,rgba(th.A,0));g.fillStyle=q;g.fillRect(0,0,W,H);
       const r=rng(5);for(let i=0;i<9;i++){const w=90+r()*170,x=r()*W,y=620+r()*(floor-800);g.fillStyle=rgba(i%3?th.ink:th.A,.045);rr(g,x-w/2,y,w,w*(.4+r()*.5),30);g.fill()}
       g.fillStyle=lg(g,0,floor,0,H,th.bg[2],th.bg[1],th.bg[1]);g.fillRect(0,floor,W,H-floor);
-      g.fillStyle=rgba('#ffffff',th.dark?.09:.5);g.fillRect(0,floor,W,6)}
+      g.fillStyle=rgba('#ffffff',.5);g.fillRect(0,floor,W,6)}
     c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(art,0,0);c.restore();
   };
 }

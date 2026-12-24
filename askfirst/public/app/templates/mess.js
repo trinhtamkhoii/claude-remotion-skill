@@ -11,7 +11,7 @@ function make(B,[c1,c2,c3]){
   const mess=K.label(B.story.mess);
   /* the words on the pile get a moment of their own when they do not fit beside the other words */
   const said=K.script([[B.hook||B.lines[0],-1,mess?c1+.1:c1+.55],[B.hook?B.lines[0]:'',mess?c1+1.05:c1+.65,c2+.55],[B.lines[1],c2+.65,c3+.55]]);
-  const skin=K.tones('#f4bd93'),hoodie=K.tones(T.base.toLowerCase&&K.contrast(B.pal.A,'#3fb6a8')<1.5?'#7a63d8':'#3fb6a8'),wood=K.tones(th.dark?'#8d6bb0':'#b98a68');
+  const skin=K.tones('#f4bd93'),hoodie=K.tones(T.base.toLowerCase&&K.contrast(B.pal.A,'#3fb6a8')<1.5?'#7a63d8':'#3fb6a8'),wood=K.tones('#b98a68');
   /* every piece of the mess: where it lands and when. Nothing is in the air before -0.9 s, so the end can hand over to the start */
   const r=rng(31),items=Array.from({length:N},(_,i)=>{
     const late=i/N,x=PX+(r()-.5)*(300+430*(1-late*.6)),hill=Math.exp(-Math.pow((x-PX)/230,2));
