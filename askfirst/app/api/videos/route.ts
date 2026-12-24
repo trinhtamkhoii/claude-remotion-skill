@@ -1,9 +1,9 @@
 import { pageText } from "@/lib/reader";
-import { AI_STYLES, Fail, K, db, handle, json, newId, readBody, real } from "@/lib/sv";
+import { AI_STYLES, Fail, K, db, handle, json, newId, readBody, real, text } from "@/lib/sv";
 import { requireUser } from "@/lib/svAccount";
 import { planOf } from "@/lib/svPlan";
 import { commit, countFail, mayFail, release, reserve, scriptAllowed, siteScriptAllowed } from "@/lib/svQuota";
-import { writeStories, type Brand } from "@/lib/svScript";
+import { readVoice, writeStories, type Brand } from "@/lib/svScript";
 import { OPENINGS, STYLES, isAI, listIds, refresh, save, styleOff, view, type Style, type Video } from "@/lib/svVideo";
 
 export const runtime = "nodejs";
@@ -25,8 +25,6 @@ export async function GET(req: Request) {
     return json({ videos: out.filter((v) => !v.pending).slice(0, 50).map(view) });
   });
 }
-
-const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
 
 function site(raw: unknown): { url: string; host: string } {
   const s = text(raw, 300);
@@ -82,7 +80,8 @@ export async function POST(req: Request) {
       const page = await pageText(url).catch(() => "");
       if (!paying && !(await siteScriptAllowed())) throw new Fail(429, "slow_down", "We're very busy today. You weren't charged a video. Please try again tomorrow.");
       called = true;
-      const options = await writeStories(brand, style, ai, goal, page, opening);
+      // The note, captions and social text go to the writer only; none of it is saved on the video.
+      const options = await writeStories(brand, style, ai, goal, page, opening, readVoice(b.voice));
       video.options = options;
       video.choice = 0;
       video.script = options[0].script;
