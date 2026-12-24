@@ -55,6 +55,9 @@ export async function bump(key: string, seconds: number): Promise<number> {
 
 export const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
+/** A short, single-line string from outside; "" for anything else. */
+export const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+
 export async function readBody(req: Request): Promise<Record<string, unknown>> {
   try {
     const b: unknown = await req.json();

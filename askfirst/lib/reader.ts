@@ -761,3 +761,62 @@ export async function pageText(raw: string): Promise<string> {
   if (res.status !== 200 || !res.type.includes("html")) return "";
   return visibleText(decode(res.body, res.type));
 }
+
+/* ---------------------------------------------------------------- social links (optional, for the script writer) */
+/** Name, hosts and, where the platform has one, its public oEmbed for a single post. */
+const SOCIAL: [string, RegExp, string?][] = [
+  ["YouTube", /(^|\.)(youtube\.com|youtu\.be)$/, "https://www.youtube.com/oembed?format=json&url="],
+  ["TikTok", /(^|\.)tiktok\.com$/, "https://www.tiktok.com/oembed?url="],
+  ["X", /(^|\.)(x|twitter)\.com$/, "https://publish.x.com/oembed?omit_script=1&url="],
+  ["Instagram", /(^|\.)instagram\.com$/],
+  ["LinkedIn", /(^|\.)linkedin\.com$/],
+  ["Facebook", /(^|\.)(facebook\.com|fb\.com|fb\.watch)$/],
+];
+const POST = /\/\/youtu\.be\/|\/(watch\?|shorts\/|video\/|status\/)/;
+/** Page titles a login or robot wall sends instead of the page. */
+const WALL = /^(instagram|facebook|x|twitter|tiktok\b.*|linkedin|youtube|log ?in\b.*|sign ?(in|up)\b.*|just a moment.*|access denied|.*before you continue.*|attention required.*)$/i;
+
+export type Link = { url: string; site: string; ok: boolean; text: string };
+
+async function readLink(raw: string, deadline: number): Promise<Link> {
+  let url = raw.trim().slice(0, 300);
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:(?![0-9])/.test(url)) url = "https://" + url.replace(/^\/+/, "");
+  let site = "that page";
+  try {
+    if (!/.\../.test(raw)) throw new ReadError(400, "That doesn't look like a link. Paste the full address of your page.");
+    const t = checkUrl(url);
+    const known = SOCIAL.find(([, hosts]) => hosts.test(t.host));
+    site = known ? known[0] : t.host.replace(/^www\./, "");
+    const refused: Link = { url, site, ok: false, text: `We can't read ${site} from here. Paste one of your best captions instead.` };
+    let text = "";
+    if (known?.[2] && POST.test(t.url)) {
+      const r = await get(known[2] + encodeURIComponent(t.url), 100_000, deadline, "application/json", false);
+      if (r.status !== 200) return refused;
+      const j = JSON.parse(r.body.toString("utf8")) as Record<string, unknown>;
+      const post = /<p\b[^>]*>([\s\S]*?)<\/p>/.exec(String(j.html ?? ""))?.[1].replace(/<[^>]*>/g, " ") ?? "";
+      const said = clean(unescapeHtml(`${j.title ?? ""} ${post}`));
+      if (said) text = `${j.author_name ?? ""}: ${said}`;
+    } else {
+      const r = await get(t.url, MAX_HTML, deadline, "text/html,application/xhtml+xml", true);
+      if (r.status !== 200 || !r.type.includes("html") || /\/(login|signup|authwall|accounts)\b/i.test(r.url)) return refused;
+      const doc = decode(r.body, r.type);
+      const { meta, title } = parseHtml(doc);
+      const name = clean(meta["og:title"] || title);
+      const about = [meta["og:description"], meta.description].map((d) => clean(d ?? "")).sort((a, b) => b.length - a.length)[0];
+      // A platform must say something about this account; any other page may just have words on it.
+      const words = known ? about : `${about} ${visibleText(doc).replace(/\n/g, " ")}`.trim();
+      if (words && !(known && WALL.test(name))) text = `${name}. ${words}`;
+    }
+    return text ? { url, site, ok: true, text: trim(text, 600) } : refused;
+  } catch (e) {
+    // Address problems are said as they are; anything else is the other site not answering.
+    const why = e instanceof ReadError && e.status === 400 ? e.message : `We can't read ${site} from here. Paste one of your best captions instead.`;
+    return { url, site, ok: false, text: why };
+  }
+}
+
+/** Up to 3 public pages, read side by side within 6 seconds. One failing never fails the others. */
+export function readLinks(links: string[]): Promise<Link[]> {
+  const deadline = Date.now() + TOTAL_MS;
+  return Promise.all(links.slice(0, 3).map((l) => readLink(l, deadline)));
+}

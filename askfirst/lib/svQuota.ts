@@ -90,6 +90,11 @@ export const scriptAllowed = async (uid: string) => (await bump(K(`scripts:${uid
 export const siteScriptAllowed = async () =>
   (await bump(K(`scripts:all:${day()}`), 172800)) <= Number(process.env.SCRIPT_DAILY_MAX || 600);
 
+/** The buyer guess on the optional card: cheap, but still a Claude call, so capped per person and for the whole site. */
+export const guessAllowed = async (uid: string) =>
+  (await bump(K(`guess:${uid}:${day()}`), 172800)) <= 20 &&
+  (await bump(K(`guess:all:${day()}`), 172800)) <= Number(process.env.SCRIPT_DAILY_MAX || 600);
+
 // Free users only: a refused or failed Claude call gives the video back, so those have their own small daily limit.
 const failKeys = (req: Request, uid: string) => [K(`fails:${uid}:${day()}`), K(`failip:${ipHash(req)}:${day()}`)];
 export async function mayFail(req: Request, uid: string): Promise<boolean> {
