@@ -1,4 +1,5 @@
-/* The finished video: an optional 5 s AI opening clip (with the hook drawn over it) followed by the engine's 9 s film.
+/* The finished video: an optional 5 s start, either an AI clip (with the hook drawn over it) or an opening from scenes.js,
+   followed by the engine's 9 s film.
    One timeline for both the live preview and the exported MP4, with one soundtrack. */
 (function(){
 "use strict";
@@ -40,9 +41,10 @@ function master(buf){
   return buf;
 }
 const clampS=x=>x>CEIL?CEIL:x<-CEIL?-CEIL:x;
-async function soundtrack(clipBlob,which=0){
+/* cues: [second, name, loudness] sound effects of an opening */
+async function soundtrack(clipBlob,which=0,cues=null){
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return null;
-  const id=(which|0)%BEDS.length,bed=BEDS[id],B=bed.beat,off=clipBlob?CLIP:0,dur=off+FILM,c=new OC(2,Math.round(RATE*dur),RATE);
+  const id=(which|0)%BEDS.length,bed=BEDS[id],B=bed.beat,off=clipBlob||(cues&&!cues.film)?CLIP:0,dur=off+FILM,c=new OC(2,Math.round(RATE*dur),RATE);
   let own=null,ownGain=1;
   if(clipBlob)try{own=await c.decodeAudioData(await clipBlob.arrayBuffer())}catch(e){own=null}
   if(own){const ch=[];for(let k=0;k<own.numberOfChannels;k++)ch.push(own.getChannelData(k));
@@ -50,14 +52,15 @@ async function soundtrack(clipBlob,which=0){
     /* a near-silent clip would open the video on nothing: play the music from the first frame instead */
     if(peak<.05)own=null;else ownGain=Math.min(8,Math.pow(10,(TARGET_LUFS-loudness(ch.length>1?ch:[ch[0],ch[0]],own.sampleRate))/20))}
   const out=c.createDynamicsCompressor();out.threshold.value=-16;out.ratio.value=4;out.connect(c.destination);
-  const music=c.createGain();music.connect(out);
+  const music=c.createGain();music.connect(out);let bus=music;
+  if(cues&&off){music.gain.setValueAtTime(.42,0);music.gain.setValueAtTime(.42,off-.35);music.gain.linearRampToValueAtTime(1,off)}
   if(own){
     music.gain.setValueAtTime(0,0);music.gain.setValueAtTime(0,off-.9);music.gain.linearRampToValueAtTime(1,off);
     const s=c.createBufferSource(),g=c.createGain();s.buffer=own;s.connect(g);g.connect(out);
     g.gain.setValueAtTime(ownGain,0);g.gain.setValueAtTime(ownGain,off-.6);g.gain.linearRampToValueAtTime(0,off+.15);s.start(0);
   }
   const noise=c.createBuffer(1,RATE,RATE),n=noise.getChannelData(0);let seed=7;for(let i=0;i<RATE;i++){seed=(seed*16807)%2147483647;n[i]=seed/1073741823-1}
-  const env=(t,a,d,v)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(music);return g};
+  const env=(t,a,d,v)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(bus);return g};
   const osc=(type,f0,f1,t,a,d,v,det=0)=>{if(t<0||t>=dur)return;const o=c.createOscillator();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(d,.12));o.connect(env(t,a,d,v));o.start(t);o.stop(t+a+d+.05)};
   const hiss=(t,a,d,v,type,freq,to)=>{if(t<0||t>=dur)return;const x=c.createBufferSource(),q=c.createBiquadFilter();x.buffer=noise;x.loop=true;q.type=type;q.frequency.setValueAtTime(freq,t);if(to)q.frequency.exponentialRampToValueAtTime(to,t+a+d);x.connect(q);q.connect(env(t,a,d,v));x.start(t);x.stop(t+a+d+.05)};
   const hz=m=>440*Math.pow(2,(m-69)/12),kick=(t,v=.9)=>osc('sine',150,46,t,.003,.26,v),roots=bed.roots;
@@ -77,6 +80,13 @@ async function soundtrack(clipBlob,which=0){
       [[0,0],[.75,4],[1.5,7]].forEach(([x,iv],i)=>{if(x<1||beat%2===0){const f=hz(root+24+[0,4,7,9][(beat+i)%4]);osc('sine',f,f,t+x*B,.002,.22,.17);osc('sine',f*4,f*4,t+x*B,.001,.05,.025)}})}
   }
   for(const x of [...(off?[0]:[]),...bed.cuts]){hiss(off+x-.32,.3,.05,.2,'bandpass',500,6000);osc('sine',90,38,off+x,.004,.5,.7)}
+  if(cues){bus=c.createGain();bus.gain.value=1.1;bus.connect(out);
+    const FX={tick:(t,v)=>{osc('sine',2100,1400,t,.001,.045,.2*v);hiss(t,.001,.02,.14*v,'highpass',5000)},knock:(t,v)=>{osc('triangle',430,170,t,.002,.12,.5*v);hiss(t,.001,.05,.25*v,'bandpass',900)},
+      pop:(t,v)=>osc('sine',360,940,t,.004,.1,.42*v),hit:(t,v)=>{osc('sine',130,36,t,.003,.6,1*v);hiss(t,.002,.32,.5*v,'lowpass',1400,140)},whoosh:(t,v)=>hiss(t,.17,.2,.4*v,'bandpass',500,4200),
+      squeak:(t,v)=>{osc('triangle',680,1300,t,.02,.11,.24*v);osc('triangle',1300,820,t+.14,.01,.13,.2*v)},click:(t,v)=>{hiss(t,.001,.018,.7*v,'highpass',2600);osc('square',1500,700,t,.001,.025,.2*v)},
+      chime:(t,v)=>[0,4,7,12].forEach((iv,i)=>osc('sine',hz(roots[0]+36+iv),hz(roots[0]+36+iv),t+i*.055,.003,.7,.2*v)),rise:(t,v)=>[0,4,7,12].forEach((iv,i)=>osc('triangle',hz(roots[0]+24+iv),hz(roots[0]+24+iv),t+i*.06,.006,.14,.22*v)),
+      creak:(t,v)=>[0,1,2,3,4].forEach(i=>osc('sawtooth',96+i*13,80+i*13,t+i*.1,.006,.06,.13*v))};
+    for(const [t,name,v=1] of cues)FX[name](t,v);bus=music}
   /* a closing chord just after the last scene settles */
   [0,4,7].forEach((iv,i)=>{const f=hz(roots[0]+24+(id===0||id===2?[0,3,7][i]:iv));osc('triangle',f,f,off+bed.cuts[2]+B*2+i*.07,.005,.6,.14)});
   return master(await c.startRendering());
@@ -96,18 +106,33 @@ const seekTo=(v,t)=>new Promise((res,rej)=>{
   const timer=setTimeout(()=>rej(new Error('seek timeout')),5000);
   v.addEventListener('seeked',()=>{clearTimeout(timer);res()},{once:true});v.currentTime=t;
 });
-/* spec = {brand, style, hook, clip: <video>|null}; draws the whole timeline at t */
+let scenesJs=null;
+const loadScenes=()=>window.AFScenes?Promise.resolve():scenesJs=scenesJs||new Promise((res,rej)=>{const s=document.createElement('script');s.src='/app/scenes.js';s.onload=res;s.onerror=()=>{scenesJs=null;s.remove();rej(new Error('openings did not load'))};document.head.append(s)});
+/* spec = {brand, style, hook, clip: <video>|null, opening: id|null}; draws the whole timeline at t */
 function painter(canvas){
-  const engine=E.create(canvas),g=canvas.getContext('2d');let spec=null;
+  let engine=E.create(canvas),spec=null,scene=null,sceneKey='',n=0;const g=canvas.getContext('2d');
   return{
-    engine,
+    get engine(){return engine},
     async set(s){
+      /* the story code may have loaded after this engine was made: only a newer engine can draw a story */
+      if(s.brand.template&&!('template' in engine)){engine.dispose();engine=E.create(canvas)}
       if(s.style==='3d')try{await engine.load3d()}catch(e){}
-      const clip=!!s.clip;
-      const ok=await engine.setBrand({...s.brand,hook:clip?'':s.hook||'',cuts:BEDS[(s.music|0)%BEDS.length].cuts});if(ok)spec=s;return ok;
+      const my=++n,cuts=BEDS[(s.music|0)%BEDS.length].cuts,brand=lead=>({...s.brand,hook:lead?'':s.hook||'',cuts}),want=s.clip?null:s.opening||null;
+      if(!await engine.setBrand(brand(s.clip||want)))return false;
+      const key=want?want+JSON.stringify(s.brand):'';
+      if(key!==sceneKey){
+        let made=null;if(want)try{await loadScenes();made=await window.AFScenes.make(want,engine.brand)}catch(e){console.warn('opening not available',e)}
+        if(my!==n){if(made)made.dispose();return false}
+        if(scene)scene.dispose();scene=made;sceneKey=made?key:'';
+      }
+      /* no 3D on this device: the film alone, with the hook on it */
+      if(want&&!scene){s={...s,opening:null};if(!await engine.setBrand(brand(false)))return false}
+      spec=s;return true;
     },
+    get cues(){return scene&&spec&&spec.opening&&!spec.clip?scene.cues:spec&&!spec.clip&&engine.cues||null},
     get spec(){return spec},
-    get duration(){return spec&&spec.clip?CLIP+FILM:FILM},
+    get lead(){return!!spec&&!!(spec.clip||spec.opening)},
+    get duration(){return this.lead?CLIP+FILM:FILM},
     draw(t){
       if(!spec)return;const v=spec.clip,w=canvas.width,h=canvas.height;
       if(v&&t<CLIP){
@@ -115,10 +140,11 @@ function painter(canvas){
         const vw=v.videoWidth||9,vh=v.videoHeight||16,k=Math.max(w/vw,h/vh);g.imageSmoothingQuality='high';g.drawImage(v,(w-vw*k)/2,(h-vh*k)/2,vw*k,vh*k);
         engine.overlay(t,spec.hook);return;
       }
-      const u=v?t-CLIP:t;engine.seek(u,spec.style==='3d'?'3d':'2d');
-      if(v&&u<.2){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,255,255,${(.75*(1-u/.2)).toFixed(3)})`;g.fillRect(0,0,w,h)}
+      if(this.lead&&!v&&t<CLIP){if(!scene.draw(g,t,spec.hook))engine.seek(0,'2d');return}
+      const u=this.lead?t-CLIP:t;engine.seek(u,spec.style==='3d'?'3d':'2d');
+      if(this.lead&&u<.2){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,255,255,${(.75*(1-u/.2)).toFixed(3)})`;g.fillRect(0,0,w,h)}
     },
-    dispose(){engine.dispose()}
+    dispose(){n++;if(scene)scene.dispose();scene=null;engine.dispose()}
   };
 }
 
@@ -130,11 +156,11 @@ function player(canvas,{playButton,soundButton,clipAudio}={}){
   const stopSound=()=>{if(src){try{src.stop()}catch(e){}src=null}};
   async function startSound(){
     stopSound();if(!soundOn||!playing||reading||!ctx)return;
-    const blob=p.spec&&p.spec.clip?p.spec.clip.afBlob:null,music=p.spec?p.spec.music|0:0,want=music+(blob?':'+blob.size:'');
-    if(!buf||bufFor!==want){bufFor=want;buf=null;const made=await soundtrack(blob,music);if(bufFor!==want)return;buf=made}
+    const blob=p.spec&&p.spec.clip?p.spec.clip.afBlob:null,music=p.spec?p.spec.music|0:0,cues=p.cues,want=music+(blob?':'+blob.size:'')+(cues?p.spec.opening||p.spec.brand.template:'');
+    if(!buf||bufFor!==want){bufFor=want;buf=null;const made=await soundtrack(blob,music,cues);if(bufFor!==want)return;buf=made}
     if(!buf||!soundOn||!playing)return;stopSound();src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start(0,Math.min(clock()%p.duration,buf.duration-.05));
   }
-  function size(){const css=canvas.clientWidth||300,w=Math.min(720,Math.max(360,Math.round(css*Math.min(2,devicePixelRatio||1)/2)*2)),want=p.spec&&p.spec.style==='3d'?Math.min(w,648):w;
+  function size(){const css=canvas.clientWidth||300,w=Math.min(720,Math.max(360,Math.round(css*Math.min(2,devicePixelRatio||1)/2)*2)),want=p.spec&&(p.spec.style==='3d'||p.spec.opening)?Math.min(w,648):w;
     if(canvas.width!==want){canvas.width=want;canvas.height=Math.round(want*16/9);last=''}}
   function syncClip(t){const v=p.spec&&p.spec.clip;if(!v)return;
     if(playing&&t<CLIP&&!reading){if(Math.abs(v.currentTime-t)>.3&&!v.seeking)v.currentTime=t;if(v.paused&&!v.ended)v.play().catch(()=>{})}
@@ -203,7 +229,7 @@ async function frames(cfg,paint,canvas,onProgress,stopped){
       if(stopped())return null;if(fail)throw fail;
       if(clip&&f<CLIP*FPS)await seekTo(clip,(f+.5)/FPS);
       paint.draw(f/FPS);
-      const vf=new VideoFrame(canvas,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(vf,{keyFrame:f%60===0||(clip&&f===CLIP*FPS)});vf.close();
+      const vf=new VideoFrame(canvas,{timestamp:Math.round(f*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(vf,{keyFrame:f%60===0||(paint.lead&&f===CLIP*FPS)});vf.close();
       while(enc.encodeQueueSize>3&&!fail)await new Promise(r=>setTimeout(r,4));
       if(f%3===0){onProgress(f/total);await yieldUI()}
     }
@@ -230,13 +256,14 @@ async function record(paint,canvas,buf,onProgress,stopped){
   return{blob:new Blob(chunks,{type:'video/'+ext}),ext,sound:!!src,duration:dur};
 }
 /* -> {blob, ext, sound, duration} or null if cancelled */
-async function exportVideo({brand,style,hook,clipBlob,music},{onProgress=()=>{},stopped=()=>false}={}){
+async function exportVideo({brand,style,hook,clipBlob,music,opening},{onProgress=()=>{},stopped=()=>false}={}){
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
   const paint=painter(canvas);let clip=null;
   try{
+    if(window.AFScenes)window.AFScenes.hold(true);
     if(clipBlob){clip=await loadClip(clipBlob);clip.afBlob=clipBlob}
-    await paint.set({brand,style,hook,clip,music});
-    const buf=await soundtrack(clipBlob||null,music),dur=paint.duration;
+    await paint.set({brand,style,hook,clip,music,opening});
+    const buf=await soundtrack(clipBlob||null,music,paint.cues),dur=paint.duration;
     let bitrate=Math.round(Math.min(8e6,TARGET*8/dur-AUDIO_BPS));
     if(await videoConfig(bitrate))try{
       const audio=await encodeAudio(buf);
@@ -251,8 +278,8 @@ async function exportVideo({brand,style,hook,clipBlob,music},{onProgress=()=>{},
       return{blob,ext:'mp4',sound:!!audio,duration:dur};
     }catch(e){console.warn('exact-frame export failed, recording instead',e)}
     return await record(paint,canvas,buf,onProgress,stopped);
-  }finally{paint.dispose();if(clip){clip.removeAttribute('src');clip.load()}}
+  }finally{paint.dispose();if(window.AFScenes)window.AFScenes.hold(false);if(clip){clip.removeAttribute('src');clip.load()}}
 }
 
-window.AFFilm={player,exportVideo,loadClip,soundtrack,CLIP,FILM,BEDS:BEDS.length};
+window.AFFilm={player,exportVideo,loadClip,loadScenes,soundtrack,CLIP,FILM,BEDS:BEDS.length};
 })();

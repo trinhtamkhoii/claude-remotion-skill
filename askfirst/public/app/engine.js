@@ -684,6 +684,8 @@ function create(canvas){
     },
     async load3d(){await load3d()},
     get ready3d(){return!!THREE},
+    /* what the opening scenes (scenes.js) draw from: palette, logo, page card, lines */
+    get brand(){return B},
     seek(t,style){if(!B)return;t=warp(clamp(t,0,DUR-1/FPS),B.cuts);base();
       if(style==='3d'&&THREE&&!this.failed3d){try{if(!three)three=make3d(B);film3d(g,three,B,t,canvas.width);return}catch(e){console.warn('3D failed, drawing 2D',e);this.failed3d=true;drop();base()}}
       film2d(g,B,t)},
@@ -693,5 +695,6 @@ function create(canvas){
     dispose(){drop()}
   };
 }
-window.AFEngine={create,logoColors,palette,contrast,DUR,FPS,W,H,CUTS,LAYOUTS:{'2d':4,'3d':3}};
+window.AFEngine={create,logoColors,palette,contrast,DUR,FPS,W,H,CUTS,LAYOUTS:{'2d':4,'3d':3},
+  kit:{clamp,mix,P,eo,ei,eio,spring,rng,mk,blend,lum,sat,rgba,fit,setType,logoTile,acc,inkOn,rr,glow,lin,load3d}};
 })();

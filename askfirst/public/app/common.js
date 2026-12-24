@@ -5,12 +5,41 @@ const E=window.AFEngine;
 const STYLES=[
   {id:'2d',label:'2D motion'},{id:'3d',label:'3D motion'},{id:'cartoon',label:'3D cartoon',ai:true},
   {id:'clay',label:'Clay',ai:true},{id:'anime',label:'Anime',ai:true},{id:'real',label:'Realistic',ai:true}];
+/* 5 s 3D stories that open the 9 s film, drawn in the browser by scenes.js in the customer's own brand */
+const OPENINGS=[
+  {id:'button',name:'The needy button',line:'Your button begs for the click',hook:'Please click me',tags:'3d char'},
+  {id:'drop',name:'The big drop',line:'Your logo flattens the old way',hook:'The old way had it coming',tags:'3d'},
+  {id:'marbles',name:'Falls into place',line:'Marbles land as your logo',hook:'Wait for it',tags:'3d calm'},
+  {id:'domino',name:'Domino effect',line:'One tiny push, then your page',hook:'Wait for the last one',tags:'3d calm'},
+  {id:'wheel',name:'Stuck loading',line:'Trapped until you show up',hook:'Still doing it by hand?',tags:'3d char'},
+  {id:'wall',name:'The flip wall',line:'2,000 tiles become your app',hook:'Don’t blink',tags:'3d calm'}];
+/* 9 s character stories, drawn in 2D by templates/. `on` switches one on for the home gallery, the picker and /create.
+   A story replaces the opening. */
+const STORIES=[
+  {id:'story-button',file:'button',on:true,tags:'2d char',name:'The button that won’t let go',line:'It will not let your visitor go',hook:'Please click me'},
+  {id:'story-mess',file:'mess',on:true,tags:'2d char',name:'Pain first',line:'Buried in busywork until you arrive',hook:'Still doing it by hand?'},
+  {id:'story-feature',file:'feature',on:true,tags:'2d char',name:'One feature',line:'Your feature, acted out',hook:'Watch this'}];
+const TEMPLATES=STORIES.filter(s=>s.on).map(s=>s.id);
+const templateOf=story=>story&&TEMPLATES.includes(story.template)?story.template:null;
+const scripts={};
+const addScript=name=>scripts[name]=scripts[name]||new Promise((res,rej)=>{const el=document.createElement('script');el.src=`/app/templates/${name}.js`;el.onload=res;el.onerror=()=>{delete scripts[name];el.remove();rej(new Error('template '+name))};document.head.append(el)});
+const loadTemplate=async id=>{try{await addScript('core');await addScript(STORIES.find(s=>s.id===id).file);return true}catch(e){console.warn(e);return false}};
+/* the brand the engine is given for one story: its words, and its template when that one is on */
+async function storyBrand(base,script,story){
+  const b={...base,lines:[script.line1||base.lines[0],script.line2||base.lines[1],script.cta||base.lines[2]]},t=templateOf(story);
+  return t&&await loadTemplate(t)?{...b,template:t,hook:script.hook,story}:b;
+}
+/* `hook` stands in until the script is written; it claims nothing about the product */
+const openingOf=id=>OPENINGS.find(o=>o.id===id)||null;
+/* a picker value is a style ("2d") or an opening ("open:button", which plays before the 3D film) */
+const lookOf=value=>{const o=String(value).startsWith('open:')&&openingOf(String(value).slice(5));return o?{style:'3d',opening:o.id}:{style:styleOf(value).id,opening:''}};
+const labelOf=x=>(openingOf(x&&x.opening)||{}).name||styleOf(x&&x.style).label;
+const hookFor=(id,b)=>/[^\u0000-\u024f\u2000-\u206f]/.test(b.name)?b.name:([...OPENINGS,...STORIES].find(o=>o.id===id)||{}).hook||'';
+/* a live opening on a small canvas; brand is a promise */
+function openTile(canvas,id,brand,hook){let h=null,dead=false;Promise.all([brand,window.AFFilm.loadScenes()]).then(([b])=>{if(!dead)h=window.AFScenes.tile(canvas,id,b,hook||hookFor(id,b))}).catch(e=>console.warn('opening preview',e));return{dispose(){dead=true;if(h)h.dispose()}}}
 const styleOf=id=>STYLES.find(s=>s.id===id)||STYLES[0];
 const GOALS={ad:'Ad',organic:'Organic post'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* the styles as radio chips */
-const chips=(name,checked)=>STYLES.map(s=>`<label class="chip"><input type="radio" name="${name}" value="${s.id}"${s.id===checked?' checked':''}><span><b>${s.label}</b>${s.ai?'<small>AI-generated</small>':'<small>Motion design</small>'}</span></label>`).join('');
-
 /* every call returns JSON or throws {message, code, status, data} */
 async function api(path,{method='GET',body,timeout=70000}={}){
   let r;
@@ -102,5 +131,5 @@ function demoLogo(){const c=document.createElement('canvas');c.width=c.height=40
 const demo=()=>({name:'Tidepad',domain:'tidepad.example',headline:'Notes that sort themselves',description:'Drop anything in. Find it when you need it.',colors:['#6c4cff','#ff7a59'],logo:demoLogo(),image:null,
   lines:['Notes that sort themselves','Drop anything in. Find it when you need it.','Try Tidepad today']});
 
-window.AFC={STYLES,styleOf,GOALS,esc,chips,api,readLink,brandFrom,normalise,host,hostOf,short,demo};
+window.AFC={STYLES,styleOf,OPENINGS,openingOf,lookOf,labelOf,hookFor,openTile,STORIES,TEMPLATES,templateOf,storyBrand,GOALS,esc,api,readLink,brandFrom,normalise,host,hostOf,short,demo};
 })();
