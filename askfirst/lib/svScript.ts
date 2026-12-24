@@ -118,6 +118,7 @@ export async function writeStories(
     : "";
   const chosen = opening ? ` The customer picked this 3D opening, so every hook must fit it: ${OPENINGS[opening]}.` : "";
   // No prompt caching: a cache lives 5 minutes, and at launch traffic most calls would pay to write it and never read it.
+  const started = Date.now();
   const msg = await client.beta.messages.create(
     {
       model,
@@ -130,6 +131,7 @@ export async function writeStories(
     },
     { timeout: 45_000, maxRetries: 0 },
   );
+  console.log("script call", msg.model, `${Date.now() - started}ms`, `in=${msg.usage.input_tokens}`, `out=${msg.usage.output_tokens}`); // cost and speed, no customer data
   const refused = () => new Fail(422, "refused", "We can't make a video for this website.");
   if (msg.stop_reason === "refusal") throw refused();
   if (msg.stop_reason !== "end_turn") throw new Error(`script stopped: ${msg.stop_reason}`);
