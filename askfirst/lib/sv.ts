@@ -53,10 +53,35 @@ export async function bump(key: string, seconds: number): Promise<number> {
   return n;
 }
 
+/** What the dashboard counts, per UTC day. Numbers only, and a failure never breaks the page that counted. */
+export const COUNTS = ["signup", "ideas", "order"] as const;
+export const countKey = (d: string) => K(`n:${d}`);
+export async function count(what: (typeof COUNTS)[number]) {
+  try {
+    await db().hincrby(countKey(day()), what, 1);
+    await db().expire(countKey(day()), 100 * 86400);
+  } catch {
+    /* only a counter */
+  }
+}
+
 export const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 /** A short, single-line string from outside; "" for anything else. */
 export const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+
+/** The address and host of a public website somebody typed. */
+export function siteUrl(raw: unknown): { url: string; host: string } {
+  const s = text(raw, 300);
+  try {
+    const u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) && !/^[0-9.]+$/.test(host)) return { url: u.href.slice(0, 300), host };
+  } catch {
+    /* fall through */
+  }
+  throw new Fail(400, "bad_url", "That doesn't look like a website link.");
+}
 
 export async function readBody(req: Request): Promise<Record<string, unknown>> {
   try {

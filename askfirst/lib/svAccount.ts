@@ -4,7 +4,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cleanEmail } from "@/lib/config";
 import { makeToken, readToken } from "@/lib/session";
 import { getRedis } from "@/lib/redis";
-import { ENV, Fail, K, bump, day, db, ipHash, newId } from "@/lib/sv";
+import { ENV, Fail, K, bump, count, day, db, ipHash, newId } from "@/lib/sv";
 
 export type User = { id: string; email: string; name: string; salt?: string; hash?: string; created: number };
 
@@ -60,6 +60,7 @@ export async function signup(req: Request, b: Record<string, unknown>) {
     await r.del(K(`user:${id}`));
     throw new Fail(409, "exists", "You already have an account. Log in instead.");
   }
+  await count("signup");
   await signIn(id);
 }
 
@@ -84,8 +85,10 @@ export async function googleSignIn(sub: string, email: string, name: string) {
   if (!id) {
     const fresh = newId("u");
     await r.set(K(`user:${fresh}`), { id: fresh, email, name: name.slice(0, 60), created: Date.now() } satisfies User);
-    if (await r.set(K(`google:${sub}`), fresh, { nx: true })) id = fresh;
-    else id = await r.get<string>(K(`google:${sub}`));
+    if (await r.set(K(`google:${sub}`), fresh, { nx: true })) {
+      id = fresh;
+      await count("signup");
+    } else id = await r.get<string>(K(`google:${sub}`));
   }
   if (id) await signIn(id);
 }
