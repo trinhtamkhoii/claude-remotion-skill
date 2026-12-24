@@ -3,7 +3,7 @@
    {cues, draw(g, t, hook), dispose()} paints second t (0..5) and the hook on a 9:16 2D canvas. Everything is a pure function of t. */
 (function(){
 "use strict";
-const {clamp,mix,P,eo,ei,eio,spring,rng,mk,blend,lum,sat,rgba,fit,setType,logoTile,acc,inkOn,rr,glow,lin,load3d}=window.AFEngine.kit;
+const {clamp,mix,P,eo,ei,eio,spring,rng,mk,blend,lum,sat,rgba,fit,setType,logoTile,acc,inkOn,rr,glow,lin,load3d}=window.AFEngine.kit,{contrast}=window.AFEngine;
 const W=1080,H=1920,TAU=Math.PI*2,PI=Math.PI,LEN=5;
 const back=x=>x<=0?0:x>=1?1:1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2);
 const wob=(t,t0,f=4,d=7)=>t<t0?0:Math.exp(-(t-t0)*d)*Math.sin((t-t0)*f*TAU);
@@ -33,11 +33,11 @@ function box(w,h,d,r=.1,s=4){
 }
 /* scene, lights, floor and the helpers every story uses */
 function world(B,{fov=32,area=12,floor=0,sun=[-6,13,9],sky,shade=.34}={}){
-  const p=B.pal,hero=acc(p),S=new T.Scene(),cam=new T.PerspectiveCamera(fov,9/16,.1,400);
+  const p=B.pal,shows=c=>contrast(c,'#ffffff')>=1.3,hero=[p.A,p.B].find(c=>sat(c)>.25&&shows(c))||(shows(p.A)?p.A:p.B),S=new T.Scene(),cam=new T.PerspectiveCamera(fov,9/16,.1,400);
   const two=sat(p.B)>.25&&p.B!==hero?p.B:blend(hero,'#ffffff',.55);
-  const w={B,p,S,cam,hero,two,dark:blend(hero,'#000000',.38),night:blend(hero,'#08070c',.8),ink:'#12111a'};
+  const w={B,p,S,cam,hero,two,dark:blend(hero,'#000000',.38),tint:k=>blend(hero,'#ffffff',lum(hero)<.1?.55+.45*k:k),ink:'#12111a'};
   const bg=mk(270,480),c=bg.getContext('2d');
-  if(sky)sky(c,w);else{c.fillStyle=lin(c,0,0,0,480,[[0,blend(hero,'#07060b',.84)],[.55,blend(hero,'#0a0810',.52)],[1,blend(hero,'#07060b',.74)]]);c.fillRect(0,0,270,480);glow(c,135,270,230,blend(hero,'#ffffff',.12),.5)}
+  if(sky)sky(c,w);else{c.fillStyle=lin(c,0,0,0,480,[[0,w.tint(.74)],[.55,w.tint(.48)],[1,w.tint(.8)]]);c.fillRect(0,0,270,480);glow(c,135,270,230,'#ffffff',.7)}
   S.background=tex(bg);S.environment=env;S.environmentIntensity=.72;
   const l=new T.DirectionalLight('#fffaf3',3.3);l.position.set(...sun);l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.radius=5;l.shadow.bias=-.0005;l.shadow.normalBias=.02;
   Object.assign(l.shadow.camera,{left:-area,right:area,top:area,bottom:-area,near:.5,far:80});S.add(l,l.target);w.sun=l;
@@ -93,7 +93,7 @@ function caption(g,w,hook,t){
 function button(B){
   const w=world(B,{fov:35,floor:-1.72}),{mat,mesh,group,hero}=w,V=(x,y,z)=>new T.Vector3(x,y,z);
   const HERO=mat(hero),DARK=mat(w.dark),WHITE=mat('#ffffff'),BLACK=mat(w.ink,{roughness:.15});
-  const socket=mesh(box(5,.5,2.3,.24),mat(blend(hero,'#0a0912',.82)),w.S,0,-1.47,0);
+  const socket=mesh(box(5,.5,2.3,.24),mat(w.dark),w.S,0,-1.47,0);
   const btn=group(),skin=group(btn);mesh(box(4.3,2.3,1.5,.62,7),HERO,skin);
   const lc=mk(1024,300),c=lc.getContext('2d'),words=B.lines[2]||('Try '+B.name),one=fit(words,{w:980,max:128,min:84,lines:1,weight:900}),lf=one.lines.length===1&&!/…$/.test(one.lines[0])?one:fit(words,{w:980,h:280,max:130,min:62,lines:2,weight:900,lh:1});
   c.fillStyle=inkOn(hero);c.textAlign='center';c.textBaseline='middle';lf.lines.forEach((l,i)=>{setType(c,lf.size,900,l);c.fillText(l,512,150+(i-(lf.lines.length-1)/2)*lf.lh)});
@@ -212,14 +212,14 @@ function marbles(B){
   const prep=async()=>{const pause=()=>new Promise(k=>setTimeout(k,0));let last=performance.now();
     for(;f<FRAMES;f++){for(let s=0;s<SUB;s++)tick(f/FR+s*dt);for(let i=0;i<N;i++){rec[(f*N+i)*2]=x[i];rec[(f*N+i)*2+1]=i<alive?y[i]:-50}if(performance.now()-last>12){await pause();last=performance.now()}}
     /* each marble takes the colour of the place it ends up in */
-    const cv=mk(COLS*3,COLS*3),c=cv.getContext('2d',{willReadFrequently:true}),bg=blend(hero,'#07060b',.62);c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);
-    logoTile(c,B,cv.width/2,cv.height/2,cv.width*.86,{shadow:false});const d=c.getImageData(0,0,cv.width,cv.height).data,col=new T.Color(),night=[bg,blend(hero,'#07060b',.5),blend(two,'#07060b',.55)];
+    const cv=mk(COLS*3,COLS*3),c=cv.getContext('2d',{willReadFrequently:true}),bg=w.tint(.42);c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);
+    logoTile(c,B,cv.width/2,cv.height/2,cv.width*.86,{shadow:false});const d=c.getImageData(0,0,cv.width,cv.height).data,col=new T.Color(),rest=[bg,w.tint(.58),blend(two,'#ffffff',.5)];
     for(let i=0;i<N;i++){const u=(x[i]+4.5)/9*cv.width,v=(1-(y[i]-LO)/9)*cv.height;
       if(v>=0&&v<cv.height&&y[i]<TOP){let a=0,b=0,e=0,n=0;for(let k=-1;k<=1;k++)for(let l=-1;l<=1;l++){const o=(clamp(Math.round(v)+k,0,cv.height-1)*cv.width+clamp(Math.round(u)+l,0,cv.width-1))*4;a+=d[o];b+=d[o+1];e+=d[o+2];n++}col.setRGB(a/n/255,b/n/255,e/n/255,T.SRGBColorSpace)}
-      else col.set(night[i%3]);m.setColorAt(i,col)}
+      else col.set(rest[i%3]);m.setColorAt(i,col)}
     m.instanceColor.needsUpdate=true};
   const m=new T.InstancedMesh(new T.SphereGeometry(RAD*.985,16,12),w.mat('#ffffff',{roughness:.22}),N);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;w.S.add(m);
-  const wall=w.mesh(new T.PlaneGeometry(40,40),w.mat(blend(hero,'#07060b',.7),{roughness:.75,clearcoat:.1}),w.S,0,8,-RAD*1.4);wall.castShadow=false;
+  const wall=w.mesh(new T.PlaneGeometry(40,40),w.mat(w.tint(.8),{roughness:.75,clearcoat:.1}),w.S,0,8,-RAD*1.4);wall.castShadow=false;
   const o=new T.Object3D(),zj=Array.from({length:N},()=>(r()-.5)*RAD*.5),out=Array.from({length:N},()=>[r()-.5,r(),6+r()*22]);
   return{w,prep,cues:[...Array.from({length:38},(_,i)=>[.02+i*.085,i%3?'tick':'pop',.22+.1*(i%4)]),[3.55,'rise',.8],[3.72,'chime'],[4.5,'whoosh',1.2],[4.55,'hit',.8]],
     seek(t){
@@ -235,7 +235,7 @@ function marbles(B){
 
 /* ================= 4 their logo lands on the old way ================= */
 function drop(B){
-  const w=world(B,{fov:32,area:12,shade:.3,sun:[-5,15,8],sky:(c,w)=>{const a=blend(w.hero,'#ffffff',.55),b=blend(w.hero,'#ffffff',.18);c.fillStyle=lin(c,0,0,0,480,[[0,blend(w.hero,'#0a0912',.35)],[.42,b],[.62,a],[1,blend(w.hero,'#ffffff',.4)]]);c.fillRect(0,0,270,480)}}),{mat,mesh,group,hero}=w;
+  const w=world(B,{fov:32,area:12,shade:.3,sun:[-5,15,8],sky:(c,w)=>{const a=w.tint(.74),b=w.tint(.46);c.fillStyle=lin(c,0,0,0,480,[[0,w.tint(.4)],[.42,b],[.62,a],[1,w.tint(.4)]]);c.fillRect(0,0,270,480)}}),{mat,mesh,group,hero}=w;
   const r=rng(29),S0=4.5,HIT=1.42,STOMP=3.92;
   const grey=['#8d9099','#a6a9b1','#767985'].map(c=>mat(c,{roughness:.6,clearcoat:.15}));
   const spots=[[-2,.0,1.2],[-.7,0,1.7],[.75,0,1.5],[2.05,0,1],[-1.5,0,-.3],[0,0,.2],[1.45,0,-.4],[-.8,1,.8],[.65,1,.7],[-.05,2,.75],[-2.6,0,-.9],[2.7,0,-1.1]];
@@ -274,12 +274,12 @@ function drop(B){
 function wall(B){
   const NX=34,NY=60,K=9/NX,w=world(B,{fov:28,floor:null,sun:[-7,10,12],area:11}),{hero,two,mat}=w,N=NX*NY;
   const read=(draw)=>{const cv=mk(NX*4,NY*4),c=cv.getContext('2d',{willReadFrequently:true});draw(c,cv.width,cv.height);const s=mk(NX,NY),q=s.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(cv,0,0,NX,NY);return q.getImageData(0,0,NX,NY).data};
-  const night=blend(hero,'#07060b',.8),k=B.card.c,PW=.85,pw=9*PW,ph=pw*k.height/k.width,PY=-.9; /* the page, centred a little low, under the words */
-  const A=read((c,a,b)=>{c.fillStyle=blend(hero,'#07060b',.55);c.fillRect(0,0,a,b);logoTile(c,B,a/2,b*.545,a*.8,{shadow:false})});
+  const rest=w.tint(.55),k=B.card.c,PW=.85,pw=9*PW,ph=pw*k.height/k.width,PY=-.9; /* the page, centred a little low, under the words */
+  const A=read((c,a,b)=>{c.fillStyle=w.tint(.2);c.fillRect(0,0,a,b);logoTile(c,B,a/2,b*.545,a*.8,{shadow:false})});
   const Pg=read((c,a,b)=>{c.fillStyle=hero;c.fillRect(0,0,a,b);const u=a/9;c.drawImage(k,a/2-pw*u/2,b/2-(PY+ph/2)*u,pw*u,ph*u)});
   const m=new T.InstancedMesh(box(K*.955,K*.955,K*.42,K*.1,2),mat('#ffffff',{roughness:.26}),N);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;w.S.add(m);
-  const behind=w.mesh(new T.PlaneGeometry(60,60),mat(blend(hero,'#050408',.88)),w.S,0,0,-K*1.1);behind.castShadow=false;
-  const o=new T.Object3D(),c1=new T.Color(night),r=rng(7),cell=[];
+  const behind=w.mesh(new T.PlaneGeometry(60,60),mat(w.tint(.75)),w.S,0,0,-K*1.1);behind.castShadow=false;
+  const o=new T.Object3D(),c1=new T.Color(rest),r=rng(7),cell=[];
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const n=j*NX+i,x=(i-(NX-1)/2)*K,y=((NY-1)/2-j)*K,col=d=>new T.Color().setRGB(d[n*4]/255,d[n*4+1]/255,d[n*4+2]/255,T.SRGBColorSpace);
     cell.push({x,y,a:col(A),b:col(Pg),n:c1.clone().lerp(new T.Color(hero),r()*.16),t1:-.62+Math.hypot(x+.6,y+2.2)*.2+r()*.1,t2:2.75+(x+4.5)*.055+(8-y)*.045+r()*.08,ph:r()*TAU})}
   const sheet=w.decal(k,pw,ph,w.S,0,PY,K*.75);sheet.material.opacity=0;const F=.42;
@@ -320,7 +320,7 @@ function wheel(B){
     seek(t){
       const a=spin(t);wh.rotation.z=-a*.62;const full=eio(P(t,SLAM+.1,3.95));
       /* the classic fading spinner; it fills up when the logo lands */
-      const hot=new T.Color(hero),cold=new T.Color(blend(hero,'#0a0911',.8));seg.forEach((m,i)=>m.color.copy(cold).lerp(hot,Math.max(full,Math.pow(((i+t*9)%SEG)/SEG,1.4))));
+      const hot=new T.Color(hero),cold=new T.Color(w.tint(.88));seg.forEach((m,i)=>m.color.copy(cold).lerp(hot,Math.max(full,Math.pow(((i+t*9)%SEG)/SEG,1.4))));
       const trip=P(t,2.3,SLAM),top=t>=SLAM,RIM=RR-.05;let x=0,y=CY-RIM,z=.1,rz=0,face=.95,ph=a*2.6,amp=1,lean=.28+.06*t,up=0;
       if(t<2.3){x=-.15+.2*Math.sin(t*2.2);y+=.09*Math.abs(Math.sin(ph))}
       else if(!top){rz=-trip*(.35+.65*trip)*PI*3;x=Math.sin(rz)*RIM;y=CY-Math.cos(rz)*RIM;amp=.9;ph=t*30;lean=0;up=.85}

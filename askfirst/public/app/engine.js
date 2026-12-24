@@ -680,7 +680,7 @@ function create(canvas){
       const name=clean(b.name)||clean(b.domain)||'Your app';
       const lines=[0,1,2].map(i=>clean((b.lines||[])[i]));
       lines[0]=lines[0]||clean(b.headline)||name;lines[1]=lines[1]||clean(b.description)||'See it in action';lines[2]=lines[2]||('Try '+name);
-      const n={name,layout:b.layout|0,cuts:b.cuts||null,hook:clean(b.hook),domain:clean(b.domain),headline:clean(b.headline),lines,pal:palette(b.colors),logo:studyLogo(logo),image};
+      const n={name,layout:b.layout==null?1:b.layout|0,cuts:b.cuts||null,hook:clean(b.hook),domain:clean(b.domain),headline:clean(b.headline),lines,pal:palette(b.colors),logo:studyLogo(logo),image};
       n.tileInvert=true;n.card=pageCard(n);drop();B=n;return true;
     },
     async load3d(){await load3d()},

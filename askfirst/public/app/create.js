@@ -51,7 +51,7 @@ async function wake(m){
       if(b.template&&!('template' in en)){en.dispose();en=m.engine=E.create(m.c)}
       if(o.sketch){const g=m.c.getContext('2d');m.draw=t=>sketch(g,m.c.width,o.sketch,b,o.hook||b.lines[0]||b.name,t)}
       else{if(o.style==='3d')await en.load3d();
-        if(!await en.setBrand({...b,layout:o.layout||0,hook:o.hook||''})||m.engine!==en)return;m.draw=t=>en.seek(t,o.style)}}
+        if(!await en.setBrand({...b,layout:o.layout??1,hook:o.hook||''})||m.engine!==en)return;m.draw=t=>en.seek(t,o.style)}}
     /* one live 3D scene at a time: a phone has few of them. The others are a single frame. */
     const still=o.style==='3d'&&minis.some(x=>x!==m&&x.ready&&x.o.style==='3d'&&x.engine);
     m.draw(o.reading?1.6:calm.matches||still?1.6:(performance.now()-m.t0)/1000%9);m.ready=true;m.c.classList.add('on');
@@ -426,16 +426,16 @@ function videoBrand(v,b){
 }
 /* shown as a story? their pick decides; the video page can switch it (kept in look) */
 const asStory=(v,look)=>!!templateOf(v.story)&&!styleOf(v.style).ai&&(look.story??(!v.opening&&v.style==='2d'));
-/* Every video gets its own layout and music, by its place among their videos (oldest first), so two in a row never match.
+/* Every video gets its own layout and music, by its place among their videos (oldest first), so two in a row never match. The first is layout 1, the light one.
    Worked out once, then kept on this device; "Change layout" overrides the layout. */
 const lookKey=id=>'af_look:'+id,family=style=>style==='3d'?'3d':'2d';
 const keep=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
 function lookFrom(v,list){
   try{const x=JSON.parse(localStorage.getItem(lookKey(v.id)));if(x&&x.layout>=0)return x}catch(e){}
   const old=[...list].sort((a,b)=>a.created-b.created||String(a.id).localeCompare(b.id)),at=old.findIndex(x=>x.id===v.id);
-  if(at<0)return{layout:0,music:0};
+  if(at<0)return{layout:1,music:0};
   const n=old.slice(0,at).filter(x=>family(x.style)===family(v.style)).length;
-  const look={layout:n%E.LAYOUTS[family(v.style)],music:at%F.BEDS};
+  const look={layout:(n+1)%E.LAYOUTS[family(v.style)],music:at%F.BEDS};
   keep(lookKey(v.id),look);return look;
 }
 async function lookOf(v){
