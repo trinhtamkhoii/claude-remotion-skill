@@ -1,7 +1,7 @@
 /* /create and /login: one page. Account, make a video, edit, download, plan. */
 (function(){
 "use strict";
-const {STYLES,styleOf,OPENINGS,openingOf,lookOf:pickOf,labelOf,openTile,TEMPLATES,templateOf,storyBrand,GOALS,esc,api,readLink,brandFrom,normalise,hostOf,short,demo}=window.AFC;
+const {STYLES,styleOf,OPENINGS,openingOf,lookOf:pickOf,labelOf,openTile,TEMPLATES,templateOf,storyBrand,GOALS,esc,api,readLink,brandFrom,normalise,hostOf,short,demo,inApp,outNote}=window.AFC;
 const F=window.AFFilm,E=window.AFEngine;
 /* THE PICKER: what a customer can choose, in this order. One line here switches a look on or off.
    The AI styles show only while the server says they are on (me.ai); launch is 2D and 3D animation. */
@@ -135,6 +135,8 @@ function screen(html,kind){leaveView();leaveView=()=>{};killMinis();view++;app.c
 function go(path,replace){history[replace?'replaceState':'pushState']({},'',path);return route()}
 function fatal(e){screen(`<div class="banner bad" role="alert">${esc(e.message)} Nothing is lost.</div><button class="btn" id="retry">Try again</button>`);$('#retry').onclick=()=>boot()}
 
+/* the address that reaches this same choice in another browser, where nothing is carried over */
+const outLink=i=>location.origin+(i?'/create?'+new URLSearchParams({url:i.url,style:i.style,opening:i.opening||'',goal:i.goal||'ad'}):location.pathname+location.search);
 /* ---------- account ---------- */
 function authView(mode){
   const intent=offered(store.get('af_intent')),signup=mode!=='login',google=me.providers&&me.providers.includes('google');
@@ -147,6 +149,7 @@ function authView(mode){
       <div class="peek"><div class="screen"><canvas id="peek" width="540" height="960" role="img" aria-label="${intent?'Moving preview of your video':'Example video for an invented app'}"></canvas>
         <span class="badge">${intent?(st.ai?'Product film. AI opening comes next':'Preview of your video'):'Demo: an invented app'}</span></div></div>
       <div class="authside">
+        ${inApp?outNote(outLink(intent)):''}
         <form id="auth" class="panel" novalidate>
           ${google?`<a class="btn gbtn" id="google" href="/api/auth/google?next=%2Fcreate">Continue with Google</a><div class="or">or with email</div>`:''}
           <label class="f" for="email">Email</label>
@@ -203,7 +206,7 @@ function voiceCard(intent,b,head){
   screen(`${head('Before we write it')}<div class="making voice"><div class="screen"><canvas id="working" width="360" height="640" role="img" aria-label="Preview of your video"></canvas></div>
     <form class="panel" id="voice" novalidate><h2>Make it sound like you <small>(optional)</small></h2>
       <label class="f">Your social links<textarea id="vlinks" rows="3" maxlength="900" placeholder="youtube.com/@yourapp" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="vhelp"></textarea></label>
-      <p class="note" id="vhelp">Up to 3, one per line: YouTube, Instagram, X, LinkedIn, TikTok, Facebook or any public page.</p>
+      <p class="note" id="vhelp">Up to 3, one per line: YouTube, LinkedIn, your website or a single X post. If we can’t read a link, paste a caption instead.</p>
       <ul class="found" id="vfound" aria-live="polite"></ul>
       <label class="f" id="vcapbox" hidden>One of your best captions<textarea id="vcap" rows="3" maxlength="600"></textarea></label>
       <label class="f">Who pays you, and why?<textarea id="vnote" rows="3" maxlength="300" placeholder="Freelancers who chase late invoices. They pay to get paid on time." aria-describedby="vfrom"></textarea></label>
@@ -712,7 +715,7 @@ async function videoView(id,known,autoRender){
   /* ---- download and caption ---- */
   $('#download').onclick=async()=>{
     if(exporting)return;const job=exporting={stop:false},btn=$('#download'),saved=$('#saved');
-    btn.disabled=true;$('#progress').hidden=false;$('#after').innerHTML='';saved.textContent='';saved.className='status';$('#pbar').value=0;
+    btn.disabled=true;$('#progress').hidden=false;$('#after').innerHTML=inApp?outNote(location.origin+'/create?v='+encodeURIComponent(v.id),' Log in there with the same email.'):'';saved.textContent='';saved.className='status';$('#pbar').value=0;
     await save();player.busy(true);
     try{
       const film=await spec();
@@ -722,20 +725,26 @@ async function videoView(id,known,autoRender){
       else{
         const slug=base.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40)||'video';
         const name=`${slug}-${film.brand.template||v.opening||v.style}.${out.ext}`,url=URL.createObjectURL(out.blob);
-        const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
-        saved.className='status ok';saved.textContent=`Downloaded ${name}: ${Math.round(out.duration)} seconds, vertical, ${out.sound?'with sound':'no sound (this browser could not add it)'}.`;
+        const owned=async()=>{ /* only once the file is really theirs */
+          downloaded=true;store.set('af_dl:'+v.id,1);
+          await loadMe().catch(()=>{});if(!on())return;paintUp();
+          /* show the top of the offer, but keep the saved file's message in view */
+          const up=$('#upgrade');if(up)setTimeout(()=>{const y=up.getBoundingClientRect().top;if(y>innerHeight*.7)scrollBy({top:y-innerHeight*.55,behavior:calm.matches?'auto':'smooth'})},400);
+        };
         const file=new File([out.blob],name,{type:out.blob.type});
-        $('#after').innerHTML=`<p class="note"><a href="${url}" download="${esc(name)}" id="again">Save the file again</a></p>`;
+        if(inApp){saved.className='status err';saved.textContent='Not saved to your phone yet.'}
+        else{
+          const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+          saved.className='status ok';saved.textContent=`Downloaded ${name}: ${Math.round(out.duration)} seconds, vertical, ${out.sound?'with sound':'no sound (this browser could not add it)'}.`;
+          $('#after').innerHTML=`<p class="note"><a href="${url}" download="${esc(name)}" id="again">Save the file again</a></p>`;
+        }
         if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
           $('#after').insertAdjacentHTML('afterbegin','<button type="button" class="btn light" id="share">Share or save to Photos</button>');
-          $('#share').onclick=()=>navigator.share({files:[file]}).catch(()=>{});}
+          $('#share').onclick=()=>navigator.share({files:[file]}).then(inApp?owned:null).catch(()=>{});}
         window.AF.last={blob:out.blob,name,duration:out.duration,sound:out.sound};
-        downloaded=true;store.set('af_dl:'+v.id,1);
-        await loadMe().catch(()=>{});if(!on())return;paintUp();
-        /* show the top of the offer, but keep the saved file's message in view */
-        const up=$('#upgrade');if(up)setTimeout(()=>{const y=up.getBoundingClientRect().top;if(y>innerHeight*.7)scrollBy({top:y-innerHeight*.55,behavior:calm.matches?'auto':'smooth'})},400);
+        if(!inApp)await owned();
       }
-    }catch(e){console.error(e);if(on()){saved.className='status err';saved.textContent='This browser could not make the video file. Your video is saved: open this page in the latest Chrome or Safari and press Download. Help: '+HELP}}
+    }catch(e){console.error(e);if(on()){saved.className='status err';saved.textContent=inApp?'Not saved to your phone yet.':'This browser could not make the video file. Your video is saved: open this page in the latest Chrome or Safari and press Download. Help: '+HELP}}
     finally{exporting=null;if(on()){btn.disabled=false;$('#progress').hidden=true;player.busy(false)}}
   };
   $('#swapstory').onclick=async()=>{

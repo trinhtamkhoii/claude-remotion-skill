@@ -1,11 +1,14 @@
 (function(){
 "use strict";
 const $=s=>document.querySelector(s);
-const {OPENINGS,openingOf,STORIES,TEMPLATES,storyBrand,lookOf,hookFor,openTile,api,readLink,brandFrom,normalise,host,demo}=window.AFC;
+const {OPENINGS,openingOf,STORIES,TEMPLATES,storyBrand,lookOf,hookFor,openTile,api,readLink,brandFrom,normalise,host,demo,inApp,outNote}=window.AFC;
 const player=window.AFFilm.player($('#view'),{playButton:$('#play'),soundButton:$('#sound')});
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 let brand=demo(),link='',reqId=0,shown=0,tale=TEMPLATES.includes('story-mess')?'story-mess':TEMPLATES[0];
 const smooth=()=>calm.matches?'auto':'smooth';
+/* came from a reel: answer its "comment FREE" */
+if(['ig','igl','igp','fb','yt'].includes(new URLSearchParams(location.search).get('s')))$('#hook').hidden=false;
+if(inApp)$('#out').innerHTML=outNote(location.href);
 /* the gallery: one key per style, in the order shown. Words for openings and stories are in common.js, where a story is also switched on. */
 const GALLERY=['open:button','story-mess','open:drop','open:marbles','story-button','open:domino','open:wheel','story-feature','open:wall','3d','2d'];
 const MOTION={'3d':{name:'3D motion',line:'Your page, filmed in 3D',tags:'3d'},'2d':{name:'2D motion',line:'Your page, in crisp 2D',tags:'2d'}};
@@ -32,6 +35,7 @@ const goal=()=>document.querySelector('input[name=goal]:checked').value;
 function say(text,bad){const s=$('#status');s.textContent=text;s.classList.toggle('err',!!bad)}
 function cta(){
   const o=lookOf(style()),q={url:link,style:o.style,goal:goal()};if(o.opening)q.opening=o.opening;$('#get').href='/create?'+new URLSearchParams(q);
+  const c=$('.copylink');if(c&&link)c.dataset.url=$('#get').href; /* the other browser starts from their choice */
 }
 async function show(keepTime){
   const o=lookOf(style()),my=++shown,b=o.style==='2d'?await storyOf(brand,tale):brand;if(my!==shown)return;

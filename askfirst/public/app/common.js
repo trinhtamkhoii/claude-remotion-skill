@@ -131,5 +131,11 @@ function demoLogo(){const c=document.createElement('canvas');c.width=c.height=40
 const demo=()=>({name:'Tidepad',domain:'tidepad.example',headline:'Notes that sort themselves',description:'Drop anything in. Find it when you need it.',colors:['#6c4cff','#ff7a59'],logo:demoLogo(),image:null,
   lines:['Notes that sort themselves','Drop anything in. Find it when you need it.','Try Tidepad today']});
 
-window.AFC={STYLES,styleOf,OPENINGS,openingOf,lookOf,labelOf,hookFor,openTile,STORIES,TEMPLATES,templateOf,storyBrand,GOALS,esc,api,readLink,brandFrom,normalise,host,hostOf,short,demo};
+/* Instagram and Facebook open links in their own browser, which usually cannot save a file */
+const inApp=/Instagram|FBAN|FBAV/.test(navigator.userAgent);
+const outNote=(url,more='')=>`<div class="outnote" role="note"><p>To save your video, open this page in your browser: tap ••• then Open in external browser.${more}</p><button type="button" class="btn light copylink" data-url="${esc(url)}">Copy link</button></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('.copylink');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.url);b.textContent='Link copied'}
+  catch(x){const i=document.createElement('input');i.readOnly=true;i.value=b.dataset.url;i.setAttribute('aria-label','Link to copy');b.replaceWith(i);i.select()}});
+window.AFC={inApp,outNote,STYLES,styleOf,OPENINGS,openingOf,lookOf,labelOf,hookFor,openTile,STORIES,TEMPLATES,templateOf,storyBrand,GOALS,esc,api,readLink,brandFrom,normalise,host,hostOf,short,demo};
 })();

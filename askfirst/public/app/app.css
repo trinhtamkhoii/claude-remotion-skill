@@ -10,7 +10,7 @@ a{color:var(--ink)}
 .test{font-size:12px;font-weight:800;background:var(--warn);color:var(--ink);border-radius:20px;padding:4px 10px;white-space:nowrap}
 h1{font-size:32px;line-height:1.08;letter-spacing:-1.1px;margin:10px 0 8px;text-wrap:balance}h1 em{font-style:normal;color:var(--accent)}
 h2{font-size:24px;letter-spacing:-.5px;line-height:1.2;margin:0 0 10px;text-wrap:balance}h3{margin:0 0 4px;font-size:17px}
-.sub{margin:0 0 12px;color:var(--mute);font-size:16px}
+.sub{margin:0 0 12px;color:var(--mute);font-size:16px}.sub.hook{color:var(--ink);font-weight:800}
 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .field{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--mute);border-radius:16px;padding:0 14px;border:2px solid var(--edge);box-shadow:var(--shadow)}
 .field:focus-within{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,45,85,.25)}
@@ -25,6 +25,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}.note:empty{display:none}.center{text-align:center}
 
 .note a{padding:14px 0}
+.outnote{margin-top:12px;padding:10px 12px;border:2px solid var(--pink);border-radius:16px;background:var(--tint)}.authside .outnote{margin:0 0 12px}.outnote p{margin:0;font-size:15px;font-weight:700}.outnote .btn{min-height:44px;margin-top:8px;font-size:16px}.outnote input{width:100%;min-height:44px;margin-top:8px;font:inherit;font-size:16px}
 
 /* the video */
 .stage{width:100%;margin:0 auto;max-width:clamp(220px,calc((100svh - 342px)*9/16),340px)}
