@@ -6,7 +6,7 @@ import { STYLES, conceptName, readIdea, type Brief, type Idea, type Style } from
 import { LIMIT, planOf, usedKey } from "@/lib/svPlan";
 
 /** step: 1 order received, 2 animating, 3 final check, 4 ready */
-export type Order = Brief & { id: string; uid: string; email: string; created: number; idea: Idea; note: string; step: number; video?: string };
+export type Order = Brief & { id: string; uid: string; email: string; created: number; due: number; idea: Idea; note: string; step: number; video?: string };
 export const DONE = 4;
 const ALL = () => K("orders");
 const mine = (uid: string) => K(`orders:${uid}`);
@@ -15,7 +15,6 @@ const key = (id: string) => K(`order:${id}`);
 export function readBrief(b: Record<string, unknown>): Brief {
   const { url } = siteUrl(b.url);
   const about = text(b.about, 300);
-  if (!about) throw new Fail(400, "no_about", "Tell us what the video is about.");
   if (typeof b.style !== "string" || !Object.hasOwn(STYLES, b.style)) throw new Fail(400, "bad_style", "Pick a style.");
   const concept = text(b.concept, 20);
   if (!conceptName(concept)) throw new Fail(400, "bad_concept", "Pick a concept.");
@@ -24,7 +23,7 @@ export function readBrief(b: Record<string, unknown>): Brief {
 
 /** What customers see of their own order. */
 export const viewOrder = (o: Order) => ({
-  id: o.id, created: o.created, url: o.url, about: o.about, style: o.style, concept: conceptName(o.concept) || "", idea: o.idea, step: o.step, video: o.video,
+  id: o.id, created: o.created, due: o.due, url: o.url, about: o.about, style: o.style, concept: conceptName(o.concept) || "", idea: o.idea, step: o.step, video: o.video,
 });
 
 async function read(list: string): Promise<Order[]> {
@@ -67,12 +66,20 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
       }
     } else {
       if (!(await freeLeft(user.id))) throw new Fail(402, "need_plan", "Your free video is used. Get 10 a month to order more.");
-      if ((await bump(K(`orderip:${ipHash(req)}:${day()}`), 172800)) > 3) throw slow("Too many free orders from this network today. Try again tomorrow.");
-      if ((await bump(K(`orderfree:${day()}`), 172800)) > 20) throw slow("Today's free videos are all taken. Try again tomorrow.");
-      if (!(await r.set(K(`ordersite:${siteOf(brief.url)}`), id, { nx: true }))) throw new Fail(402, "need_plan", "This website has already had its free video.");
+      const site = K(`ordersite:${siteOf(brief.url)}`);
+      if (!(await r.set(site, id, { nx: true }))) throw new Fail(402, "need_plan", "This website has already had its free video.");
+      const full = (await bump(K(`orderip:${ipHash(req)}:${day()}`), 172800)) > 3 ? "Too many free orders from this network today. Try again tomorrow."
+        : (await bump(K(`orderfree:${day()}`), 172800)) > 20 ? "Today's free videos are all taken. Try again tomorrow." : "";
+      if (full) {
+        await r.del(site);
+        throw slow(full);
+      }
       await r.set(K(`freeorder:${user.id}`), id);
     }
-    const o: Order = { ...brief, id, uid: user.id, email: user.email, created: Date.now(), idea, note: text(b.note, 300), step: 1 };
+    const now = Date.now();
+    const waiting = (await allOrders()).filter((x) => x.step < DONE).length; // we finish about 5 a day
+    const due = now + (3 + Math.floor(waiting / 5)) * 86400000;
+    const o: Order = { ...brief, id, uid: user.id, email: user.email, created: now, due, idea, note: text(b.note, 300), step: 1 };
     await r.set(key(id), o);
     await r.lpush(mine(user.id), id);
     await r.lpush(ALL(), id);
