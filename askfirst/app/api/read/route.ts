@@ -1,5 +1,5 @@
-// GET /api/read?url=...  The reading itself lives in lib/reader.ts.
-import { ReadError, readSite } from "@/lib/reader";
+// GET /api/read?url=... (their site) or ?link=...&link=... (their social pages). The reading itself lives in lib/reader.ts.
+import { ReadError, readLinks, readSite } from "@/lib/reader";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +31,9 @@ export async function GET(req: Request) {
   const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   if (!allowed(ip)) return reply(429, { error: "Too many tries. Wait a minute and try again." });
   try {
-    return reply(200, await readSite(new URL(req.url).searchParams.get("url") ?? ""));
+    const q = new URL(req.url).searchParams;
+    if (q.has("link")) return reply(200, { links: await readLinks(q.getAll("link")) });
+    return reply(200, await readSite(q.get("url") ?? ""));
   } catch (e) {
     if (e instanceof ReadError) return reply(e.status, { error: e.message });
     return reply(502, { error: "We couldn't read that website." });
