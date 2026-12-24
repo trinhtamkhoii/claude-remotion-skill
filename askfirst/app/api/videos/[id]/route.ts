@@ -29,12 +29,24 @@ export async function PATCH(req: Request, ctx: Ctx) {
     const video = await locked(id, async () => {
       const v = await getVideo(user.id, id);
       if (v.pending || v.status === "rendering") throw busy();
+      // Picking another story option costs nothing: same video, no new Claude call. Edits stay with their option.
+      if (body.option !== undefined) {
+        const n = body.option;
+        const options = v.options || [];
+        if (typeof n !== "number" || !Number.isInteger(n) || !options[n]) throw new Fail(400, "bad_option", "Pick one of the stories.");
+        if (n !== (v.choice || 0)) {
+          if (v.story) options[v.choice || 0] = { script: v.script, story: v.story };
+          v.choice = n;
+          v.script = options[n].script;
+          v.story = options[n].story;
+        }
+      }
       const next: Script = { ...v.script };
       for (const k of FIELDS) {
         const value = edits[k];
         if (typeof value === "string") next[k] = value.slice(0, 900);
       }
-      v.script = cleanScript(next);
+      if (Object.keys(edits).length) v.script = cleanScript(next);
       await save(v);
       return v;
     });
