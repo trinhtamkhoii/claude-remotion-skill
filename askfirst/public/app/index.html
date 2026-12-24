@@ -3,132 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#faf9f7">
-<title>AskFirst: marketing videos for SaaS. Paste your link, first one free</title>
-<meta name="description" content="Marketing videos for SaaS companies: ads and organic posts made from your own site. First video free, then US$99 a month for 10.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/app/site.css">
+<title>AskFirst: animated videos for SaaS from proven viral concepts</title>
+<meta name="description" content="Animated short videos for SaaS companies. Pick a style, pick a proven viral concept, and our studio makes it. First video free, then US$99 a month for 10.">
 <link rel="canonical" href="https://askfirst.now/">
-<meta property="og:title" content="Paste your SaaS link, get a marketing video">
-<meta property="og:description" content="First video free. US$99 a month for 10.">
+<meta property="og:title" content="Proven viral concepts, animated for your SaaS">
+<meta property="og:description" content="Pick a style. Pick a concept. We make the video. First one free.">
 <meta property="og:url" content="https://askfirst.now/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://askfirst.now/app/media/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff2d55'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='bold' text-anchor='middle' fill='white'%3EA%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/app/theme.css">
-<link rel="stylesheet" href="/app/app.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="/"><span class="logo" aria-hidden="true">A</span>AskFirst</a><span class="test" id="test" hidden>Test mode</span><a class="nav" href="#price">Pricing</a><a class="nav" href="/login" id="account">Log in</a></header>
-<main class="home">
-  <div class="hero">
-    <section class="intro">
-      <h1>Paste your SaaS link. <br><em>Get a marketing video.</em></h1>
-      <p class="sub hook" id="hook" hidden>Commented FREE? Paste your link. Your first video is free.</p>
-      <p class="sub">Ads and organic posts made from your own site. <b>First video free, no card.</b> Then US$99 a month for 10.</p>
-      <form id="form" novalidate>
-        <label for="url" class="sr">Your SaaS website link</label>
-        <div class="field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
-          <input id="url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="yourapp.com" aria-describedby="status">
-        </div>
-        <button class="btn" id="go" type="submit">Make my video</button>
-      </form>
-      <p id="status" class="status" role="status" aria-live="polite"></p>
-      <div id="out"></div>
-    </section>
-    <div class="heroreel" aria-hidden="true"><video muted loop playsinline preload="none" data-src="/app/media/open-drop.mp4" poster="/app/media/open-drop.jpg"></video><video muted loop playsinline preload="none" data-src="/app/media/open-button.mp4" poster="/app/media/open-button.jpg"></video><video muted loop playsinline preload="none" data-src="/app/media/open-marbles.mp4" poster="/app/media/open-marbles.jpg"></video></div>
-    <section class="stage" aria-label="Video preview" hidden>
-    <div class="screen"><canvas id="view" width="540" height="960" role="img" aria-label="Video preview"></canvas>
-      <span class="badge" id="badge">Demo: invented app</span>
-      <div class="ctrl">
-        <button type="button" class="icon play" id="play" aria-label="Pause video"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><path d="M8 5v14M16 5v14"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M7 4.5v15l12-7.5z"/></svg></button>
-        <button type="button" class="icon sound" id="sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-off"><path d="M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-on"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
-      </div>
-    </div>
-    </section>
-    <section class="pick" id="pick" hidden aria-label="Choose your video">
-      <fieldset><legend>Pick your style</legend><div class="tiles" id="styles"></div></fieldset>
-      <fieldset><legend class="sr">What is it for?</legend><div class="seg"><label><input type="radio" name="goal" value="ad" checked><span>Ad</span></label><label><input type="radio" name="goal" value="organic"><span>Organic post</span></label></div></fieldset>
-      <a class="btn" id="get" href="/create">Get this video free</a>
-      <p class="note center" id="free">No card. Want more? US$99 a month for 10.</p>
-      <p class="note center">The words are samples. After you sign up, AI writes yours and you can edit every line.</p>
-    </section>
-  </div>
-
-  <section class="block" id="openings" aria-labelledby="open-h">
-    <h2 id="open-h">Styles made to stop the scroll</h2>
-    <p class="sub">Inspired by formats that already get millions of views, like marble runs, dominoes and little characters. The tool draws yours with your colours, your logo and your words.</p>
-    <div class="filters" role="group" aria-label="Filter by style"><button type="button" aria-pressed="true" data-f="">All</button><button type="button" aria-pressed="false" data-f="3d">3D</button><button type="button" aria-pressed="false" data-f="2d">2D</button><button type="button" aria-pressed="false" data-f="char">Characters</button><button type="button" aria-pressed="false" data-f="calm">Satisfying</button></div>
-    <div class="opens"></div>
-    <p class="note">Every clip here came out of the tool, for invented apps. The millions of views belong to other people’s public videos in these formats, checked 22 December 2026. We can’t promise views for yours.</p>
-  </section>
-
-  <section class="block" id="work" aria-labelledby="work-h">
-    <h2 id="work-h">Made by our studio</h2>
-    <p class="sub">Made by AskFirst. Fictional stories.</p>
-    <div class="wall"><figure class="clip"><button type="button" aria-label="Pause or play: The cancel button"><video muted loop playsinline preload="none" data-src="/app/media/cancel.mp4" data-poster="/app/media/cancel.jpg" aria-hidden="true"></video></button><figcaption><b>The cancel button</b></figcaption></figure><figure class="clip"><button type="button" aria-label="Pause or play: The lonely button"><video muted loop playsinline preload="none" data-src="/app/media/lonely.mp4" data-poster="/app/media/lonely.jpg" aria-hidden="true"></video></button><figcaption><b>The lonely button</b></figcaption></figure><figure class="clip"><button type="button" aria-label="Pause or play: 3 fixes for a founder"><video muted loop playsinline preload="none" data-src="/app/media/fixes.mp4" data-poster="/app/media/fixes.jpg" aria-hidden="true"></video></button><figcaption><b>3 fixes for a founder</b></figcaption></figure><figure class="clip"><button type="button" aria-label="Pause or play: Inside a loading spinner"><video muted loop playsinline preload="none" data-src="/app/media/spinner.mp4" data-poster="/app/media/spinner.jpg" aria-hidden="true"></video></button><figcaption><b>Inside a loading spinner</b></figcaption></figure><figure class="clip"><button type="button" aria-label="Pause or play: App screen films"><video muted loop playsinline preload="none" data-src="/app/media/styles.mp4" data-poster="/app/media/styles.jpg" aria-hidden="true"></video></button><figcaption><b>App screen films</b></figcaption></figure><figure class="clip"><button type="button" aria-label="Pause or play: Raise the price"><video muted loop playsinline preload="none" data-src="/app/media/price.mp4" data-poster="/app/media/price.jpg" aria-hidden="true"></video></button><figcaption><b>Raise the price</b></figcaption></figure></div>
-    <p class="note">These six were made by our team. The self-serve tool does not make them; it makes the styles above.</p>
-  </section>
-
-  <section class="block" aria-labelledby="goal-h">
-    <h2 id="goal-h">Pick what you need to show</h2>
-    <div class="goals"><button type="button" class="goal" data-goal="ad" data-name="Launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 2 6 6 5 11l-3 3h-4l-3-3C6 9 8 5 12 3zM12 9v2M8 17l-2 4M16 17l2 4"/></svg><b>Launch</b><small>Announce a new product or version</small></button><button type="button" class="goal" data-goal="organic" data-name="New feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><b>New feature</b><small>Show one thing you just shipped</small></button><button type="button" class="goal" data-goal="organic" data-name="Onboarding"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6M5 4v16"/></svg><b>Onboarding</b><small>Show new users the first step</small></button><button type="button" class="goal" data-goal="ad" data-name="Ad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 5V5l-8 5zM19 9a4 4 0 0 1 0 6"/></svg><b>Ad</b><small>A short vertical ad for paid social</small></button><button type="button" class="goal" data-goal="organic" data-name="Changelog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b>Changelog</b><small>Turn release notes into a post</small></button></div>
-  </section>
-
-  <section class="block" aria-labelledby="how-h">
-    <h2 id="how-h">How it works</h2>
-    <div class="how">
-      <figure class="demo"><button type="button" aria-label="Pause or play the screen recording"><video muted loop playsinline preload="none" data-src="/app/media/how.mp4" data-poster="/app/media/how.jpg" aria-hidden="true"></video></button><figcaption><small>Screen recording of the tool with an invented app</small></figcaption></figure>
-      <ol class="steps">
-        <li><h3>Paste your link</h3><p>We read your public page: name, colours, logo and what you say you do. You see a moving preview, no account needed.</p></li>
-        <li><h3>Pick a style, check the words</h3><p>AI writes a short script. Change any line.</p></li>
-        <li><h3>Download and post</h3><p>A vertical 1080×1920 MP4 with sound, plus a ready caption.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="block" id="price" aria-labelledby="price-h">
-    <h2 id="price-h">Two ways to work with us</h2>
-    <div class="two">
-      <div class="card">
-        <h3>Make them yourself</h3>
-        <p class="price">US$99 <small>a month</small></p>
-        <ul class="ticks">
-          <li>10 videos a month, each as an ad or an organic post</li>
-          <li>Story animations, 3D openings and 3D motion, in your colours, logo and words</li>
-          <li>Script and caption for each, every line editable</li>
-          <li>Vertical MP4 for Reels, Shorts, Stories and TikTok</li>
-        </ul>
-        <a class="btn" href="#url" id="try">Make my free video</a>
-        <p class="note">First video free. Renews monthly until you cancel. Cancel any time. Unused videos don’t carry over. Not happy with your first month? Email us and we refund it in full.</p>
-      </div>
-      <div class="panel dfy">
-        <h3>We run your content for you</h3>
-        <p>For teams with no time to post.</p>
-        <ul class="ticks">
-          <li>We study your brand and your product</li>
-          <li>We bring your mascot to life in 2D or 3D</li>
-          <li>We post your videos and reply to comments</li>
-        </ul>
-        <a class="btn light" href="mailto:askfirsthelp@gmail.com?subject=3%20free%20ideas%20for%20our%20brand&amp;body=Our%20website%3A%20">Get 3 free ideas</a>
-        <p class="note center">or <a href="https://ig.me/m/askfirst.now" rel="noopener">DM @askfirst.now</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="block narrow" aria-labelledby="faq-h">
-    <h2 id="faq-h">Questions</h2>
-    <details><summary>Is the first video really free?</summary><p>Yes. One free video per account, no card. You can download it and post it.</p></details><details><summary>What do I get?</summary><p>A vertical video with sound. A story animation is 9 seconds: a little character acts out a short story about your product. With a 3D opening it is 14 seconds: the 5 second opening, then a 9 second film of your product with your name, logo, page and words. On its own, 2D or 3D motion is 9 seconds. Everything is drawn by our own software, so your logo and text stay exact.</p></details><details><summary>Can I change the words?</summary><p>Yes, every line on screen and the caption. Change them any time and download again. It does not use another video.</p></details><details><summary>Can I run them as ads?</summary><p>Yes. The finished video is yours to post or to run as an ad. Check the claims in it are true for your product and that it follows the rules of the platform you use.</p></details><details><summary>How do I cancel?</summary><p>On your account page, press Cancel plan. You keep your plan until the end of the month you paid for and you are not charged again.</p></details><details><summary>What if I am not happy?</summary><p>Not happy with your first month? Email us and we refund it in full.</p></details><details><summary>What if my site cannot be read?</summary><p>The preview still plays with your domain name. You can edit every line after you sign up, so the video says what you want.</p></details><details><summary>Who makes the videos on this page?</summary><p>AskFirst does. The styles came straight out of the tool. The ones under “Made by our studio” were made by our team. All stories, apps and numbers in them are invented.</p></details><details><summary>Will it get me views or sales?</summary><p>We can’t promise that. You get a finished video to post or run; results depend on your product, audience and offer.</p></details>
+<header class="top"><a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">AskFirst</a><span class="test" id="test" hidden>Test</span><a class="nav" href="#price">Pricing</a><a class="nav" id="account" href="/login">Log in</a></header>
+<main>
+  <h1>Proven viral concepts, animated for your SaaS.</h1>
+  <p class="sub"><b id="hook" hidden>Commented FREE? You’re in the right place. </b>Pick a style and a concept. AI writes 3 ideas about your product. Our studio animates the one you like. <b>First video free, no card.</b></p>
+  <form id="form" novalidate>
+    <label class="f">Your website<input class="in" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourapp.com"></label>
+    <label class="f">What is the video about?<input class="in" name="about" type="text" maxlength="300" placeholder="Our new invoice reminders"></label>
+    <fieldset><legend>Pick a style</legend><div class="styles">
+      <label class="style"><input type="radio" name="style_" value="2d" checked><video muted loop playsinline preload="none" poster="/app/media/story-mess.jpg" data-src="/app/media/story-mess.mp4" aria-hidden="true"></video>2D story</label>
+      <label class="style"><input type="radio" name="style_" value="3d"><video muted loop playsinline preload="none" poster="/app/media/spinner.jpg" data-src="/app/media/spinner.mp4" aria-hidden="true"></video>3D characters</label>
+      <label class="style"><input type="radio" name="style_" value="loop"><video muted loop playsinline preload="none" poster="/app/media/open-marbles.jpg" data-src="/app/media/open-marbles.mp4" aria-hidden="true"></video>3D satisfying</label>
+      <label class="style"><input type="radio" name="style_" value="app"><video muted loop playsinline preload="none" poster="/app/media/tool3d.jpg" data-src="/app/media/tool3d.mp4" aria-hidden="true"></video>Your app in 3D</label>
+    </div></fieldset>
+    <fieldset id="concept"><legend>Pick a concept</legend>
+      <div class="seg"><label><input type="radio" name="kind" value="proven" checked><span>Proven viral</span></label><label><input type="radio" name="kind" value="own"><span>Made only for you</span></label></div>
+      <div id="proven"><p class="err" id="cerr" role="alert"></p><p class="say">50 videos that passed 1 million views. Pick one and we make your own version of its idea.</p>
+        <div class="chips" id="chips" role="group" aria-label="Kind of concept"></div>
+        <ul class="rail" id="rail"></ul>
+        <p class="note">These videos belong to their creators and play from YouTube. We never copy footage. Views checked 25 Dec 2026; yours will differ.</p></div>
+      <p class="say" id="own" hidden>Three ideas that could only be yours: your mascot, your screens, your customers’ everyday moment.</p>
+    </fieldset>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" id="go">Get my 3 ideas</button>
+    <p class="note">Free, no account needed. AI reads your public website to write them.</p>
+  </form>
+  <div id="ideas" aria-live="polite"></div>
+  <section class="price" id="price"><strong>US$99</strong> a month
+    <p>10 videos a month, made by our studio, with voice-over and sound. Your first video is free. Cancel any time. Full refund if you don’t like your first month.</p></section>
+  <section class="faq">
+    <details><summary>Do I get the video right away?</summary><p>No. You get the ideas in seconds, then our studio animates the one you pick. Your account shows each step.</p></details>
+    <details><summary>Will it go viral?</summary><p>Nobody can promise that. We start from ideas that already worked, and make them about your product.</p></details>
+    <details><summary>Who owns the video?</summary><p>You do. Post it or run it as an ad.</p></details>
   </section>
 </main>
 <footer><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:askfirsthelp@gmail.com">askfirsthelp@gmail.com</a></footer>
-<noscript><p class="sub" style="padding:16px">This page needs JavaScript to draw your video.</p></noscript>
-<script src="/app/engine.js"></script>
-<script src="/app/mp4.js"></script>
-<script src="/app/film.js"></script>
-<script src="/app/common.js"></script>
-<script src="/app/home.js"></script>
+<script type="module" src="/app/home.js"></script>
 </body>
 </html>
