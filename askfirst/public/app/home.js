@@ -12,7 +12,7 @@ const MOTION={'3d':{name:'3D motion',line:'Your page, filmed in 3D',tags:'3d'},'
 function card(k){
   const o=openingOf(k.slice(5)),s=STORIES.find(s=>s.id===k),x=o||s||MOTION[k];if(s&&!s.on||k==='2d'&&TEMPLATES.length)return''; /* with stories on, "2d" is the story animation */
   const media=o?'open-'+o.id:s?k:'tool'+k;
-  return`<figure class="open" data-tags="${x.tags}"><button type="button" class="see" aria-label="Pause or play: ${x.name}"><video muted loop playsinline preload="none" aria-hidden="true" data-src="/app/media/${media}.mp4" data-poster="/app/media/${media}.jpg"></video></button><figcaption><b>${x.name}</b><small>${x.line}</small></figcaption><button type="button" class="use" data-use="${s?'2d':k}"${s?` data-story="${k}"`:''} aria-label="Use this style: ${x.name}">Use this style</button></figure>`;
+  return`<figure class="open" data-tags="${x.tags}"><button type="button" class="see" aria-label="Pause or play: ${x.name}"><video muted loop playsinline preload="none" aria-hidden="true" data-src="/app/media/${media}.mp4" poster="/app/media/${media}.jpg"></video></button><figcaption><b>${x.name}</b><small>${x.line}</small></figcaption><button type="button" class="use" data-use="${s?'2d':k}"${s?` data-story="${k}"`:''} aria-label="Use this style: ${x.name}">Use this style</button></figure>`;
 }
 $('.opens').innerHTML=GALLERY.map(card).join('');
 /* the picker, drawn live in the visitor's own brand. A story gives three versions to choose from after sign-up, so it is one choice here */
@@ -50,7 +50,7 @@ $('#form').onsubmit=async ev=>{
   $('.stage').hidden=false;document.body.classList.add('made');
   player.reading(domain);
   $('#badge').textContent='';$('#pick').hidden=true;$('#go').disabled=true;say('Reading '+domain+'…');
-  $('#url').blur();if(innerWidth<900)$('.stage').scrollIntoView({behavior:smooth(),block:'start'});
+  $('#url').blur();if(innerWidth<700)$('.stage').scrollIntoView({behavior:smooth(),block:'start'});
   const started=performance.now();let data=null,err='';
   try{data=await readLink(u.href)}catch(e){err=e.code==='network'||e.status?e.message:''}
   await new Promise(res=>setTimeout(res,Math.max(0,(calm.matches?0:1500)-(performance.now()-started))));if(id!==reqId)return;
@@ -59,7 +59,7 @@ $('#form').onsubmit=async ev=>{
   await show(false);if(id!==reqId)return;
   $('#go').disabled=false;$('#pick').hidden=false;
   if(data)say('');else say((err?err+' ':'We could not read that link. ')+'You can still make the video and type your own words.',true);
-  if(innerWidth<900)setTimeout(()=>$('.stage').scrollIntoView({behavior:smooth(),block:'start'}),60);
+  if(innerWidth<700)setTimeout(()=>$('.stage').scrollIntoView({behavior:smooth(),block:'start'}),60);
 };
 const toLink=()=>{scrollTo({top:0,behavior:smooth()});$('#url').focus({preventScroll:true})};
 /* "Use this style" under a demo: pick it, then ask for the link or show it at once */
@@ -79,15 +79,15 @@ api('/api/me').then(me=>{$('#test').hidden=!me.test;
   if(me.freeLeft===0||(me.plan&&me.plan.active)){$('#get').textContent='Make this video';$('#free').textContent='You will see it on your account.'}}}).catch(()=>{});
 window.AF={player,get brand(){return brand},show(t){player.show(t)}};
 
-/* moving work: the still loads when it shows, the clip only once half of it is on screen; it stops when it leaves */
+/* moving work: the still is there before you reach it, the clip loads only once half of it is on screen; it stops when it leaves */
+const still=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const v=e.target;if(!v.poster)v.poster=v.dataset.poster;still.unobserve(v)}}),{rootMargin:'800px 0px'});
 const near=new IntersectionObserver(es=>es.forEach(e=>{
   const v=e.target;v.seen=e.isIntersecting;
   if(!v.seen){v.pause();return}
-  if(!v.poster)v.poster=v.dataset.poster;
   if(e.intersectionRatio>=.5&&!calm.matches&&!v.held)play(v);
 }),{threshold:[.01,.5]});
 function play(v){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}
-document.querySelectorAll('video[data-src]').forEach(v=>{v.muted=true;near.observe(v)});
+document.querySelectorAll('video[data-src]').forEach(v=>{v.muted=true;still.observe(v);near.observe(v)});
 /* tap to pause or play (and the only way to start one when motion is reduced) */
 document.querySelectorAll('.clip button,.demo button,.see').forEach(b=>b.onclick=()=>{const v=b.firstElementChild;v.held=!v.paused;v.held?v.pause():play(v)});
 $('.filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;

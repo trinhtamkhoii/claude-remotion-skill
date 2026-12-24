@@ -501,7 +501,7 @@ async function videoView(id,known,autoRender){
   /* on a phone the video stays pinned above the words being edited */
   edit.ontoggle=()=>{grid.classList.toggle('editing',edit.open);if(!edit.open)return;
     app.querySelectorAll('textarea.one').forEach(grow);
-    if(innerWidth<900&&v.status==='ready')scrollTo({top:scrollY+edit.getBoundingClientRect().top-$('.stage').offsetHeight-12,behavior:calm.matches?'auto':'smooth'})};
+    if(innerWidth<700&&v.status==='ready')scrollTo({top:scrollY+edit.getBoundingClientRect().top-$('.stage').offsetHeight-12,behavior:calm.matches?'auto':'smooth'})};
   const fix=$('#fixwords');if(fix)fix.onclick=()=>{edit.open=true;$('#s-hook').focus({preventScroll:true})};
   const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+el.offsetHeight-el.clientHeight+'px'};
   app.querySelectorAll('textarea.one').forEach(el=>{el.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};el.addEventListener('input',()=>{el.value=el.value.replace(/\n+/g,' ');grow(el)})});

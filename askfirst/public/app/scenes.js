@@ -104,7 +104,7 @@ function button(B){
   const tongue=mesh(new T.CircleGeometry(.2,24),new T.MeshBasicMaterial({color:'#ff6f86'}),smile,0,-.24,.005,false);tongue.scale.y=.6;
   /* arms: a bent tube from shoulder to glove */
   const hand=s=>{const h=group(btn);mesh(box(.5,1.02,.85,.23),WHITE,h);for(let i=0;i<3;i++){const f=mesh(new T.CapsuleGeometry(.14,.52,6,16),WHITE,h,-s*.32,.34-i*.31,.42);f.rotation.z=PI/2}
-    mesh(new T.CapsuleGeometry(.15,.36,6,16),WHITE,h,-s*.2,.62,.12).rotation.z=s*.7;mesh(box(.3,.7,.7,.14),DARK,h,s*.38,0,0);return h};
+    mesh(new T.CapsuleGeometry(.14,.46,6,16),WHITE,h,-s*.3,.45,.24).rotation.z=PI/2;/* thumb folded: never one raised finger */mesh(box(.3,.7,.7,.14),DARK,h,s*.38,0,0);return h};
   const arms=[-1,1].map(s=>({s,tube:mesh(new T.BufferGeometry(),DARK,btn),h:hand(s)}));
   const arm=(a,hp,rz,bend)=>{const s=a.s,A=V(s*2,-.1,0),end=hp.clone().add(V(s*.42,0,0).applyAxisAngle(V(0,0,1),rz)),mid=V((A.x+hp.x)/2+s*bend,(A.y+hp.y)/2-.25,.25);
     a.tube.geometry.dispose();a.tube.geometry=new T.TubeGeometry(new T.CatmullRomCurve3([A,mid,end]),28,.23,14);a.h.position.copy(hp);a.h.rotation.z=rz};
