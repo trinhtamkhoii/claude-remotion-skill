@@ -2,7 +2,7 @@
 
 /** 5 s openings drawn in the browser (public/app/scenes.js); the words tell the script writer what is on screen. */
 export const OPENINGS: Record<string, string> = {
-  button: "a button character with a face begs a cursor to click it, the cursor nearly leaves, then it gets clicked and celebrates",
+  button: "the product's app icon, with eyes and a climbing unread badge, gets passed over on a home screen, grabs the cursor, gets opened and its page springs out",
   drop: "a crowd of nervous grey blocks is flattened by a giant block with the product's logo",
   marbles: "hundreds of marbles pour in and land as the product's logo",
   domino: "a chain of dominoes, each bigger than the last, ends with a giant one showing the product's page",
@@ -11,7 +11,7 @@ export const OPENINGS: Record<string, string> = {
 };
 
 /** 9 s story templates drawn in the browser (public/app/templates/). Ids must match AFTemplates.add(). */
-export const TEMPLATES = ["story-button", "story-mess", "story-feature"] as const;
+export const TEMPLATES = ["story-mess", "story-feature"] as const;
 export type Template = (typeof TEMPLATES)[number];
 export const MOODS = ["worried", "stubborn", "tired", "hopeful", "smug"] as const;
 export type Mood = (typeof MOODS)[number];
@@ -46,13 +46,12 @@ Rules for every story:
 10. Set allowed to false and return no options if the site is adult content, a scam, gambling, hateful, illegal, or promises easy money.
 
 Story templates (pick the one whose picture fits this product's pain):
-- story-button: the call-to-action is a button character that grabs the cursor and will not give it up: tug of war (hook), it escapes and is caught (line1), puppy eyes (line2), the click (cta). Fits products where one click starts the value: sign up, try, generate, book.
 - story-mess: a mess rains down on a person (hook) until the app, a character, drops in (line1) and clears it in one sweep (line2). Fits products that remove clutter, chasing, repeat work or chaos.
 - story-feature: one feature climbs out of the app as a character (hook), loose pieces fly about (line1), one snap and they are in order (line2). Fits products whose best argument is seeing it work. The pieces drawn follow your words (messages or email, calendar or booking, documents or invoices, charts or reports, search), so say which in the hook or a line.
 
 Openings (a 5 second 3D start; suggest the one that fits): ${Object.entries(OPENINGS).map(([id, what]) => `${id} = ${what}`).join("; ")}.
 
-Return ${OPTIONS} options for the customer to choose from. They must be different stories, not rewordings: a different template each, and a different pain or joke. Put the strongest first.
+Return ${OPTIONS} options for the customer to choose from. They must be different stories, not rewordings: use both templates, and give each option a different pain or joke. Put the strongest first.
 Fields of each option:
 - template: one of the template ids.
 - why: one short line the customer sees: who this story is for and why they would pay.

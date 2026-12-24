@@ -102,11 +102,11 @@ export function cleanScript(s: Script): Script {
 /** Test mode (previews and local runs without a key): fixed words, clearly not written by AI. */
 function mock(brand: Brand, ai: boolean): Option[] {
   const hooks = ["Still doing this by hand?", "Not this again", "Watch it do the work"];
-  return TEMPLATES.map((template, i) =>
+  return hooks.map((hook, i) =>
     finish(
       {
-        template, mood: MOODS[i], opening: "button", why: "Test story, not written by AI.", mess: "the busywork", feature: brand.name,
-        voice: `${hooks[i]} Meet ${brand.name}.`, hook: hooks[i], line1: `Meet ${brand.name}`, line2: "Test words, not written by AI",
+        template: TEMPLATES[i % TEMPLATES.length], mood: MOODS[i], opening: "button", why: "Test story, not written by AI.", mess: "the busywork", feature: brand.name,
+        voice: `${hook} Meet ${brand.name}.`, hook, line1: `Meet ${brand.name}`, line2: "Test words, not written by AI",
         cta: "Try it today", caption: `Test caption for ${brand.name}.\n#saas #startup #software`,
         scene: "A tired cartoon worker at a messy desk suddenly smiles as the papers tidy themselves.",
       },
