@@ -3,4 +3,5 @@ Allow: /
 Disallow: /api/
 Disallow: /create
 Disallow: /login
+Disallow: /studio
 Sitemap: https://askfirst.now/sitemap.xml
