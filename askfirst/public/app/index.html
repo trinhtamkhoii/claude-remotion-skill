@@ -21,39 +21,47 @@
 <body>
 <header class="top"><a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">AskFirst</a><span class="test" id="test" hidden>Test</span><a class="nav" href="#price">Pricing</a><a class="nav" id="account" href="/login">Log in</a></header>
 <main>
-  <h1>Proven viral concepts, animated for your SaaS.</h1>
-  <p class="sub"><b id="hook" hidden>Commented FREE? You’re in the right place. </b>Pick a style and a concept. AI writes 3 ideas about your product. Our studio animates the one you like. <b>First video free, no card.</b></p>
+  <h1>Animated videos for your SaaS, built on proven viral concepts.</h1>
+  <p class="sub" id="hook" hidden><b>Came for the free video? You’re in the right place.</b></p>
   <form id="form" novalidate>
-    <label class="f">Your website<input class="in" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourapp.com"></label>
-    <label class="f">What is the video about?<input class="in" name="about" type="text" maxlength="300" placeholder="Our new invoice reminders"></label>
-    <fieldset><legend>Pick a style</legend><div class="styles">
+    <section class="hero">
+      <div class="start"><label class="f">Your website<input class="in" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourapp.com"></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" id="go">Get my 3 free ideas</button><p class="note"><b>First video free.</b> No card, no account to see ideas.</p></div>
+      <figure><button type="button" class="play" id="demo" aria-label="Play our example video with sound"><video muted loop playsinline preload="none" poster="/app/media/uber.jpg" data-src="/app/media/uber.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Made by us. Unofficial concept, not for or by Uber.</figcaption></figure>
+      <ol class="how"><li>Type your website. Pick a style and concept, or let AI choose.</li><li>Get 3 ideas about your product.</li><li>We animate your favorite in about 3 days.</li></ol>
+    </section>
+    <div id="ideas" aria-live="polite"></div>
+    <fieldset><legend>1. Pick a style</legend><div class="styles">
       <label class="style"><input type="radio" name="style_" value="2d" checked><video muted loop playsinline preload="none" poster="/app/media/story-mess.jpg" data-src="/app/media/story-mess.mp4" aria-hidden="true"></video>2D story</label>
       <label class="style"><input type="radio" name="style_" value="3d"><video muted loop playsinline preload="none" poster="/app/media/spinner.jpg" data-src="/app/media/spinner.mp4" aria-hidden="true"></video>3D characters</label>
       <label class="style"><input type="radio" name="style_" value="loop"><video muted loop playsinline preload="none" poster="/app/media/open-marbles.jpg" data-src="/app/media/open-marbles.mp4" aria-hidden="true"></video>3D satisfying</label>
       <label class="style"><input type="radio" name="style_" value="app"><video muted loop playsinline preload="none" poster="/app/media/tool3d.jpg" data-src="/app/media/tool3d.mp4" aria-hidden="true"></video>Your app in 3D</label>
     </div></fieldset>
-    <fieldset id="concept"><legend>Pick a concept</legend>
+    <fieldset id="concept"><legend>2. Pick a concept</legend>
       <div class="seg"><label><input type="radio" name="kind" value="proven" checked><span>Proven viral</span></label><label><input type="radio" name="kind" value="own"><span>Made only for you</span></label></div>
-      <div id="proven"><p class="err" id="cerr" role="alert"></p><p class="say">50 videos that passed 1 million views. Pick one and we make your own version of its idea.</p>
+      <div id="proven"><p class="say">50 videos by other creators that passed 1 million views. Pick one and we make your own version of its idea. <b>Not sure? Skip it and AI picks the best match.</b></p>
         <div class="chips" id="chips" role="group" aria-label="Kind of concept"></div>
         <ul class="rail" id="rail"></ul>
-        <p class="note">These videos belong to their creators and play from YouTube. We never copy footage. Views checked 25 Dec 2026; yours will differ.</p></div>
+        <p class="note">Played from YouTube. Not our work and not our customers; we never copy footage. Views checked 25 Dec 2026.</p></div>
       <p class="say" id="own" hidden>Three ideas that could only be yours: your mascot, your screens, your customers’ everyday moment.</p>
     </fieldset>
-    <p class="err" id="err" role="alert"></p>
-    <button class="btn" id="go">Get my 3 ideas</button>
-    <p class="note">Free, no account needed. AI reads your public website to write them.</p>
+    <fieldset><legend>3. Say what it’s about</legend>
+      <label class="f">What should the video show? (optional)<input class="in" name="about" type="text" maxlength="300" placeholder="Our new invoice reminders"></label>
+    </fieldset>
+    <button class="btn" id="go2">Get my 3 free ideas</button>
   </form>
-  <div id="ideas" aria-live="polite"></div>
-  <section class="price" id="price"><strong>US$99</strong> a month
-    <p>10 videos a month, made by our studio, with voice-over and sound. Your first video is free. Cancel any time. Full refund if you don’t like your first month.</p></section>
+  <section class="price" id="price"><strong>First one free</strong>
+    <p>Then <b>US$99 a month</b> for 10 videos.</p>
+    <ul><li>Voice-over and sound included</li><li>Each video ready in about 3 days</li><li>One free change per video</li><li>Yours to post or run as an ad</li><li>Cancel any time. First month refunded in full if you don’t like it</li></ul>
+    <a class="btn" href="#">Start with my free video</a><p class="note">Unused videos don’t roll over.</p></section>
   <section class="faq">
-    <details><summary>Do I get the video right away?</summary><p>No. You get the ideas in seconds, then our studio animates the one you pick. Your account shows each step.</p></details>
+    <details><summary>Who makes the videos?</summary><p>AskFirst. We animate with AI tools, make each video for one product, and check it before you get it.</p></details>
     <details><summary>Will it go viral?</summary><p>Nobody can promise that. We start from ideas that already worked, and make them about your product.</p></details>
-    <details><summary>Who owns the video?</summary><p>You do. Post it or run it as an ad.</p></details>
+    <details><summary>Is the free one really free?</summary><p>Yes. One per account and website, no card. We make a limited number of free videos each day.</p></details>
   </section>
 </main>
-<footer><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="mailto:askfirsthelp@gmail.com">askfirsthelp@gmail.com</a></footer>
+<footer><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Help</a><a href="mailto:askfirsthelp@gmail.com">askfirsthelp@gmail.com</a></footer>
 <script type="module" src="/app/home.js"></script>
 </body>
 </html>

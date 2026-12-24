@@ -1,5 +1,5 @@
 import{$,esc,api,brief,site,ideaHtml}from'./common.js';
-const form=$('#form'),rail=$('#rail'),out=$('#ideas'),go=$('#go'),err=$('#err');
+const form=$('#form'),rail=$('#rail'),out=$('#ideas'),gos=[$('#go'),$('#go2')],err=$('#err');
 const {families,reels}=await fetch('/app/concepts.json').then(r=>r.json());
 let concept='',playing=null,timer=0;
 
@@ -24,7 +24,7 @@ const settle=()=>{clearTimeout(timer);if(!seen||light)return;timer=setTimeout(()
 rail.addEventListener('scroll',settle,{passive:true});
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;seen?settle():stop()},{threshold:.6}).observe(rail);
 rail.onclick=e=>{const li=e.target.closest('.reel');if(!li)return;
-  if(e.target.closest('.pick'))choose(concept===li.dataset.id?'':li.dataset.id);else if(e.target.closest('.cover'))play(li)};
+  if(e.target.closest('.pick')){choose(concept===li.dataset.id?'':li.dataset.id);rail.scrollTo({left:li.offsetLeft-18,behavior:'smooth'})}else if(e.target.closest('.cover'))play(li)};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();
   for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);
   for(const li of rail.children)li.hidden=!!b.dataset.f&&li.dataset.f!==b.dataset.f;
@@ -36,36 +36,39 @@ function move(){for(const v of clips){if(light||!v.seen||!v.previousElementSibli
 const onScreen=new IntersectionObserver(es=>{for(const e of es)e.target.seen=e.isIntersecting;move()},{threshold:.3});
 clips.forEach(v=>onScreen.observe(v));
 
+/* ---------- our example: moves silently on screen, a tap starts it again with sound ---------- */
+const demo=$('#demo video'),label=$('#demo span');
+if(!light)new IntersectionObserver(([e])=>{if(!e.isIntersecting){demo.pause();return}if(!demo.src)demo.src=demo.dataset.src;demo.play().catch(()=>{})},{threshold:.4}).observe(demo);
+$('#demo').onclick=()=>{if(!demo.src)demo.src=demo.dataset.src;demo.muted=!demo.muted;if(!demo.muted)demo.currentTime=0;demo.play().catch(()=>{});label.textContent=demo.muted?'▶ Sound on':'Sound off'};
+
 /* ---------- the form ---------- */
-function choose(id){concept=id;err.textContent=$('#cerr').textContent='';
+function choose(id){concept=id;err.textContent='';
   for(const b of rail.querySelectorAll('.pick')){const on=b.closest('.reel').dataset.id===id;b.setAttribute('aria-pressed',on);b.textContent=on?'Picked ✓':'Use this concept'}}
 const own=()=>form.kind.value==='own';
 function kind(){$('#proven').hidden=own();$('#own').hidden=!own();if(own())stop()}
 form.addEventListener('change',e=>{if(e.target.name==='kind')kind();else if(e.target.name==='style_')move()});
 form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');err.textContent=''});
-const bad=(el,text)=>{err.textContent=text;if(el){el.setAttribute('aria-invalid','true');el.focus()}};
+const bad=(el,text)=>{err.textContent=text;if(el){el.setAttribute('aria-invalid','true');el.focus()}else err.scrollIntoView({block:'center'})};
+const busy=(on,t)=>{for(const g of gos){g.disabled=on;g.textContent=t}};
 function show(b,ideas){
-  out.innerHTML=ideas.map((i,n)=>`<article class="box">${ideaHtml(i)}<button type="button" class="btn light" data-n="${n}">Make this one</button></article>`).join('');
+  out.innerHTML=ideas.map((i,n)=>`<article class="box">${ideaHtml(i)}<button type="button" class="btn" data-n="${n}">Make this one</button></article>`).join('')+'<p class="note">Not quite it? Pick another style or concept below.</p>';
   out.onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;brief.set({...b,ideas,idea:ideas[x.dataset.n]});location.href='/create'};
 }
 form.onsubmit=async e=>{
-  e.preventDefault();if(go.disabled)return;
+  e.preventDefault();if(gos[0].disabled)return;
   const u=site(form.url.value),about=form.about.value.trim();
   if(!u)return bad(form.url,'Type your website, like yourapp.com.');
-  if(!about)return bad(form.about,'Tell us what the video is about.');
-  if(!own()&&!concept){$('#cerr').textContent='Tap “Use this concept” under a video first.';return $('#concept').scrollIntoView({block:'start'})}
-  const b={url:u.href,about,style:form.style_.value,concept:own()?'own':concept};
-  stop();go.disabled=true;go.textContent='Writing your 3 ideas…';out.innerHTML=`<p class="box wait">Reading ${esc(u.hostname)} and writing your ideas. This can take up to a minute.</p>`;
+  const b={url:u.href,about,style:form.style_.value,concept:own()?'own':concept||'any'};
+  stop();busy(true,'Writing your 3 ideas…');out.innerHTML=`<p class="box wait">Reading ${esc(u.hostname)} and writing your ideas. About 10 seconds.</p>`;out.scrollIntoView({block:'start'});
   try{
     const{ideas}=await api('/api/ideas',b);
     brief.set({...b,ideas});show(b,ideas);
-    go.textContent='Write 3 new ideas';out.scrollIntoView({block:'start'});
-  }catch(x){out.innerHTML='';go.textContent='Get my 3 ideas';bad(null,x.message)}
-  go.disabled=false;
+    busy(false,'Write 3 new ideas');out.scrollIntoView({block:'start'});
+  }catch(x){out.innerHTML='';busy(false,'Get my 3 free ideas');bad(null,x.message)}
 };
 /* back from the order page, or the phone reloaded the tab: everything is still here */
 const was=brief.get();
-if(was){form.url.value=was.url;form.about.value=was.about;form.style_.value=was.style;if(was.concept==='own')form.kind.value='own';else{choose(was.concept);rail.scrollLeft=$('.pick[aria-pressed=true]').closest('.reel').offsetLeft-18}
+if(was){form.url.value=was.url;form.about.value=was.about;form.style_.value=was.style;if(was.concept==='own')form.kind.value='own';else if(was.concept!=='any'){choose(was.concept);rail.scrollLeft=$('.pick[aria-pressed=true]').closest('.reel').offsetLeft-18}
   show(was,was.ideas)}
 kind();
 const s=new URLSearchParams(location.search).get('s');
