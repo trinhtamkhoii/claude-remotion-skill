@@ -17,6 +17,9 @@ export const has = {
   billing: Boolean(process.env.STRIPE_SECRET_KEY),
 };
 
+/** Cartoon, clay, anime and realistic (AI clips on fal.ai). Off at launch; set AI_STYLES=1 to open them. */
+export const AI_STYLES = process.env.AI_STYLES === "1";
+
 export class Fail extends Error {
   constructor(public status: number, public code: string, message: string, public extra: Record<string, unknown> = {}) {
     super(message);

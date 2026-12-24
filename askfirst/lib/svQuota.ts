@@ -68,11 +68,12 @@ export async function reserve(req: Request, uid: string, vid: string, domain: st
   const allMax = Number(process.env.FREE_DAILY_MAX || 200);
   const run = async (mode: "plan" | "free") =>
     (await r.eval(RESERVE, keys, [mode, vid, ai ? "1" : "0", "3", "3", String(aiMax), String(LIMIT), String(allMax)])) as string;
-  if (active && (await run("plan")) === "ok") return;
+  if (active && !active.waiting && (await run("plan")) === "ok") return;
   const res = await run("free");
   if (res === "ok") return;
   if (res === "site_full") throw await needPlan(uid, "Today's free videos are all taken. Try again tomorrow, or get 10 videos a month.");
   if (res === "ai_full") throw await needPlan(uid, "Today's free AI videos are all taken. Pick 2D or 3D motion, or try again tomorrow.");
+  if (active?.waiting) throw await needPlan(uid, "This month's 10 videos open once the renewal payment goes through, usually within a couple of hours.");
   if (active) throw await needPlan(uid, "You've used all 10 videos for this month.");
   if (res === "free_used") throw await needPlan(uid, "You've used your free video.");
   throw await needPlan(uid, res === "ip" ? "No more free videos from this network today." : "This website has already had its free videos.");
@@ -85,3 +86,16 @@ export async function commit(vid: string) {
   await db().del(holdKey(vid));
 }
 export const scriptAllowed = async (uid: string) => (await bump(K(`scripts:${uid}:${day()}`), 172800)) <= 30;
+/** Every free Claude call on the whole site, failed ones too (a failed call gives the video back but still cost money). */
+export const siteScriptAllowed = async () =>
+  (await bump(K(`scripts:all:${day()}`), 172800)) <= Number(process.env.SCRIPT_DAILY_MAX || 600);
+
+// Free users only: a refused or failed Claude call gives the video back, so those have their own small daily limit.
+const failKeys = (req: Request, uid: string) => [K(`fails:${uid}:${day()}`), K(`failip:${ipHash(req)}:${day()}`)];
+export async function mayFail(req: Request, uid: string): Promise<boolean> {
+  const [own, ip] = await Promise.all(failKeys(req, uid).map(async (k) => Number(await db().get(k)) || 0));
+  return own < 5 && ip < 10;
+}
+export async function countFail(req: Request, uid: string) {
+  await Promise.all(failKeys(req, uid).map((k) => bump(k, 172800)));
+}

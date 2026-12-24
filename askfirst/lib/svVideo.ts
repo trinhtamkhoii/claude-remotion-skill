@@ -1,13 +1,16 @@
 /** Video records, the fal (PixVerse) render queue and the clip's copy on Vercel Blob. */
 import { randomBytes } from "crypto";
 import { put } from "@vercel/blob";
-import { ENV, Fail, K, db, has, real } from "@/lib/sv";
+import { AI_STYLES, ENV, Fail, K, MOCK_OK, db, has, real } from "@/lib/sv";
 import { commit, release, reserve } from "@/lib/svQuota";
-import type { Brand, Script } from "@/lib/svScript";
+import { OPENINGS } from "@/lib/svRules";
+import type { Brand, Option, Script, Story } from "@/lib/svScript";
 
 export const STYLES = ["2d", "3d", "cartoon", "clay", "anime", "real"] as const;
 export type Style = (typeof STYLES)[number];
 export const isAI = (s: Style) => s !== "2d" && s !== "3d";
+export const styleOff = () => new Fail(400, "style_off", "That style isn't available yet. Pick 2D or 3D motion.");
+export { OPENINGS };
 const FAL_STYLE: Partial<Record<Style, string>> = { cartoon: "3d_animation", clay: "clay", anime: "anime" };
 export const BLOB_ACCESS = process.env.BLOB_ACCESS === "public" ? ("public" as const) : ("private" as const);
 
@@ -17,8 +20,10 @@ const MAX_CLIP = 60 * 1024 * 1024;
 
 type Job = { statusUrl: string; responseUrl: string; at: number };
 export type Video = {
-  id: string; uid: string; created: number; url: string; style: Style; goal: "ad" | "organic"; brand: Brand; script: Script;
+  id: string; uid: string; created: number; url: string; style: Style; opening?: string; goal: "ad" | "organic"; brand: Brand; script: Script;
   status: "script" | "rendering" | "ready" | "failed"; error?: string;
+  // Missing on videos saved before story options. script/story are the chosen option, with the customer's edits.
+  story?: Story; options?: Option[]; choice?: number;
   pending?: boolean; // the script is still being written
   renders: number; // renders that are running or succeeded (first + 1 redo)
   submits: number; // every render ever sent, to cap cost
@@ -26,10 +31,12 @@ export type Video = {
   job?: Job;
 };
 
-export const rendersLeft = (v: Video) => (isAI(v.style) ? Math.max(0, Math.min(2 - v.renders, 4 - v.submits)) : 0);
+export const rendersLeft = (v: Video) => (AI_STYLES && isAI(v.style) ? Math.max(0, Math.min(2 - v.renders, 4 - v.submits)) : 0);
 export const view = (v: Video) => ({
-  id: v.id, created: v.created, url: v.url, style: v.style, goal: v.goal, brand: v.brand, script: v.script,
+  id: v.id, created: v.created, url: v.url, style: v.style, opening: v.opening, goal: v.goal, brand: v.brand, script: v.script,
   status: v.status, error: v.error, clip: Boolean(v.clip), rendersLeft: rendersLeft(v),
+  story: v.story || null, choice: v.choice || 0,
+  options: (v.options || []).map((o, i) => (i === (v.choice || 0) && v.story ? { script: v.script, story: v.story } : o)),
 });
 
 export const save = (v: Video) => db().set(K(`video:${v.id}`), v);
@@ -82,6 +89,7 @@ const auth = () => ({ Authorization: `Key ${process.env.FAL_KEY}` });
 /** Send one render. Call inside locked(). */
 export async function render(req: Request, v: Video) {
   if (!isAI(v.style)) throw new Fail(400, "no_render", "This style doesn't need a render.");
+  if (!AI_STYLES) throw styleOff();
   if (v.status === "rendering") return;
   if (v.pending) throw new Fail(409, "busy", "The script is still being written.");
   if (!v.script.scene) throw new Fail(409, "no_script", "This one has no script. Start a new video.");
@@ -136,7 +144,7 @@ const FAILED = "The AI clip didn't work. You weren't charged a video. Change the
 
 async function poll(v: Video, job: Job) {
   if (!has.video) {
-    real("video"); // throws in production
+    if (!MOCK_OK) return await failRender(v, FAILED); // no key: give the video back rather than break the list
     if (Date.now() - job.at > 4000) await succeed(v, "mock");
     return;
   }

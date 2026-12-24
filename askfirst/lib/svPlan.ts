@@ -10,11 +10,12 @@ const MONTH = 30 * 86400 * 1000;
 const CS = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 
 type SubRec = { sub: string; mock?: boolean; start?: number; cancel?: boolean };
-export type Plan = { sub: string; active: boolean; start: number; end: number; cancelAtEnd: boolean; invoiceUrl?: string };
+/** waiting = a new month has started but its invoice isn't paid yet, so its 10 videos aren't open. */
+export type Plan = { sub: string; active: boolean; start: number; end: number; cancelAtEnd: boolean; invoiceUrl?: string; waiting?: boolean };
 type Period = { current_period_start?: number; current_period_end?: number };
 type Sub = Period & {
   id: string; status: string; cancel_at_period_end?: boolean; cancel_at?: number | null; items?: { data?: Period[] };
-  latest_invoice?: { hosted_invoice_url?: string | null } | string | null;
+  latest_invoice?: { status?: string | null; hosted_invoice_url?: string | null } | string | null;
 };
 type Session = {
   id: string; mode: string; status?: string; payment_status: string; url?: string | null;
@@ -40,9 +41,12 @@ async function fromRec(rec: SubRec): Promise<Plan | null> {
   const start = item?.current_period_start ?? s.current_period_start ?? 0;
   const end = item?.current_period_end ?? s.current_period_end ?? 0;
   if (active && (!start || !end)) return null;
-  const invoice = typeof s.latest_invoice === "object" ? s.latest_invoice?.hosted_invoice_url : undefined;
+  const last = typeof s.latest_invoice === "object" ? s.latest_invoice : null;
+  const invoice = last?.hosted_invoice_url;
+  // Stripe keeps a renewal invoice in draft for about an hour before charging it, and the plan stays "active".
+  const waiting = active && (last?.status === "draft" || last?.status === "open" || last?.status === "uncollectible");
   return {
-    sub: s.id, active, start: start * 1000, end: end * 1000, cancelAtEnd: Boolean(s.cancel_at_period_end || s.cancel_at),
+    sub: s.id, active, waiting, start: start * 1000, end: end * 1000, cancelAtEnd: Boolean(s.cancel_at_period_end || s.cancel_at),
     invoiceUrl: !active && invoice?.startsWith("https://") ? invoice : undefined,
   };
 }
@@ -65,8 +69,8 @@ export async function planOf(uid: string): Promise<Plan | null> {
   const hit = await r.get<{ p: Plan | null }>(K(`plan:${uid}`));
   if (hit) return hit.p;
   const p = await load(uid);
-  // A failed payment is re-checked soon, so paying the invoice unpauses the plan quickly.
-  await r.set(K(`plan:${uid}`), { p }, { ex: p && !p.active ? 30 : 300 });
+  // An unpaid plan is re-checked soon, so a paid invoice opens it quickly.
+  await r.set(K(`plan:${uid}`), { p }, { ex: p && (!p.active || p.waiting) ? 30 : 300 });
   return p;
 }
 export const forget = (uid: string) => db().del(K(`plan:${uid}`));
@@ -75,9 +79,11 @@ export const usedKey = (p: Plan) => K(`used:${p.sub}:${p.start}`);
 export async function publicPlan(uid: string) {
   const p = await planOf(uid);
   if (!p) return null;
-  const used = Number(await db().get(usedKey(p))) || 0;
+  // While waiting for the payment: nothing left, and the next 10 are due from the day the month started.
+  const used = p.waiting ? LIMIT : Number(await db().get(usedKey(p))) || 0;
   return {
-    active: p.active, used: Math.min(used, LIMIT), limit: LIMIT, renews: new Date(p.end).toISOString(), cancelAtEnd: p.cancelAtEnd,
+    active: p.active, used: Math.min(used, LIMIT), limit: LIMIT, renews: new Date(p.waiting ? p.start : p.end).toISOString(),
+    cancelAtEnd: p.cancelAtEnd,
     invoiceUrl: p.invoiceUrl,
   };
 }
@@ -110,6 +116,7 @@ export async function confirm(user: User, sessionId: string): Promise<"ok" | "no
 const already = () => new Fail(409, "already_subscribed", "You already have a plan. Email askfirsthelp@gmail.com if something looks wrong.");
 
 export async function subscribe(req: Request, user: User): Promise<string> {
+  real("script"); // never sell a plan we can't deliver: throws "not_open" in production without the Claude key
   const origin = originOf(req);
   const live = real("billing");
   const r = db();
