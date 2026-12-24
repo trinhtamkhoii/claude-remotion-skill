@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 /** Start "Continue with Google". */
 export async function GET(req: Request) {
-  if (!config.googleLogin) return NextResponse.redirect(new URL("/?login=unavailable", req.url));
+  if (!config.googleLogin) return NextResponse.redirect(new URL("/create?login=unavailable", req.url));
   const next = safeNext(new URL(req.url).searchParams.get("next"));
   const state = randomBytes(16).toString("base64url");
   // ?next=/create or /login signs in to the video product; anything else keeps the old viewer sign-in.
