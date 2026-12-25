@@ -21,14 +21,19 @@ const light=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.co
 let seen=false;
 const settle=()=>{clearTimeout(timer);if(!seen||light)return;timer=setTimeout(()=>{
   const left=rail.getBoundingClientRect().left,at=[...rail.children].find(li=>!li.hidden&&li.getBoundingClientRect().left>=left-20);if(at)play(at)},600)};
-rail.addEventListener('scroll',settle,{passive:true});
+const arrows=[...document.querySelectorAll('.arrow')];
+const ends=()=>{arrows[0].disabled=rail.scrollLeft<20;arrows[1].disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-20};
+for(const a of arrows)a.onclick=()=>rail.scrollBy({left:a.dataset.d*Math.max(234,rail.clientWidth-234),behavior:'smooth'});
+rail.addEventListener('scroll',()=>{ends();settle()},{passive:true});addEventListener('resize',ends);
+/* with a mouse: the reel you point at plays */
+if(matchMedia('(hover:hover)').matches&&!light)rail.addEventListener('mouseover',e=>{const li=e.target.closest('.reel');if(li&&li!==playing){clearTimeout(timer);timer=setTimeout(()=>play(li),350)}});
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;seen?settle():stop()},{threshold:.6}).observe(rail);
 rail.onclick=e=>{const li=e.target.closest('.reel');if(!li)return;
   if(e.target.closest('.pick')){choose(concept===li.dataset.id?'':li.dataset.id);rail.scrollTo({left:li.offsetLeft-18,behavior:'smooth'})}else if(e.target.closest('.cover'))play(li)};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();
   for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);
   for(const li of rail.children)li.hidden=!!b.dataset.f&&li.dataset.f!==b.dataset.f;
-  rail.scrollLeft=0;settle()};
+  rail.scrollLeft=0;ends();settle()};
 
 /* ---------- only the style you picked moves, and only while on screen ---------- */
 const clips=[...document.querySelectorAll('.style video')];
@@ -70,7 +75,10 @@ form.onsubmit=async e=>{
 const was=brief.get();
 if(was){form.url.value=was.url;form.about.value=was.about;form.style_.value=was.style;if(was.concept==='own')form.kind.value='own';else if(was.concept!=='any'){choose(was.concept);rail.scrollLeft=$('.pick[aria-pressed=true]').closest('.reel').offsetLeft-18}
   show(was,was.ideas)}
-kind();
+kind();ends();
 const s=new URLSearchParams(location.search).get('s');
 if(['ig','igl','igp','fb','yt'].includes(s))$('#hook').hidden=false;
+/* one visit per tab, a plain count. Our own devices open /?team=1 once and are never counted */
+try{if(new URLSearchParams(location.search).has('team'))localStorage.setItem('af_team','1');
+  if(!localStorage.getItem('af_team')&&!sessionStorage.getItem('af_v')){sessionStorage.setItem('af_v','1');navigator.sendBeacon('/api/event',JSON.stringify({e:'visit',s:/^[a-z0-9-]{1,12}$/.test(s||'')?s:'direct'}))}}catch(e){}
 api('/api/me').then(me=>{$('#test').hidden=!me.test;if(me.user)$('#account').textContent='My videos'}).catch(()=>{});
