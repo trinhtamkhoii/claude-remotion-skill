@@ -11,7 +11,7 @@ const flow=makeFlow(box,{
   back:e=>{picking(false);if(!e)return;
     if(e.code==='cant_read'){$('#aboutLabel').textContent='What does your product do?';form.about.placeholder='It reminds clients to pay';bad(form.about,e.message)}else bad(form.url,e.message)}});
 
-const talk=()=>{$('#talk').innerHTML='Rather talk on WhatsApp? '+wa('home',about(site(form.url.value)?.href,form.about.value.trim()))};
+const talk=()=>{$('#talk').innerHTML='Rather WhatsApp? '+wa('home',about(site(form.url.value)?.href,form.about.value.trim()))};
 form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');err.textContent='';talk()});talk();
 form.onsubmit=e=>{e.preventDefault();
   const u=site(form.url.value);
@@ -32,7 +32,10 @@ films.forEach((f,i)=>{const part=f.row?.6:.4;
   new IntersectionObserver(es=>{if(es.at(-1).intersectionRatio<part-.01)stop(f);else if(!light&&quiet()&&!(mouse&&i>1))play(f)},{threshold:part}).observe(f.v);
   if(mouse&&f.row&&!light)f.b.onmouseenter=()=>{if(f.v.paused&&quiet())play(f)};
   f.b.onclick=()=>{f.v.muted=!f.v.muted;say(f);if(!f.v.muted)f.v.currentTime=0;play(f)}});
-$('#up').onclick=e=>{e.preventDefault();form.url.focus({preventScroll:true});scrollTo(0,0)};
+/* every "get my video" button leads back to the form; on a phone one stays at the bottom while neither the form nor another of these is on screen */
+document.querySelectorAll('.cta').forEach(a=>a.onclick=e=>{e.preventDefault();form.url.focus({preventScroll:true});scrollTo(0,0)});
+const inView=new Set(),away=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?inView.add(e.target):inView.delete(e.target));$('#sticky').hidden=inView.size>0});
+[form,...document.querySelectorAll('.cta:not(.sticky)')].forEach(x=>away.observe(x));
 
 /* one visit per tab, a plain count. Our own devices open /?team=1 once and are never counted */
 try{const q=new URLSearchParams(location.search),s=q.get('s');if(q.has('team'))localStorage.setItem('af_team','1');
