@@ -113,7 +113,7 @@ export async function confirm(user: User, sessionId: string): Promise<"ok" | "no
   return (await apply(s, user.id)) ? "ok" : "not_paid";
 }
 
-const already = () => new Fail(409, "already_subscribed", "You already have a plan. Email askfirsthelp@gmail.com if something looks wrong.");
+const already = () => new Fail(409, "already_subscribed", "You already have a plan. Message our CEO if something looks wrong.");
 
 export async function subscribe(req: Request, user: User): Promise<string> {
   real("script"); // never sell a plan we can't deliver: throws "not_open" in production without the Claude key

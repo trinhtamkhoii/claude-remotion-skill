@@ -5,14 +5,18 @@ import { emailHash, type User } from "@/lib/svAccount";
 import { conceptName, readDraft, type Idea, type Style } from "@/lib/svIdeas";
 import { LIMIT, planOf, usedKey } from "@/lib/svPlan";
 
-/** step: 1 order received, 2 drawing, 3 final check, 4 ready. write = the AI was not there, so we write the ideas ourselves. */
+/** step: 1 in line, 2 being made (stage says which part), 3 final check, 4 ready. hand = our team draws it, not the machine. write = the AI was not there, so we write the ideas ourselves. */
 export type Order = {
   id: string; uid: string; email: string; guest?: boolean; created: number; due: number; url: string; about: string;
-  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; video?: string;
+  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string;
 };
+const STAGES = ["write", "voice", "draw"] as const;
+export type Stage = (typeof STAGES)[number];
 export const DONE = 4;
 const ALL = () => K("orders");
 const mine = (uid: string) => K(`orders:${uid}`);
+/** Who is waiting, oldest first. Whoever draws, a person or a machine, takes from here. */
+const LINE = () => K("line");
 const key = (id: string) => K(`order:${id}`);
 const getOrder = async (raw: unknown): Promise<Order | null> => {
   const id = text(raw, 40);
@@ -20,7 +24,7 @@ const getOrder = async (raw: unknown): Promise<Order | null> => {
 };
 
 /** What customers see of their own order. Style and format stay with us. */
-export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, step: o.step, video: o.video });
+export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, step: o.step, stage: o.stage, hand: o.hand, video: o.video });
 export const ourView = (o: Order) => ({ ...o, concept: conceptName(o.concept) || o.concept, format: o.concept });
 
 async function read(list: string): Promise<Order[]> {
@@ -28,7 +32,18 @@ async function read(list: string): Promise<Order[]> {
   const found = ids.length ? await db().mget<(Order | null)[]>(ids.map(key)) : [];
   return found.filter((o): o is Order => Boolean(o));
 }
-export const ordersOf = (uid: string) => read(mine(uid));
+/** The customer's page: their orders with the real place in line. machine = is the drawing machine awake (null: there is none, we draw by hand); minutes = the middle one of the last measured jobs. */
+export async function queueOf(uid: string) {
+  const r = db();
+  const orders = await read(mine(uid));
+  const [seen, took, ...places] = await Promise.all([r.get<number>(K("machine")), r.lrange<number>(K("took"), 0, 19), ...orders.map((o) => (o.step === 1 ? r.zrank(LINE(), o.id) : null))]);
+  const sorted = took.map(Number).sort((a, b) => a - b);
+  return {
+    orders: orders.map((o, i) => ({ ...viewOrder(o), place: places[i] == null ? undefined : Number(places[i]) + 1 })),
+    machine: seen ? Date.now() - Number(seen) < 300000 : null,
+    minutes: sorted.length > 2 ? Math.ceil(sorted[sorted.length >> 1] / 60) : undefined,
+  };
+}
 export const allOrders = () => read(ALL());
 export const freeLeft = async (uid: string): Promise<0 | 1> => ((await db().exists(K(`freeorder:${uid}`))) ? 0 : 1);
 
@@ -96,6 +111,7 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
     await r.set(key(id), o);
     await r.lpush(mine(user.id), id);
     await r.lpush(ALL(), id);
+    await r.zadd(LINE(), { score: now, member: id });
     await count("order");
     return o;
   } finally {
@@ -103,29 +119,25 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
   }
 }
 
-/** The one free change of a finished video: it goes back to drawing. */
-export async function changeOrder(user: User, b: Record<string, unknown>): Promise<Order> {
-  const o = await getOrder(b.id);
-  if (!o || o.uid !== user.id) throw new Fail(404, "not_found", "No such video.");
-  const change = text(b.change, 300);
-  if (!change) throw new Fail(400, "empty", "Tell us what to change.");
-  if (o.step !== DONE) throw new Fail(409, "not_ready", "You can ask for a change once the video is ready.");
-  if (o.change) throw new Fail(409, "used", "The free change for this video is used.");
-  const next: Order = { ...o, change, step: 2, due: Date.now() + 2 * 86400000 };
-  await db().set(key(o.id), next);
-  return next;
-}
-
-/** Our side. ready = it just became ready, so the customer should hear about it. */
+/** Our side: {id, step, stage?, video?}, or {id, change} for the one free change they asked for on WhatsApp. ready = it just became ready, so the customer should hear about it. */
 export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Order; ready: boolean }> {
   const o = await getOrder(b.id);
   if (!o) throw new Fail(404, "not_found", "No such order.");
+  const change = text(b.change, 300);
+  if (change) {
+    if (o.step !== DONE) throw new Fail(409, "not_ready", "This video is not ready yet.");
+    if (o.change) throw new Fail(409, "used", "The free change for this video is used.");
+    const order: Order = { ...o, change, step: 2, stage: undefined, hand: true, due: Date.now() + 2 * 86400000 };
+    await db().set(key(o.id), order);
+    return { order, ready: false };
+  }
   const step = Number(b.step);
   const video = text(b.video, 500) || o.video;
   if (!Number.isInteger(step) || step < 1 || step > DONE) throw new Fail(400, "bad_step", "step is 1 to 4.");
   if (video && !/^https:\/\/[^\s"'<>]+$/.test(video)) throw new Fail(400, "bad_video", "video is an https link.");
   if (step === DONE && !video) throw new Fail(400, "bad_video", "A finished order needs its video link.");
-  const order: Order = { ...o, step, video };
+  const order: Order = { ...o, step, stage: step === 2 ? STAGES.find((x) => x === b.stage) : undefined, video };
   await db().set(key(o.id), order);
+  await (step > 1 ? db().zrem(LINE(), o.id) : db().zadd(LINE(), { score: o.created, member: o.id }));
   return { order, ready: step === DONE && o.step !== DONE };
 }
