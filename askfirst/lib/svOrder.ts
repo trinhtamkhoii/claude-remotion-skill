@@ -9,7 +9,7 @@ import { setupOf } from "@/lib/svTeam";
 /** step: 0 we could not make it (not counted), 1 in line, 2 being made (stage says which part), 3 final check, 4 ready. hand = our team draws it, not the machine. write = the AI was not there, so we write the ideas ourselves. */
 export type Order = {
   id: string; uid: string; email: string; guest?: boolean; created: number; due: number; url: string; about: string;
-  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; post?: string; run?: Run; paid?: string; first?: boolean; opening?: "A" | "B"; refused?: boolean; character?: boolean;
+  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; post?: string; run?: Run; paid?: string; first?: boolean; opening?: "A" | "B"; refused?: boolean; character?: boolean; ok?: number; no?: string; posted?: number;
 };
 /** A machine has it: which try, its private pass, when it last spoke. solo = we asked for this one order by hand, so nobody's page says the machine is on. */
 export type Run = { pass: string; at: number; began: number; tries: number; why?: string; solo?: boolean };
@@ -33,7 +33,7 @@ export async function findOrder(id: unknown): Promise<Order> {
 }
 
 /** What customers see of their own order. Style and format stay with us. */
-export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, opening: o.opening, counted: Boolean(o.paid) || undefined, refused: o.refused, post: o.step === DONE ? o.post : undefined, step: o.step, stage: o.stage, hand: o.hand, video: !o.refused && (o.step === DONE || o.change) ? o.video : undefined }); // a film in final check stays with us
+export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, opening: o.opening, counted: Boolean(o.paid) || undefined, refused: o.refused, ok: o.ok, no: o.no, posted: o.posted, post: o.step === DONE ? o.post : undefined, step: o.step, stage: o.stage, hand: o.hand, video: !o.refused && (o.step === DONE || o.change) ? o.video : undefined }); // a film in final check stays with us
 export const ourView = ({ run, ...o }: Order) => ({ ...o, tries: run?.tries, why: run?.why, concept: conceptName(o.concept) || o.concept, format: o.concept });
 
 async function read(list: string): Promise<Order[]> {
@@ -161,6 +161,13 @@ export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Or
   const o = await getOrder(b.id);
   if (!o) throw new Fail(404, "not_found", "No such order.");
   if (o.step === 0) throw new Fail(409, "given_back", "This order was already given back.");
+  if (b.posted) {
+    // Nothing goes on their accounts without their written consent and their yes to this video.
+    if (o.step !== DONE || !o.ok || !(await setupOf(o.uid)).consent) throw new Fail(409, "no_yes", "They have not said yes to this video, or given consent. Do not post it.");
+    const order: Order = { ...o, posted: Date.now() };
+    await db().set(key(o.id), order);
+    return { order, ready: false };
+  }
   const fail = text(b.fail, 300);
   if (fail) {
     if (o.step === DONE || o.change) throw new Fail(409, "delivered", "They already have this video. Refund instead.");
@@ -183,12 +190,13 @@ export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Or
   if (change) {
     if (o.step !== DONE) throw new Fail(409, "not_ready", "This video is not ready yet.");
     if (o.change) throw new Fail(409, "used", "The free change for this video is used.");
-    const order: Order = { ...o, change, step: 2, stage: undefined, hand: true, due: Date.now() + 2 * 86400000 };
+    const order: Order = { ...o, change, step: 2, stage: undefined, hand: true, due: Date.now() + 2 * 86400000, ok: undefined };
     await db().set(key(o.id), order);
     return { order, ready: false };
   }
   if (b.step === undefined && typeof b.post === "string") {
-    const order: Order = { ...o, post: b.post.trim().slice(0, 2000) };
+    const words = b.post.trim().slice(0, 2000);
+    const order: Order = { ...o, post: words, ok: words === o.post ? o.ok : undefined };
     await db().set(key(o.id), order);
     return { order, ready: false };
   }
@@ -198,10 +206,30 @@ export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Or
   if (!Number.isInteger(step) || step < 1 || step > DONE) throw new Fail(400, "bad_step", "step is 1 to 4.");
   if (video && !/^https:\/\/[^\s"'<>]+$/.test(video)) throw new Fail(400, "bad_video", "video is an https link.");
   if (step === DONE && !video) throw new Fail(400, "bad_video", "A finished order needs its video link.");
-  const order: Order = { ...o, step, stage: undefined, hand: step === 1 ? undefined : step === 2 || o.hand, video, post, run: undefined };
+  const same = step === DONE && video === o.video && post === o.post;
+  const order: Order = { ...o, step, stage: undefined, hand: step === 1 ? undefined : step === 2 || o.hand, video, post, run: undefined, ok: same ? o.ok : undefined, no: same ? o.no : undefined };
   await db().set(key(o.id), order);
   await (step > 1 ? db().zrem(LINE(), o.id) : db().zadd(LINE(), { score: score(o), member: o.id }));
   return { order, ready: step === DONE && o.step !== DONE };
+}
+
+/** We Run It, on their page: {id, yes, video} = post it. {id, change} = change it: the free redraw, or once that is used, do not post. */
+export async function answerOrder(uid: string, b: Record<string, unknown>): Promise<Order> {
+  const o = await getOrder(b.id);
+  if (!o || o.uid !== uid) throw new Fail(404, "not_found", "No such order.");
+  if (o.step !== DONE) throw new Fail(409, "not_ready", "This video is not ready yet.");
+  if (o.posted) throw new Fail(409, "posted", "We already posted this one. Message our CEO.");
+  const change = text(b.change, 300);
+  if (change && !o.change) return (await moveOrder({ id: o.id, change })).order;
+  if (!change && (!b.yes || b.video !== o.video || b.post !== (o.post ?? ""))) throw new Fail(409, "changed", "This video changed. Reload the page and look again.");
+  const order: Order = change ? { ...o, ok: undefined, no: change } : { ...o, ok: Date.now(), no: undefined };
+  await db().set(key(o.id), order);
+  return order;
+}
+/** What the customer said about their ready videos that are not posted yet, oldest first. */
+export async function saidOf(uid: string): Promise<{ yes: string[]; no: string[] }> {
+  const open = (await read(mine(uid))).filter((o) => o.step === DONE && !o.posted).reverse();
+  return { yes: open.filter((o) => o.ok).map((o) => o.id), no: open.filter((o) => o.no).map((o) => o.id) };
 }
 
 /* ---- the drawing machine ---- */

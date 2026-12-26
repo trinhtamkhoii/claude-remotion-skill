@@ -363,7 +363,11 @@ export async function addPaid(uid: string, email: string, ref: string): Promise<
   const owner = await r.get<string>(K(`linked:${ref}`));
   if (owner && owner !== uid) throw new Fail(409, "linked", "That payment is already on another account.");
   if (/^sub_[A-Za-z0-9]{8,200}$/.test(ref)) {
-    if (ended((await getSub(ref)).status)) throw new Fail(409, "ended", "That subscription has ended.");
+    const s = await getSub(ref);
+    if (ended(s.status)) throw new Fail(409, "ended", "That subscription has ended.");
+    // A bundle with limited places is sold on the website only (its checkout writes the uid): a chat link would skip the limit.
+    const sold = planOf(Number(s.metadata?.videos) || sizeOf(s.items?.data?.[0]?.price?.unit_amount ?? 0));
+    if (sold && placesOf(sold) && !s.metadata?.uid) throw new Fail(409, "website_only", `${PLANS[sold].name} is sold on the website only. Refund this payment in Stripe and send them to askfirst.now/#price.`);
     const rec = await r.get<SubRec>(K(`sub:${uid}`));
     if (rec && rec.sub !== ref && !rec.mock && !ended((await getSub(rec.sub)).status)) throw already();
     await r.set(K(`sub:${uid}`), { sub: ref } satisfies SubRec);

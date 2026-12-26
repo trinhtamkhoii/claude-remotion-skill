@@ -4,12 +4,12 @@ import { cleanEmail } from "@/lib/config";
 import { Fail, K, bump, day, db, ipHash, text } from "@/lib/sv";
 import { learnOf } from "@/lib/svLearn";
 
-export type Setup = { instagram?: string; facebook?: string; youtube?: string; competitors?: string[]; character?: "yes" | "no" };
+export type Setup = { instagram?: string; facebook?: string; youtube?: string; competitors?: string[]; character?: "yes" | "no"; consent?: { at: number; text: string } };
 type PlanId = keyof typeof OFFER.plans;
 
 const DAY = 86400000;
 export const setupOf = async (uid: string): Promise<Setup> => (await db().get<Setup>(K(`setup:${uid}`))) ?? {};
-/** Account names, 3 competitors, character yes or no. We never ask for a password. */
+/** Account names, 3 competitors, character yes or no, and their written consent to post. We never ask for a password. */
 export async function saveSetup(uid: string, b: Record<string, unknown>): Promise<Setup> {
   const list = Array.isArray(b.competitors) ? b.competitors : [];
   const s: Setup = {
@@ -17,6 +17,11 @@ export async function saveSetup(uid: string, b: Record<string, unknown>): Promis
     competitors: list.slice(0, 3).map((x) => text(x, 200)).filter(Boolean),
     character: b.character === "yes" || b.character === "no" ? b.character : undefined,
   };
+  // Consent: the words they ticked, and when. The same accounts keep the first date; every change is logged.
+  const old = await setupOf(uid);
+  const names = (x: Setup) => [x.instagram, x.facebook, x.youtube].join("|");
+  if (b.consent) s.consent = old.consent && names(old) === names(s) ? old.consent : { at: Date.now(), text: OFFER.consent };
+  if (old.consent?.at !== s.consent?.at) await db().lpush(K(`consent:${uid}`), { at: Date.now(), yes: Boolean(s.consent), accounts: names(s), text: s.consent?.text });
   await db().set(K(`setup:${uid}`), s);
   return s;
 }
@@ -52,6 +57,8 @@ const ITEMS = {
   comments: { every: 1, first: 3, what: "answer simple comments, pass buyers to them (weekdays)" },
 } as const;
 type Item = keyof typeof ITEMS;
+/** Jobs done on their own accounts: only with their written consent. */
+const THEIRS: string[] = ["posting", "comments", "makeover"];
 export type Owed = { uid: string; email: string; bundle: string; item: string; due: number; what: string; note?: string; setup: Setup };
 
 const DUE = () => K("due"); // member = uid|item
@@ -84,8 +91,8 @@ export async function markDone(uid: string, item: unknown, held: string[]): Prom
   await r.zadd(DUE(), { score: next, member: `${uid}|${id}` });
 }
 
-/** The next 200 jobs, the most overdue first. bundles = what a customer has now; what has ended drops off. */
-export async function owed(bundles: (uid: string) => Promise<string[]>): Promise<Owed[]> {
+/** The next 200 jobs, the most overdue first. bundles = what a customer has now; what has ended drops off. said = their yes or no on ready videos. */
+export async function owed(bundles: (uid: string) => Promise<string[]>, said: (uid: string) => Promise<{ yes: string[]; no: string[] }>): Promise<Owed[]> {
   const r = db();
   const members = await r.zrange<string[]>(DUE(), 0, 199);
   const out: Owed[] = [];
@@ -105,7 +112,9 @@ export async function owed(bundles: (uid: string) => Promise<string[]>): Promise
     }
     const note = item === "review" && c.posts < 10 ? `waiting for 10 posts (${c.posts} of 10)`
       : item === "character" && !c.setup.character ? "they have not said yes or no yet"
-      : (item === "posting" || item === "comments" || item === "makeover") && !(c.setup.instagram || c.setup.facebook || c.setup.youtube) ? "they have not given their accounts yet"
+      : THEIRS.includes(item) && !c.setup.consent ? "no written consent yet: touch nothing on their accounts"
+      : THEIRS.includes(item) && !(c.setup.instagram || c.setup.facebook || c.setup.youtube) ? "they have not given their accounts yet"
+      : item === "posting" ? await said(uid).then((v) => (v.yes.length ? `post only these, they said yes: ${v.yes.join(" ")}` : "no video has their yes: post nothing") + (v.no.length ? ` | said no after the redraw: ${v.no.join(" ")}` : ""))
       : item === "competitors" && !c.setup.competitors?.length ? "they have not named competitors yet" : undefined;
     const score = await r.zscore(DUE(), member);
     out.push({ uid, email: c.email, bundle: OFFER.plans[plan].name, item, due: Number(score), what: ITEMS[item].what, note, setup: c.setup });
