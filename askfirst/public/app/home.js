@@ -46,7 +46,7 @@ if(all){
   $('#founding').textContent=all.foundingLine;$('#founding').hidden=!me?.founding;
   const C=all.contract;
   $('.plans').innerHTML=Object.entries(all.plans).filter(([id])=>id!=='one').map(([id,p])=>{const first=firstMonth(id,me?.founding,me?.credit);const full=me?.full?.includes(id);return`<div class="card ${p.look||''}" data-plan="${id}">${p.tag?`<p class="tag">${esc(p.tag)}</p>`:''}<h3>${esc(p.name)}</h3><p class="cost">${price(id,me?.founding)}${per(p)}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${first?`<p class="off">${first}: your Starter comes off</p>`:''}<button type="button" class="btn${p.look==='main'?'':' light'}" ${full?'data-wait':'data-pick'}="${id}">${full?'Join the waiting list':esc(p.button)}</button></div>`}).join('')
-    +`<div class="card" data-plan="contract"><h3>${esc(C.name)}</h3><p class="cost">${esc(C.price).replace(/US\$[\d,]+/,'<b>$&</b>')}</p><p class="made">${esc(C.line)}</p>${wa('contract',C.message,esc(C.button),'btn light')}</div>`;
+    +`<div class="card" data-plan="contract"><h3>${esc(C.name)}</h3><p class="cost">${esc(C.price).replace(/^(From )?(US\$[\d,]+)/,'<span class="from">$1</span><b>$2</b>')}</p><p class="made">${esc(C.line)}</p>${wa('contract',C.message,esc(C.button),'btn light')}</div>`;
   $('#details').innerHTML=all.details.map(l=>`<li>${esc(l)}</li>`).join('');
   /* one more video: only after their free one, and the price is the server's */
   if(me?.one)$('#more1').innerHTML=`<button type="button" class="link" data-pick="one">Just want one more? US$${all.plans.one.founding/100} a video</button>`;
