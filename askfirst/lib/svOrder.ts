@@ -5,10 +5,10 @@ import { emailHash, type User } from "@/lib/svAccount";
 import { conceptName, readDraft, type Idea, type Style } from "@/lib/svIdeas";
 import { LIMIT, planOf, usedKey } from "@/lib/svPlan";
 
-/** step: 1 in line, 2 being made (stage says which part), 3 final check, 4 ready. hand = our team draws it, not the machine. write = the AI was not there, so we write the ideas ourselves. */
+/** step: 0 we could not make it (not counted), 1 in line, 2 being made (stage says which part), 3 final check, 4 ready. hand = our team draws it, not the machine. write = the AI was not there, so we write the ideas ourselves. */
 export type Order = {
   id: string; uid: string; email: string; guest?: boolean; created: number; due: number; url: string; about: string;
-  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; run?: Run;
+  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; run?: Run; paid?: string;
 };
 /** A machine has it: which try, its private pass, when it last spoke. solo = we asked for this one order by hand, so nobody's page says the machine is on. */
 export type Run = { pass: string; at: number; began: number; tries: number; why?: string; solo?: boolean };
@@ -76,7 +76,9 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
     const id = `o_${randomBytes(12).toString("hex")}`;
     const plan = await planOf(user.id);
     if (plan?.waiting) throw new Fail(402, "need_plan", "This month's 10 videos open once the renewal payment goes through, usually within a couple of hours.");
+    let paid: string | undefined;
     if (plan?.active) {
+      paid = usedKey(plan);
       const n = await r.incr(usedKey(plan));
       if (n === 1) await r.expire(usedKey(plan), 7776000);
       if (n > LIMIT) {
@@ -84,7 +86,7 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
         throw new Fail(402, "need_plan", "You've used all 10 videos for this month.");
       }
     } else {
-      if (!(await freeLeft(user.id))) throw new Fail(402, "need_plan", "Your free video is used.");
+      if (!(await freeLeft(user.id))) throw new Fail(402, "need_plan", plan ? "Your last payment did not go through. Pay the open invoice on your page." : "Your free video is used.");
       const site = K(`ordersite:${siteOf(url)}`);
       const mail = K(`freemail:${emailHash(user.email)}`);
       if (!(await r.set(site, id, { nx: true }))) throw new Fail(402, "need_plan", "This website already had its free video.");
@@ -102,13 +104,13 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
       await r.set(K(`freeorder:${user.id}`), id);
     }
     const now = Date.now();
-    const waiting = (await allOrders()).filter((x) => x.step < DONE).length; // we finish about 5 a day
+    const waiting = (await allOrders()).filter((x) => x.step > 0 && x.step < DONE).length; // we finish about 5 a day
     const due = now + (3 + Math.floor(waiting / 5)) * 86400000;
     const o: Order = {
       id, uid: user.id, email: user.email, guest: user.guest, created: now, due, url, about,
       style: picked?.style ?? "any", concept: picked?.format ?? "any",
       idea: picked ? { title: picked.title, scenes: picked.scenes } : { title: "We write your idea", scenes: [] },
-      write: picked ? undefined : true, note: text(b.change, 300), step: 1,
+      write: picked ? undefined : true, note: text(b.change, 300), step: 1, paid,
     };
     await r.set(key(id), o);
     await r.lpush(mine(user.id), id);
@@ -121,10 +123,33 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
   }
 }
 
-/** Our side: {id, step, stage?, video?}, or {id, change} for the one free change they asked for on WhatsApp. ready = it just became ready, so the customer should hear about it. */
+/** An order we could not make gives back what it used: one of the month's 10, or the free video. Once per order. */
+async function giveBack(o: Order) {
+  const r = db();
+  if (!(await r.set(K(`back:${o.id}`), "1", { nx: true }))) return;
+  if (o.paid) {
+    if (Number(await r.get(o.paid)) > 0) await r.decr(o.paid);
+    return;
+  }
+  if ((await r.get(K(`freeorder:${o.uid}`))) !== o.id) return;
+  await r.del(K(`freeorder:${o.uid}`));
+  for (const k of [K(`freemail:${emailHash(o.email)}`), K(`ordersite:${siteOf(o.url)}`)]) if ((await r.get(k)) === o.id) await r.del(k);
+}
+
+/** Our side: {id, fail: why} when we fail or refuse it, {id, step, stage?, video?}, or {id, change} for the one free change they asked for on WhatsApp. ready = it just became ready, so the customer should hear about it. */
 export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Order; ready: boolean }> {
   const o = await getOrder(b.id);
   if (!o) throw new Fail(404, "not_found", "No such order.");
+  if (o.step === 0) throw new Fail(409, "given_back", "This order was already given back.");
+  const fail = text(b.fail, 300);
+  if (fail) {
+    if (o.step === DONE || o.change) throw new Fail(409, "delivered", "They already have this video. Refund instead.");
+    const order: Order = { ...o, step: 0, stage: undefined, video: undefined, run: { pass: "", at: 0, began: 0, tries: o.run?.tries ?? 0, why: fail } };
+    await db().set(key(o.id), order);
+    await db().zrem(LINE(), o.id);
+    await giveBack(o);
+    return { order, ready: false };
+  }
   const change = text(b.change, 300);
   if (change) {
     if (o.step !== DONE) throw new Fail(409, "not_ready", "This video is not ready yet.");

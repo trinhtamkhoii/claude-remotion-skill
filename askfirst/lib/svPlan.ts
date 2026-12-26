@@ -95,6 +95,8 @@ async function apply(s: Session, uid: string): Promise<boolean> {
   if (s.status !== "complete" || (s.payment_status !== "paid" && s.payment_status !== "no_payment_required") || !s.subscription) return false;
   if (ended((await getSub(s.subscription)).status)) return false;
   await db().set(K(`sub:${uid}`), { sub: s.subscription } satisfies SubRec);
+  // So a different card used to pay a failed renewal is also the one charged the month after.
+  await stripe("POST", `subscriptions/${encodeURIComponent(s.subscription)}`, { "payment_settings[save_default_payment_method]": "on_subscription" }).catch(() => {});
   await forget(uid);
   return true;
 }
@@ -171,6 +173,8 @@ export async function setCancel(user: User, resume: boolean) {
   const r = db();
   const rec = await r.get<SubRec>(K(`sub:${user.id}`));
   if (!rec) throw new Fail(404, "no_plan", "There is no plan on this account.");
+  // A private link can be passed on. It may cancel, but only we or a logged-in owner may start charges again.
+  if (resume && user.guest) throw new Fail(403, "ask_us", "To resume your plan, message our CEO.");
   if (rec.mock) {
     real("billing");
     await r.set(K(`sub:${user.id}`), { ...rec, cancel: !resume });
