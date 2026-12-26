@@ -10,8 +10,8 @@ export type Order = {
   id: string; uid: string; email: string; guest?: boolean; created: number; due: number; url: string; about: string;
   style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; run?: Run;
 };
-/** A machine has it: which try, its private pass, when it last spoke. */
-export type Run = { pass: string; at: number; began: number; tries: number; why?: string };
+/** A machine has it: which try, its private pass, when it last spoke. solo = we asked for this one order by hand, so nobody's page says the machine is on. */
+export type Run = { pass: string; at: number; began: number; tries: number; why?: string; solo?: boolean };
 const STAGES = ["write", "voice", "draw"] as const;
 export type Stage = (typeof STAGES)[number];
 export const DONE = 4;
@@ -158,17 +158,30 @@ async function back(o: Order, why: string, ours = false): Promise<Order> {
   return next;
 }
 const byHand = (o: Order, why: string) => save({ ...o, step: 2, stage: undefined, hand: true, run: { pass: "", at: 0, began: 0, tries: o.run?.tries ?? 0, why } });
-/** The next order for a machine, already marked as being written, or why there is none. */
-export async function takeOrder(): Promise<{ order?: Order; why?: string }> {
+const made = async () => Number((await db().get<number>(K(`made:${day()}`))) ?? 0);
+/** Where one order stands. Changes nothing. */
+export async function standing(id: unknown) {
+  const o = await getOrder(id);
+  if (!o) throw new Fail(404, "not_found", "No such order.");
+  const place = o.step === 1 ? await db().zrank(LINE(), o.id) : null;
+  return { step: o.step, hand: o.hand, write: o.write, tries: o.run?.tries ?? 0, why: o.run?.why, place: place == null ? undefined : Number(place) + 1, left: CAP - (await made()) };
+}
+/** The next order for a machine, already marked as being written, or why there is none. With an id: that order or none, and no other order is touched. */
+export async function takeOrder(id?: unknown): Promise<{ order?: Order; why?: string }> {
   const r = db();
-  await r.set(K("machine"), Date.now(), { ex: 7 * 86400 });
-  for (const o of await allOrders()) if (o.step === 2 && o.run?.pass && Date.now() - o.run.at > QUIET) await back(o, "the machine went quiet");
+  const one = id === undefined ? null : await getOrder(id);
+  if (id !== undefined && !one) return { why: "no such order" };
+  if (!one) await r.set(K("machine"), Date.now(), { ex: 7 * 86400 });
+  for (const o of one ? [one] : await allOrders()) if (o.step === 2 && o.run?.pass && Date.now() - o.run.at > QUIET) await back(o, "the machine went quiet");
   for (;;) {
-    if (Number((await r.get<number>(K(`made:${day()}`))) ?? 0) >= CAP) return { why: "daily cap" };
-    const [id] = await r.zrange<string[]>(LINE(), 0, 0);
-    if (!id) return { why: "empty" };
-    if (!(await r.zrem(LINE(), id))) continue; // another machine was faster
-    const o = await db().get<Order>(key(id));
+    if ((await made()) >= CAP) return { why: "daily cap" };
+    const next = one ? one.id : (await r.zrange<string[]>(LINE(), 0, 0))[0];
+    if (!next) return { why: "empty" };
+    if (!(await r.zrem(LINE(), next))) {
+      if (one) return { why: "not in line" };
+      continue; // another machine was faster
+    }
+    const o = await db().get<Order>(key(next));
     if (!o || o.step !== 1) continue;
     if (o.write) {
       await byHand(o, "no idea was picked");
@@ -176,7 +189,7 @@ export async function takeOrder(): Promise<{ order?: Order; why?: string }> {
     }
     await bump(K(`made:${day()}`), 172800); // every try counts: each one can cost a Claude call
     const now = Date.now();
-    const order: Order = { ...o, step: 2, stage: "write", run: { pass: randomBytes(16).toString("hex"), at: now, began: now, tries: (o.run?.tries ?? 0) + 1 } };
+    const order: Order = { ...o, step: 2, stage: "write", run: { pass: randomBytes(16).toString("hex"), at: now, began: now, tries: (o.run?.tries ?? 0) + 1, solo: Boolean(one) } };
     await save(order);
     return { order };
   }
@@ -190,7 +203,7 @@ export async function heldOrder(id: unknown, pass: unknown): Promise<Order> {
 export async function report(o: Order, b: { stage?: unknown; fail?: string; ours?: boolean; hand?: string; video?: string }): Promise<void> {
   const r = db();
   const now = Date.now();
-  await r.set(K("machine"), now, { ex: 7 * 86400 });
+  if (!o.run?.solo) await r.set(K("machine"), now, { ex: 7 * 86400 });
   if (b.hand) return void (await byHand(o, b.hand));
   if (b.fail) return void (await back(o, b.fail, b.ours));
   const run = { ...(o.run as Run), at: now };
