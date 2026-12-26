@@ -32,4 +32,13 @@ if(us)us.innerHTML=wa('footer',about(),icon('<path d="M3.5 20.5l1.3-4.3a8.5 8.5 
   ['https://www.youtube.com/@askfirstnow','YouTube','<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.3 9.3v5.4l4.6-2.7z"/>'],
   ['mailto:askfirsthelp@gmail.com','Email','<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/>'],
 ].map(([u,n,d])=>`<a href="${u}"${u.startsWith('http')?' target="_blank" rel="noopener"':''}>${icon(d)}${n}</a>`).join('');
+/* the bundles (plans.json): call offer() once before using OFFER, price() or firstMonth(). founding and credit = /api/me */
+export let OFFER;
+export const offer=async()=>OFFER||=await fetch('/app/plans.json').then(r=>{if(!r.ok)throw new Error('Something went wrong on our side.');return r.json()});
+export const per=p=>p.monthly?' a month':' once';
+export const price=(id,founding)=>{const p=OFFER.plans[id];return founding?`<s>US$${p.regular/100}</s> <b>US$${p.founding/100}</b>`:`<b>US$${p.regular/100}</b>`};
+/* what a monthly plan costs today when a bought pack comes off it */
+export const firstMonth=(id,founding,credit)=>{const p=OFFER.plans[id];return credit&&p.monthly?`US$${((founding?p.founding:p.regular)-credit.off)/100} the first month`:''};
+/* two openings to test come with the monthly plans; on by default with 60 a month */
+export const two=p=>p?.sub&&p.left>1?{on:p.sub.n>=60}:null;
 export const scenes=i=>`<ol>${i.scenes.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;

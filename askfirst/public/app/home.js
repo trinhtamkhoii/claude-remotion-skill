@@ -1,4 +1,4 @@
-import{$,about,api,site,store,wa}from'./common.js';
+import{$,about,esc,api,offer,per,price,firstMonth,two,site,store,wa}from'./common.js';
 import{makeFlow}from'./flow.js';
 const main=$('main'),form=$('#form'),box=$('#flow'),err=$('#err');
 let me=null;
@@ -7,6 +7,7 @@ const picking=on=>{main.classList.toggle('picking',on);form.hidden=on;if(!on)box
 const bad=(el,text)=>{err.textContent=text;el.setAttribute('aria-invalid','true');el.focus()};
 const flow=makeFlow(box,{
   needEmail:()=>!me?.user,
+  two:()=>two(me?.plan),
   done:key=>{location.href='/my'+(key?'#'+key:'')},
   back:e=>{picking(false);if(!e)return;
     if(e.code==='cant_read'){$('#aboutLabel').textContent='What does your product do?';form.about.placeholder='It reminds clients to pay';bad(form.about,e.message)}else bad(form.url,e.message)}});
@@ -41,7 +42,29 @@ const inView=new Set(),away=new IntersectionObserver(es=>{es.forEach(e=>e.isInte
 try{const q=new URLSearchParams(location.search),s=q.get('s');if(q.has('team'))localStorage.setItem('af_team','1');
   if(!localStorage.getItem('af_team')&&!sessionStorage.getItem('af_v')){sessionStorage.setItem('af_v','1');navigator.sendBeacon('/api/event',JSON.stringify({e:'visit',s:/^[a-z0-9-]{1,12}$/.test(s||'')?s:'direct'}))}}catch(e){}
 
+const bundles=offer().catch(()=>null);
 me=await api('/api/me').catch(()=>null);
+/* the bundle cards, from plans.json. A card's button: signed in, straight to Stripe; new here, the free video comes first */
+const all=await bundles;
+if(all){
+  $('#founding').textContent=all.foundingLine;$('#founding').hidden=!me?.founding;
+  $('.plans').innerHTML=Object.entries(all.plans).map(([id,p])=>{const first=firstMonth(id,me?.founding,me?.credit);const full=me?.full?.includes(id);return`<div class="card ${p.look||''}" data-plan="${id}">${p.tag?`<p class="tag">${esc(p.tag)}</p>`:''}<h3>${esc(p.name)}</h3><p class="cost">${price(id,me?.founding)}${per(p)}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${first?`<p class="off">${first}: your Starter comes off</p>`:''}<button type="button" class="btn light" ${full?'data-wait':'data-pick'}="${id}">${full?'Join the waiting list':esc(p.button)}</button></div>`}).join('');
+  $('#details').innerHTML=all.details.map(l=>`<li>${esc(l)}</li>`).join('');
+}
+const picks=document.querySelectorAll('[data-pick]');
+picks.forEach(b=>b.onclick=async()=>{const id=b.dataset.pick,p=all.plans[id],say=$('#pickerr');say.textContent='';
+  if(!me?.user){$('#picked').textContent=`${p.name}: get your free video first, then buy from your page.`;form.url.focus({preventScroll:true});scrollTo(0,0);return}
+  if(!me.billing){say.textContent='Payments are not open yet.';return}
+  b.disabled=true;
+  try{location.assign((await api('/api/billing/subscribe',{plan:id})).url)}catch(e){say.textContent=e.message;b.disabled=false}});
+addEventListener('pageshow',()=>picks.forEach(b=>b.disabled=false));
+/* a full bundle: signed in, one tap; new here, their email */
+document.querySelectorAll('[data-wait]').forEach(b=>b.onclick=async()=>{const id=b.dataset.wait,card=b.closest('.card');
+  if(!me?.user&&!$('form',card)){b.insertAdjacentHTML('beforebegin','<form novalidate><label class="f">Your email<input class="in" name="email" type="email" autocomplete="email" maxlength="254"></label><p class="err" role="alert"></p></form>');
+    const f=$('form',card);f.oninput=()=>{$('.err',f).textContent=''};f.onsubmit=e=>{e.preventDefault();b.click()};f.email.focus();return}
+  const say=$('.err',card)||$('#pickerr');say.textContent='';b.disabled=true;
+  try{await api('/api/waitlist',{plan:id,email:$('input',card)?.value.trim()});b.textContent='You are on the waiting list ✓';$('form',card)?.remove()}
+  catch(e){say.textContent=e.message;b.disabled=false}});
 if(me){$('#test').hidden=!me.test;if(me.user){$('#account').textContent='My videos';$('#account').href='/my'}}
 /* the phone reloaded the tab, or they came back tomorrow: the ideas are still here */
 const was=store.get();

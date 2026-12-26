@@ -1,0 +1,55 @@
+{
+  "note": "The three bundles: names, prices (US cents), card lines, the fold-out, places and what we owe. The site, checkout, team list and tests read this file. terms.html and help.html say prices in their own words. The ids (pack10, m30, m60) stay.",
+  "foundingPlaces": 10,
+  "foundingLine": "Founding price for our first 10 customers",
+  "credit": { "off": 9000, "days": 14 },
+  "plans": {
+    "pack10": {
+      "name": "Starter", "button": "Choose Starter", "n": 10, "monthly": false, "founding": 9000, "regular": 9900,
+      "lines": [
+        "10 videos",
+        "You only pay for videos you like",
+        "Ready replies for comments",
+        "One review of your numbers after 10 posts",
+        "US$90 off if you go monthly within 14 days"
+      ],
+      "owes": ["replies", "review"]
+    },
+    "m30": {
+      "name": "Growth", "button": "Choose Growth", "n": 30, "monthly": true, "founding": 24900, "regular": 29700,
+      "look": "main", "tag": "Best for posting every day",
+      "lines": [
+        "30 videos a month",
+        "Everything in Starter",
+        "Your own cartoon character in every video",
+        "Learns from your numbers every week",
+        "Monthly viral ideas for your niche"
+      ],
+      "owes": ["replies", "character", "numbers", "ideas"], "numbersEvery": 7
+    },
+    "m60": {
+      "name": "We Run It", "button": "Choose We Run It", "n": 60, "monthly": true, "founding": 59900, "regular": 89400,
+      "look": "top60", "tag": "3 places at a time", "places": 3,
+      "lines": [
+        "60 videos a month",
+        "Everything in Growth",
+        "We post for you on Instagram, Facebook and YouTube and answer simple comments on weekdays",
+        "Learns from your numbers every day",
+        "Profile makeover, one longer story a month and a monthly page on 3 competitors"
+      ],
+      "owes": ["replies", "character", "numbers", "ideas", "makeover", "story", "competitors", "posting", "comments"], "numbersEvery": 1
+    }
+  },
+  "details": [
+    "Your first video is free, about your own app, before you pay.",
+    "Each video has one free redraw. Still not happy with a bought video? It doesn’t count, you get it back, and it is not for posting.",
+    "Each video comes with text to post. Your page shows a posting plan: which day.",
+    "Starter videos never expire. Unused monthly videos roll over while your plan runs. Cancel any time.",
+    "Full refund within 14 days of your first payment: email askfirsthelp@gmail.com. Payment by Stripe.",
+    "US$90 off: once, for a first monthly plan started within 14 days of buying Starter, not if Starter was refunded. A Starter that took US$90 off is refunded only together with that month.",
+    "Two openings to test: Growth on 4 videos a month, We Run It on every idea. Each opening uses one video.",
+    "We Run It is also first in line with priority replies on WhatsApp. We post through each platform’s own access roles, never your password, and pass every buyer to you the same day.",
+    "3 We Run It places at a time. When they are full you can join the waiting list.",
+    "We read public views, likes and comments. They need about 10 posts to mean much. No promise of views or sales."
+  ]
+}

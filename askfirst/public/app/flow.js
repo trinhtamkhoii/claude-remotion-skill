@@ -4,8 +4,8 @@ import{$,about as hi,esc,api,store,host,wa,scenes}from'./common.js';
 const EMAIL=`<label class="f">Your email, for your video<input class="in" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@yourapp.com"></label>`;
 const AGREE=' By continuing you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.';
 
-/* opts: needEmail() · done(key) after an order · back(error?) to the website box */
-export function makeFlow(box,{needEmail,done,back}){
+/* opts: needEmail() · two() · done(key) after an order · back(error?) to the website box */
+export function makeFlow(box,{needEmail,two=()=>null,done,back}){
   const err=()=>$('.err',box);
   async function ask(url,about,change='',before=''){
     box.innerHTML=`<p class="card wait" role="status">Reading ${esc(host(url))} and writing 3 ideas. About 10 seconds.</p>`;
@@ -26,17 +26,18 @@ export function makeFlow(box,{needEmail,done,back}){
     try{const r=await api('/api/orders',{...body,email});store.clear();try{sessionStorage.setItem('af_new','1')}catch(e){}done(r.key)}
     catch(e){
       b.disabled=false;b.textContent=was;
-      const more=e.code==='need_plan'?(needEmail()?' Ordered before? <a href="/my">Open your videos</a>.':' <a href="/my?plan">Get 10 videos a month · US$99</a>')
+      const more=e.code==='need_plan'?(needEmail()?' Ordered before? <a href="/my">Open your videos</a>.':' <a href="/my?plan">See prices</a>')
         :e.code==='slow_down'?' Your ideas are saved on this device. Try again tomorrow.'
         :e.code==='stale'?' Press “New ideas”.':' Please try again.';
       err().innerHTML=esc(e.message)+more;
     }
   }
   function show(s){
+    const t=needEmail()?null:two();
     box.innerHTML=`<div class="head"><h2>3 ideas for ${esc(host(s.url))}</h2><button type="button" class="link" data-back>Start over</button></div>
       <form novalidate><div class="ideas">${s.ideas.map((i,n)=>`<label class="idea"><input type="radio" name="pick" value="${n}"${n==s.pick?' checked':''}><span><b>${esc(i.title)}</b>${scenes(i)}</span></label>`).join('')}</div>
       <div class="card send">
-        ${needEmail()?EMAIL:''}<p class="err" role="alert"></p>
+        ${needEmail()?EMAIL:''}${t?`<label class="two-up"><input type="checkbox" name="two"${t.on?' checked':''}> Two openings to test (uses 2 videos)</label>`:''}<p class="err" role="alert"></p>
         <button class="btn">${needEmail()?'Make my free video':'Make this video'}</button>
         <p class="fine">${needEmail()?'Free, no card. ':''}Ready in about 3 days.${needEmail()?AGREE:''}</p>
         <label class="f change">Want something different?<span class="row"><input class="in" name="change" maxlength="200" placeholder="Make it funnier"><button type="button" class="btn light" data-new>New ideas</button></span></label>
@@ -47,7 +48,7 @@ export function makeFlow(box,{needEmail,done,back}){
     $('[data-new]',box).onclick=()=>ask(s.url,s.about,form.change.value.trim()||'Something clearly different.',s.id);
     $('[data-back]',box).onclick=()=>{store.clear();back()};
     form.change.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('[data-new]',box).click()}};
-    form.onsubmit=e=>{e.preventDefault();send(form,{brief:s.id,pick:s.pick,change:form.change.value.trim()})};
+    form.onsubmit=e=>{e.preventDefault();send(form,{brief:s.id,pick:s.pick,change:form.change.value.trim(),two:form.two?.checked})};
   }
   /* the AI is down or today's ideas are used up: we take the website and write the ideas ourselves */
   function byHand(url,about,why){

@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/app/site.css">
 <title>AskFirst: short videos that explain your software</title>
-<meta name="description" content="Type your website, pick one of 3 ideas, and we make a short animated video. First video free, then US$99 a month for 10.">
+<meta name="description" content="Type your website, pick one of 3 ideas, and we make a short animated video. First video free.">
 <link rel="canonical" href="https://askfirst.now/">
 <meta property="og:title" content="Short videos that explain your software">
 <meta property="og:description" content="Type your website. Pick one of 3 ideas. We make the video. First one free.">
@@ -28,8 +28,9 @@
       <label class="f">Your website<input class="in" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourapp.com"></label>
       <label class="f"><span id="aboutLabel">Your idea (optional)</span><input class="in" name="about" type="text" maxlength="300" placeholder="Anything you want in the video"></label>
       <p class="err" id="err" role="alert"></p>
+      <p class="fine" id="picked" role="status"></p>
       <button class="btn" id="go">Show me 3 ideas</button>
-      <p class="fine price"><b>First video free</b>, no card. Then US$99 a month for 10. Cancel any time.</p>
+      <p class="fine price"><b>First video free</b>, no card. <a href="#price">See prices</a></p>
       <p class="talk" id="talk"></p>
     </form>
     <div id="flow" aria-live="polite"></div>
@@ -48,24 +49,27 @@
       <figure><button type="button" class="play" aria-label="Play “If Duolingo was your roommate” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-duolingo.jpg" data-src="/app/media/film-duolingo.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>If Duolingo was your roommate</b>Unofficial concept, not made for or by Duolingo.</figcaption></figure>
     </div>
   </section>
-  <section class="how" id="how"><h2>How it works</h2>
-    <ol><li><b>Type your website</b>We read your public page.</li><li><b>Pick an idea</b>You get 3 in seconds.</li><li><b>Get your video</b>On your private page, in about 3 days.</li></ol></section>
-  <section class="pay" id="price"><div class="card"><h2>US$99 a month</h2><p class="deal">10 videos · that’s US$9.90 a video</p>
-      <ul><li>First video free, no card</li><li>One free change on each video</li><li>Yours to post or run as ads</li><li>Cancel any time</li><li>Not happy with your first month? We refund it in full.</li></ul>
-      <a class="btn cta" href="#form">Get my free video</a></div></section>
+  <section class="pay" id="price"><h2>A new video about your app, every day. Done for you.</h2>
+      <p class="first">Your first one is free.</p>
+      <h3>Your videos learn from your numbers.</h3>
+      <ol class="loop"><li>You post</li><li>We read the numbers</li><li>The next videos use what worked</li></ol>
+      <p class="deal" id="founding" hidden></p>
+      <div class="plans"></div>
+      <p class="err" id="pickerr" role="alert"></p>
+      <details class="sample"><summary><b>Example</b> weekly report, made-up numbers</summary><p>“You sent the invoice” 2,300 views<br>“Our app does invoices” 240 views</p><p><b>Next:</b> open on the viewer’s own moment.</p></details>
+      <details class="all"><summary>Every detail</summary><ul id="details"></ul></details>
+      <p class="fine">14-day full refund. Payment by Stripe. No promise of views or sales. <a href="#films">Videos we made</a></p>
+      <a class="btn cta" href="#form">Get my free video</a></section>
   <section class="founder" id="founder"><div><h2>I built software too. Marketing was the hard part.</h2>
       <p>Building it was the part I understood. Getting people to care was not. I didn’t need another tool. I needed someone to ask the right questions and turn my idea into something people want to watch. So I started AskFirst.</p>
       <p class="sign">Founder, AskFirst</p></div>
-    <dl><div><dt>Our mission</dt><dd>No good software stays unknown because its founder isn’t a marketer.</dd></div><div><dt>Our vision</dt><dd>Every software founder has a story people want to watch.</dd></div></dl>
-    <a class="btn light cta" id="up" href="#form">Show me 3 ideas</a></section>
+    <dl><div><dt>Our mission</dt><dd>No good software stays unknown because its founder isn’t a marketer.</dd></div><div><dt>Our vision</dt><dd>Every software founder has a story people want to watch.</dd></div></dl></section>
   <section class="under" id="faq"><h2>Questions</h2>
     <details><summary>How long does it take?</summary><p>About 3 days. You get a date, and a private page that shows your place in line and each step.</p></details>
     <details><summary>Is it really free?</summary><p>Yes, one per website and email. No card. We make a limited number each day.</p></details>
     <details><summary>Who makes it?</summary><p>We do. We animate with AI tools and check your video before you get it.</p></details>
     <details><summary>Do I own the video?</summary><p>Yes. You own the finished video and may use it to market your product, paid ads included. Your name, logo and pictures stay yours. Styles and templates stay ours. We won’t use your video in our own advertising without asking you.</p></details>
-    <details><summary>Can I get a refund?</summary><p>Yes. Not happy with your first month? Email us and we refund it in full. We also refund a payment if something went wrong on our side. Your rights under consumer law, including the Australian Consumer Law, still apply.</p></details>
   </section>
-  <div class="last" id="last"><a class="btn cta" href="#form">Get my free video</a><p class="fine">First video free, no card.</p></div>
   <a class="btn cta sticky" id="sticky" href="#form" hidden>Get my free video</a>
 </main>
 <footer><nav class="us" id="us" aria-label="Contact us"></nav><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Help</a><p class="addr">AskFirst · Commonwealth Street, Surry Hills, NSW, Australia</p></footer>
