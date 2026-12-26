@@ -28,7 +28,7 @@ export async function GET(req: Request) {
   });
 }
 
-/** {id, step, video?}: what the customer sees on their page. mailed = they were emailed that it is ready. */
+/** {id, step, stage?, video?} or {id, change}: what the customer sees on their page. mailed = they were emailed that it is ready. */
 export async function POST(req: Request) {
   return handle(req, async () => {
     ours(req);
