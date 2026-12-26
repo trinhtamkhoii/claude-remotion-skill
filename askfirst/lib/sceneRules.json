@@ -1,0 +1,17 @@
+{
+ "colors": {"blue":"#5B8DEF","sky":"#5CC3F2","green":"#46B864","mint":"#5FD0B0","yellow":"#FFC23E","orange":"#FF9A3C","red":"#F0525F","pink":"#FF7FA0","purple":"#8B6CF0","brown":"#A9744A","dark":"#3A3146","white":"#FFF6E6"},
+ "place": ["town","office","home","shop","kitchen","stage"],
+ "time": ["day","night","rain","snow"],
+ "frame": ["wide","mid","close"],
+ "at": ["left","middle","right"],
+ "who": ["hero","friend","boss","customer","neighbor","grandma","grandpa","app","goose"],
+ "mood": ["smile","grin","happy","worry","shock","flat","focus","sleep"],
+ "act": ["stand","walk","run","jump","wave","point","shrug","type","carry","sit","sleep","panic","cheer","think","stare","fall","leave","push","hide","hug","eat","dance"],
+ "kind": ["phone","laptop","paper","receipt","box","clock","calendar","envelope","coin","lock","key","trophy","coffee","bell","plant","bug","cloud","cart","chair","desk","cake","folder","camera","calculator","heart","book","truck","pizza","bed","magnifier","megaphone","wrench","bag","chat","fire","gift","rocket"],
+ "how": ["stay","drop","pile","rain","fly","shake","spin","grow","shrink","leave","chase","eaten","tidy"],
+ "where": ["left","middle","right","above","front"],
+ "hair": ["short","curly","long","bun","tuft","bald"],
+ "skin": ["light","tan","brown","dark"],
+ "voice": ["narrator","max","mia"],
+ "max": {"shots":9,"minShots":6,"say":90,"words":70,"minWords":38,"cast":3,"things":3,"count":14,"label":9,"bubble":14,"sign":16,"head":24,"name":12}
+}

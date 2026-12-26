@@ -8,8 +8,10 @@ import { LIMIT, planOf, usedKey } from "@/lib/svPlan";
 /** step: 1 in line, 2 being made (stage says which part), 3 final check, 4 ready. hand = our team draws it, not the machine. write = the AI was not there, so we write the ideas ourselves. */
 export type Order = {
   id: string; uid: string; email: string; guest?: boolean; created: number; due: number; url: string; about: string;
-  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string;
+  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; run?: Run;
 };
+/** A machine has it: which try, its private pass, when it last spoke. */
+export type Run = { pass: string; at: number; began: number; tries: number; why?: string };
 const STAGES = ["write", "voice", "draw"] as const;
 export type Stage = (typeof STAGES)[number];
 export const DONE = 4;
@@ -24,8 +26,8 @@ const getOrder = async (raw: unknown): Promise<Order | null> => {
 };
 
 /** What customers see of their own order. Style and format stay with us. */
-export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, step: o.step, stage: o.stage, hand: o.hand, video: o.video });
-export const ourView = (o: Order) => ({ ...o, concept: conceptName(o.concept) || o.concept, format: o.concept });
+export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, step: o.step, stage: o.stage, hand: o.hand, video: o.step === DONE || o.change ? o.video : undefined }); // a film in final check stays with us
+export const ourView = ({ run, ...o }: Order) => ({ ...o, tries: run?.tries, why: run?.why, concept: conceptName(o.concept) || o.concept, format: o.concept });
 
 async function read(list: string): Promise<Order[]> {
   const ids = await db().lrange(list, 0, 199);
@@ -136,8 +138,64 @@ export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Or
   if (!Number.isInteger(step) || step < 1 || step > DONE) throw new Fail(400, "bad_step", "step is 1 to 4.");
   if (video && !/^https:\/\/[^\s"'<>]+$/.test(video)) throw new Fail(400, "bad_video", "video is an https link.");
   if (step === DONE && !video) throw new Fail(400, "bad_video", "A finished order needs its video link.");
-  const order: Order = { ...o, step, stage: step === 2 ? STAGES.find((x) => x === b.stage) : undefined, video };
+  const order: Order = { ...o, step, stage: undefined, hand: step === 1 ? undefined : step === 2 || o.hand, video, run: undefined };
   await db().set(key(o.id), order);
   await (step > 1 ? db().zrem(LINE(), o.id) : db().zadd(LINE(), { score: o.created, member: o.id }));
   return { order, ready: step === DONE && o.step !== DONE };
+}
+
+/* ---- the drawing machine ---- */
+const CAP = 20; // films a day
+const QUIET = 15 * 60000; // no word for this long: the machine is gone
+const save = (o: Order) => db().set(key(o.id), o);
+/** One more try, then a person draws it. ours = not the film's fault (battery, computer off), so it costs no try. */
+async function back(o: Order, why: string, ours = false): Promise<Order> {
+  const tries = (o.run?.tries ?? 1) - (ours ? 1 : 0);
+  const hand = tries > 1 || undefined;
+  const next: Order = { ...o, step: hand ? 2 : 1, stage: undefined, hand, run: { pass: "", at: 0, began: 0, tries, why } };
+  await save(next);
+  if (!hand) await db().zadd(LINE(), { score: o.created, member: o.id });
+  return next;
+}
+const byHand = (o: Order, why: string) => save({ ...o, step: 2, stage: undefined, hand: true, run: { pass: "", at: 0, began: 0, tries: o.run?.tries ?? 0, why } });
+/** The next order for a machine, already marked as being written, or why there is none. */
+export async function takeOrder(): Promise<{ order?: Order; why?: string }> {
+  const r = db();
+  await r.set(K("machine"), Date.now(), { ex: 7 * 86400 });
+  for (const o of await allOrders()) if (o.step === 2 && o.run?.pass && Date.now() - o.run.at > QUIET) await back(o, "the machine went quiet");
+  for (;;) {
+    if (Number((await r.get<number>(K(`made:${day()}`))) ?? 0) >= CAP) return { why: "daily cap" };
+    const [id] = await r.zrange<string[]>(LINE(), 0, 0);
+    if (!id) return { why: "empty" };
+    if (!(await r.zrem(LINE(), id))) continue; // another machine was faster
+    const o = await db().get<Order>(key(id));
+    if (!o || o.step !== 1) continue;
+    if (o.write) {
+      await byHand(o, "no idea was picked");
+      continue;
+    }
+    await bump(K(`made:${day()}`), 172800); // every try counts: each one can cost a Claude call
+    const now = Date.now();
+    const order: Order = { ...o, step: 2, stage: "write", run: { pass: randomBytes(16).toString("hex"), at: now, began: now, tries: (o.run?.tries ?? 0) + 1 } };
+    await save(order);
+    return { order };
+  }
+}
+/** The order this machine holds. A machine that was away too long lost it and gets 409. */
+export async function heldOrder(id: unknown, pass: unknown): Promise<Order> {
+  const o = await getOrder(id);
+  if (!o || o.step !== 2 || !o.run?.pass || o.run.pass !== pass) throw new Fail(409, "not_yours", "This order is not with you any more.");
+  return o;
+}
+export async function report(o: Order, b: { stage?: unknown; fail?: string; ours?: boolean; hand?: string; video?: string }): Promise<void> {
+  const r = db();
+  const now = Date.now();
+  await r.set(K("machine"), now, { ex: 7 * 86400 });
+  if (b.hand) return void (await byHand(o, b.hand));
+  if (b.fail) return void (await back(o, b.fail, b.ours));
+  const run = { ...(o.run as Run), at: now };
+  if (!b.video) return void (await save({ ...o, stage: STAGES.find((x) => x === b.stage) ?? o.stage, run }));
+  await save({ ...o, step: 3, stage: undefined, video: b.video, run: { ...run, pass: "" } });
+  await r.lpush(K("took"), Math.round((now - run.began) / 1000));
+  await r.ltrim(K("took"), 0, 19);
 }
