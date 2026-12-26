@@ -5,7 +5,7 @@ import { COUNTS, countKey } from "@/lib/sv";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const DAY = ["visit", "run", "win", "next", "ret1", "shop_open", "checkout", "paid", "paid_srv", "p2_view", "p2_vote", "p2_card", "p2_buy", "p2_paid", "p2_play", "p2_done", "p2_share"] as const;
+const DAY = ["visit", "wa", "run", "win", "next", "ret1", "shop_open", "checkout", "paid", "paid_srv", "p2_view", "p2_vote", "p2_card", "p2_buy", "p2_paid", "p2_play", "p2_done", "p2_share"] as const;
 
 /**
  * GET /api/stats?days=7 -> counts only (no personal data), for the daily report.
