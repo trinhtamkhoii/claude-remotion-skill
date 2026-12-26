@@ -37,7 +37,7 @@ export async function POST(req: Request) {
         await report(o, { hand: "needs a person" });
         return json({ job: null, why: "hand" });
       }
-      return json({ job: { id: o.id, pass: o.run?.pass, scene } });
+      return json({ job: { id: o.id, pass: o.run?.pass, scene, idea: { title: o.idea.title, scenes: o.idea.scenes } } });
     }
     const o = await heldOrder(b.id, b.pass);
     const name = `${o.id}-${o.run?.pass}.mp4`;
