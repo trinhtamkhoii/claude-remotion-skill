@@ -9,7 +9,8 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   return handle(req, async () => {
     const user = await requireUser();
-    if (!(await publicPlan(user.id))) throw new Fail(403, "need_plan", "This comes with the paid videos.");
+    const plan = await publicPlan(user.id);
+    if (!plan || plan.single) throw new Fail(403, "need_plan", "This comes with the paid videos.");
     const { url } = await readBody(req);
     return json({ learn: await setPost(user.id, url) });
   });
