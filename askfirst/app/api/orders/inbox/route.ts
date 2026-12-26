@@ -6,7 +6,7 @@ import { addPaid, bundlesOf, creditNote, places } from "@/lib/svPlan";
 import { markDone, owed, setupOf, waited, waiting } from "@/lib/svTeam";
 import { study } from "@/lib/svIdeas";
 import { learnOf, setNote, setPost } from "@/lib/svLearn";
-import { allOrders, findOrder, moveOrder, ourView, type Order } from "@/lib/svOrder";
+import { allOrders, findOrder, moveOrder, ourView, saidOf, type Order } from "@/lib/svOrder";
 import { ours } from "@/lib/svOurs";
 
 export const runtime = "nodejs";
@@ -18,7 +18,7 @@ const full = (req: Request, o: Order) => ({ ...ourView(o), page: pageLink(origin
 export async function GET(req: Request) {
   return handle(req, async () => {
     ours(req);
-    if (new URL(req.url).searchParams.has("owed")) return json({ owed: await owed(bundlesOf), waiting: await waiting(), places: await places() });
+    if (new URL(req.url).searchParams.has("owed")) return json({ owed: await owed(bundlesOf, saidOf), waiting: await waiting(), places: await places() });
     const orders = await allOrders();
     const learn = Object.fromEntries(await Promise.all([...new Set(orders.map((o) => o.uid))].map(async (uid) => [uid, await learnOf(uid)])));
     const credit = Object.fromEntries(await Promise.all(Object.keys(learn).map(async (uid) => [uid, await creditNote(uid).catch(() => undefined)])));
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
   });
 }
 
-/** {id, step, stage?, video?, post?} or {id, change}: what the customer sees on their page. {id, paid} puts a chat payment on their account, {id, refused} gives back a video they still don't like after the redraw, {id, stats} and {id, learned} fill in what their posts did. mailed = they were emailed that it is ready. */
+/** {id, step, stage?, video?, post?} or {id, change}: what the customer sees on their page. {id, paid} puts a chat payment on their account (Starter and Growth only), {id, posted} notes we posted it (refused without their yes and consent), {id, refused} gives back a video they still don't like after the redraw, {id, stats} and {id, learned} fill in what their posts did. mailed = they were emailed that it is ready. */
 export async function POST(req: Request) {
   return handle(req, async () => {
     ours(req);
