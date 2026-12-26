@@ -119,6 +119,7 @@ export async function publicPlan(uid: string) {
   if (!list.length) return null;
   return {
     left: list.reduce((n, s) => n + s.left, 0),
+    single: list.every((s) => s.total === 1) || undefined, // only one-more videos: no numbers reading
     sub: p ? {
       n: p.n, price: p.price || undefined, active: p.active, waiting: p.waiting, cancelAtEnd: p.cancelAtEnd, invoiceUrl: p.invoiceUrl,
       renews: new Date(p.end).toISOString(),
@@ -190,7 +191,7 @@ async function creditPack(user: { id: string; email: string }): Promise<{ id: st
   if (await r.get(K(`sub:${user.id}`))) return null;
   for (const k of creditKeys(user)) if (await r.get(k)) return null;
   const packs = Object.values((await r.hgetall<Record<string, Pack>>(K(`packs:${user.id}`))) || {});
-  for (const p of packs.filter((x) => Date.now() - x.at < CREDIT_TIME).sort((a, b) => b.at - a.at)) {
+  for (const p of packs.filter((x) => x.n >= PLANS.pack10.n && Date.now() - x.at < CREDIT_TIME).sort((a, b) => b.at - a.at)) {
     if (!real("billing")) return { id: p.id, until: p.at + CREDIT_TIME };
     if (!p.pi) continue;
     const pay = await getPayment(p.pi);
@@ -233,9 +234,11 @@ async function apply(s: Session, uid: string): Promise<boolean> {
   if (m.sv !== "1" || m.env !== ENV || m.uid !== uid || s.client_reference_id !== uid) return false;
   if (s.status !== "complete" || (s.payment_status !== "paid" && s.payment_status !== "no_payment_required")) return false;
   const r = db();
+  const bought = m.plan && Object.prototype.hasOwnProperty.call(PLANS, m.plan) ? (m.plan as PlanId) : s.mode === "payment" ? "pack10" : undefined;
   if (s.mode === "payment") {
     const pi = s.payment_intent || undefined;
-    await r.hset(K(`packs:${uid}`), { [s.id]: { id: s.id, n: PLANS.pack10.n, at: Date.now(), pi } satisfies Pack });
+    // Keyed by the checkout: the return page and every repeated Stripe message write the same pack.
+    await r.hset(K(`packs:${uid}`), { [s.id]: { id: s.id, n: PLANS[bought ?? "pack10"].n, at: Date.now(), pi } satisfies Pack });
     if (pi) await r.set(K(`linked:${pi}`), uid);
   } else {
     if (!s.subscription || ended((await getSub(s.subscription)).status)) return false;
@@ -245,10 +248,9 @@ async function apply(s: Session, uid: string): Promise<boolean> {
     // So a different card used to pay a failed renewal is also the one charged the month after.
     await stripe("POST", `subscriptions/${encodeURIComponent(s.subscription)}`, { "payment_settings[save_default_payment_method]": "on_subscription" }).catch(() => {});
   }
-  const bought = m.plan && Object.prototype.hasOwnProperty.call(PLANS, m.plan) ? (m.plan as PlanId) : s.mode === "payment" ? "pack10" : undefined;
   if (s.subscription) await hold(bought, uid, s.subscription);
   if (bought) await owe(uid, s.customer_details?.email || "", bought);
-  await paying(s.customer_details?.email || "");
+  if (bought !== "one") await paying(s.customer_details?.email || ""); // one more video doesn't take a founding place
   await r.del(K(`open:${uid}`));
   await forget(uid);
   return true;
@@ -266,7 +268,7 @@ export async function confirm(user: User, sessionId: string): Promise<"ok" | "no
       await db().set(K(`sub:${user.id}`), { sub: sessionId, n: PLANS[plan].n, mock: true, start: Date.now() } satisfies SubRec, { nx: true });
     } else await db().hset(K(`packs:${user.id}`), { [sessionId]: { id: sessionId, n: PLANS[plan].n, at: Date.now() } satisfies Pack });
     await owe(user.id, user.email, plan);
-    await paying(user.email);
+    if (plan !== "one") await paying(user.email);
     await forget(user.id);
     return "ok";
   }
@@ -335,7 +337,7 @@ export async function subscribe(req: Request, user: User, planId: unknown): Prom
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": cents,
       "line_items[0][price_data][recurring][interval]": plan.monthly ? "month" : undefined,
-      "line_items[0][price_data][product_data][name]": `AskFirst ${plan.name}: ${plan.n} videos${plan.monthly ? " a month" : ""}`,
+      "line_items[0][price_data][product_data][name]": plan.n === 1 ? "AskFirst: one more video" : `AskFirst ${plan.name}: ${plan.n} videos${plan.monthly ? " a month" : ""}`,
       ...Object.fromEntries(Object.entries(meta).flatMap(([k, v]) => [[`metadata[${k}]`, v], [`${on}[metadata][${k}]`, v]])),
       success_url: `${origin}/my?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/my?checkout=cancel`,
@@ -354,7 +356,7 @@ export async function subscribe(req: Request, user: User, planId: unknown): Prom
 export async function bundlesOf(uid: string): Promise<PlanId[]> {
   const w = await walletOf(uid);
   const monthlyPlan = w.sub ? planOf(w.sub.n) : undefined;
-  return [...(monthlyPlan ? [monthlyPlan] : []), ...(w.packs.length ? ["pack10" as const] : [])];
+  return [...(monthlyPlan ? [monthlyPlan] : []), ...(w.packs.some((p) => p.n > 1) ? ["pack10" as const] : [])];
 }
 
 /** Our side, for someone who paid through a link we sent in chat: put it on their account. ref = the Stripe payment (pi_) or subscription (sub_). */

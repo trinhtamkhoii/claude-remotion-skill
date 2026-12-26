@@ -9,7 +9,7 @@ import { setupOf } from "@/lib/svTeam";
 /** step: 0 we could not make it (not counted), 1 in line, 2 being made (stage says which part), 3 final check, 4 ready. hand = our team draws it, not the machine. write = the AI was not there, so we write the ideas ourselves. */
 export type Order = {
   id: string; uid: string; email: string; guest?: boolean; created: number; due: number; url: string; about: string;
-  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; post?: string; run?: Run; paid?: string; first?: boolean; opening?: "A" | "B"; refused?: boolean; character?: boolean; ok?: number; no?: string; posted?: number;
+  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; post?: string; run?: Run; paid?: string; first?: boolean; opening?: "A" | "B"; refused?: boolean; character?: boolean; ok?: number; no?: string; posted?: number; single?: boolean;
 };
 /** A machine has it: which try, its private pass, when it last spoke. solo = we asked for this one order by hand, so nobody's page says the machine is on. */
 export type Run = { pass: string; at: number; began: number; tries: number; why?: string; solo?: boolean };
@@ -55,6 +55,11 @@ export async function queueOf(uid: string) {
 }
 export const allOrders = () => read(ALL());
 export const freeLeft = async (uid: string): Promise<0 | 1> => ((await db().exists(K(`freeorder:${uid}`))) ? 0 : 1);
+/** Their free video was delivered (a redraw of it may be running): only then is one more video sold. */
+export async function hadFree(uid: string): Promise<boolean> {
+  const o = await getOrder(await db().get(K(`freeorder:${uid}`)));
+  return Boolean(o && (o.step === DONE || o.change));
+}
 
 // Free hosts give every app its own subdomain, so there the free one is per subdomain.
 const SHARED = /(^|\.)(vercel\.app|netlify\.app|github\.io|pages\.dev|framer\.website|framer\.app|webflow\.io|lovable\.app|replit\.app|onrender\.com|web\.app|herokuapp\.com|fly\.dev|railway\.app|carrd\.co)$/;
@@ -114,15 +119,16 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
       await r.set(K(`freeorder:${user.id}`), id);
     }
     const now = Date.now();
+    const single = list.find((x) => x.key === paid)?.total === 1 || undefined; // a one-more video: no own character
     const waiting = (await allOrders()).filter((x) => x.step > 0 && x.step < DONE).length; // we finish about 5 a day
     const due = now + (3 + Math.floor(waiting / 5)) * 86400000;
     const o: Order = {
       id, uid: user.id, email: user.email, guest: user.guest, created: now, due, url, about,
       style: picked?.style ?? "any", concept: picked?.format ?? "any",
       idea: picked ? { title: picked.title, scenes: picked.scenes } : { title: "We write your idea", scenes: [] },
-      write: picked ? undefined : true, note: text(b.change, 300), step: 1, paid, first: (plan && plan.n >= 60) || undefined,
+      write: picked ? undefined : true, note: text(b.change, 300), step: 1, paid, single, first: (plan && plan.n >= 60) || undefined,
       // Growth and We Run It: their own cartoon character is in every video.
-      character: (plan && paid && plan.n >= 30 && (await setupOf(user.id)).character === "yes") || undefined,
+      character: (plan && paid && !single && plan.n >= 30 && (await setupOf(user.id)).character === "yes") || undefined,
     };
     // Two openings to test (monthly plans): a second video of the same idea, which uses one more.
     const second = b.two && plan && paid ? await take() : undefined;

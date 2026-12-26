@@ -2,6 +2,8 @@
 const MAILS = {
   got: ["We got your video order", "We got your order. Your video takes about 3 days.\nSee where it is:"],
   ready: ["Your video is ready", "Your video is ready. You get one free redraw.\nWatch it here:"],
+  readyFree: ["Your video is ready", "Your video is ready. You get one free redraw.\nWant one more? US$14 a video, on your page.\nWatch it here:"],
+  readyYes: ["Your video is ready", "Your video is ready. Watch it, then press “Yes, post it” or “Change it”. We post nothing without your yes.\nOpen your page:"],
   link: ["Your AskFirst page", "Here is your private page:"],
   wait: ["You are on the AskFirst waiting list", "You are on the waiting list. We will write to you when a place opens.\nYour page:"],
 } as const;
