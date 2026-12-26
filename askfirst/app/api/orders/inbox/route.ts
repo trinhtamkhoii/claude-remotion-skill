@@ -54,7 +54,8 @@ export async function POST(req: Request) {
       return json({ order: full(req, found), learn: { [found.uid]: learn } });
     }
     const { order, ready } = await moveOrder(body);
-    const mailed = ready && (await mail(order.email, "ready", pageLink(originOf(req), order.uid, order.guest)));
+    const kind = !ready ? "ready" : !order.paid ? "readyFree" : (await bundlesOf(order.uid)).includes("m60") ? "readyYes" : "ready";
+    const mailed = ready && (await mail(order.email, kind, pageLink(originOf(req), order.uid, order.guest)));
     return json({ order: full(req, order), mailed });
   });
 }
