@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
  */
 const EVENTS = new Set(["run", "step", "die", "win", "timeout", "cont", "cont_try", "retry", "share", "like", "save", "tab",
   "shop_open", "checkout", "paid", "visit", "install", "next", "ret1", "skip", "hold_2x",
+  "wa", // WhatsApp link tapped, counted per place ("wa:home:0")
   // Part 2 funnel, counted per story and source ("p2_vote:thin-ice:ig"): landing seen, A/B tapped, unlock card seen, unlock tapped, paid, played, finished, shared
   "p2_view", "p2_vote", "p2_card", "p2_buy", "p2_paid", "p2_play", "p2_done", "p2_share", "p2_next"]);
 const GAME_LEVEL = new Set(["run", "win", "share", "like", "save", "cont"]);
