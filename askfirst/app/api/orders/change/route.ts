@@ -1,9 +1,2 @@
-import { handle, json, readBody } from "@/lib/sv";
-import { requireUser } from "@/lib/svAccount";
-import { changeOrder, viewOrder } from "@/lib/svOrder";
-
-export const runtime = "nodejs";
-
-export async function POST(req: Request) {
-  return handle(req, async () => json({ order: viewOrder(await changeOrder(await requireUser(), await readBody(req))) }));
-}
+/** Closed. The free change is asked for on WhatsApp and recorded with tools/orders.py. */
+export const POST = () => Response.json({ error: "Message our CEO to change something.", code: "closed" }, { status: 410 });
