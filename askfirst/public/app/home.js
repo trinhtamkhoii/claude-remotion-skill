@@ -48,7 +48,7 @@ me=await api('/api/me').catch(()=>null);
 const all=await bundles;
 if(all){
   $('#founding').textContent=all.foundingLine;$('#founding').hidden=!me?.founding;
-  $('.plans').innerHTML=Object.entries(all.plans).map(([id,p])=>{const first=firstMonth(id,me?.founding,me?.credit);const full=me?.full?.includes(id);return`<div class="card ${p.look||''}" data-plan="${id}">${p.tag?`<p class="tag">${esc(p.tag)}</p>`:''}<h3>${esc(p.name)}</h3><p class="cost">${price(id,me?.founding)}${per(p)}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${first?`<p class="off">${first}: your Starter comes off</p>`:''}<button type="button" class="btn light" ${full?'data-wait':'data-pick'}="${id}">${full?'Join the waiting list':esc(p.button)}</button></div>`}).join('');
+  $('.plans').innerHTML=Object.entries(all.plans).map(([id,p])=>{const first=firstMonth(id,me?.founding,me?.credit);const full=me?.full?.includes(id);return`<div class="card ${p.look||''}" data-plan="${id}">${p.tag?`<p class="tag">${esc(p.tag)}</p>`:''}<h3>${esc(p.name)}</h3><p class="cost">${price(id,me?.founding)}${per(p)}</p><ul>${p.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${first?`<p class="off">${first}: your Starter comes off</p>`:''}<button type="button" class="btn${p.look==='main'?'':' light'}" ${full?'data-wait':'data-pick'}="${id}">${full?'Join the waiting list':esc(p.button)}</button></div>`}).join('');
   $('#details').innerHTML=all.details.map(l=>`<li>${esc(l)}</li>`).join('');
 }
 const picks=document.querySelectorAll('[data-pick]');

@@ -3,6 +3,7 @@
   "foundingPlaces": 10,
   "foundingLine": "Founding price for our first 10 customers",
   "credit": { "off": 9000, "days": 14 },
+  "consent": "I allow AskFirst to post, on the accounts above, each video I say yes to, with its text, to answer simple comments there and to update the profile photo, bio and cover. I can take this back at any time.",
   "plans": {
     "pack10": {
       "name": "Starter", "button": "Choose Starter", "n": 10, "monthly": false, "founding": 9000, "regular": 9900,
@@ -46,10 +47,11 @@
     "Each video comes with text to post. Your page shows a posting plan: which day.",
     "Starter videos never expire. Unused monthly videos roll over while your plan runs. Cancel any time.",
     "Full refund within 14 days of your first payment: email askfirsthelp@gmail.com. Payment by Stripe.",
+    "We Run It: we post a video only after you press “Yes, post it” on your page. “Change it” uses its free redraw. We also need your written consent on your page before we touch your accounts.",
     "US$90 off: once, for a first monthly plan started within 14 days of buying Starter, not if Starter was refunded. A Starter that took US$90 off is refunded only together with that month.",
     "Two openings to test: Growth on 4 videos a month, We Run It on every idea. Each opening uses one video.",
     "We Run It is also first in line with priority replies on WhatsApp. We post through each platform’s own access roles, never your password, and pass every buyer to you the same day.",
     "3 We Run It places at a time. When they are full you can join the waiting list.",
-    "We read public views, likes and comments. They need about 10 posts to mean much. No promise of views or sales."
+    "We read the public views, likes and comments of your own posts. Your videos learn only from your own numbers. They need about 10 posts to mean much. No promise of views or sales."
   ]
 }

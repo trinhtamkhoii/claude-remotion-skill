@@ -31,17 +31,22 @@ const idea=o=>o.idea.scenes.length?`<details><summary>The idea</summary>${scenes
 const unhappy=o=>o.change&&!o.counted?'':`<p class="talk">${o.change?'Still not happy? Tell us and it won’t count.':'Not happy with it?'} ${wa('ready',`Hi, AskFirst video ${o.id}, ${host(o.url)}: ${o.change?'still not happy after the redraw: ':"I'd like a change: "}`)}</p>`;
 /* the posting plan: one a day, in the order they were made */
 const dayOf=o=>orders.filter(x=>x.step>3&&x.created<=o.created).length;
-const words=o=>o.post?`<details><summary>Text to post</summary><p class="post">${esc(o.post)}</p></details>`:'';
-const done=(o,play)=>`${video(o,play)}${me.plan?`<p class="say"><b>Posting plan: day ${dayOf(o)}.</b> One a day.</p>`:''}${words(o)}${unhappy(o)}${o.change?`<p class="fine">Your change: “${esc(o.change)}”</p>`:''}${idea(o)}`;
+const words=(o,open)=>o.post?`<details${open?' open':''}><summary>Text to post</summary><p class="post">${esc(o.post)}</p></details>`:'';
+/* We Run It: nothing is posted without their yes to that video and its words */
+const runs=()=>me.plan?.sub?.n>=60,asks=o=>runs()&&o.step>3&&!o.posted&&!o.ok&&!o.no;
+const verdict=o=>o.posted?'<p class="say"><b>Posted on your accounts.</b></p>':`<div class="verdict" data-id="${esc(o.id)}">${o.ok?'<p class="say"><b>You said yes. We post it on your accounts.</b></p>':`${o.no?`<p class="say"><b>We won’t post this one.</b> ${wa('ready',`Hi, AskFirst video ${o.id}, ${host(o.url)}: still not happy after the redraw: `)}</p>`:'<p class="say">We post nothing without your yes.</p>'}<button type="button" class="btn" data-yes>Yes, post it</button>`}
+  ${o.no?'':`<button type="button" class="btn light" data-change>Change it</button><form novalidate hidden><label class="f">${o.change?'Your free redraw is used. What is wrong? We won’t post it.':'What should we change? This is your free redraw.'}<input class="in" name="what" maxlength="300"></label><button class="btn light">Send</button></form>`}
+  <p class="err" role="alert"></p>${!queue.setup?.consent?'<p class="fine">We also need your written consent: tick it under “What we need to run it”.</p>':''}</div>`;
+const done=(o,play)=>`${video(o,play)}${runs()?words(o,asks(o)):!me.plan?'':`<p class="say"><b>Posting plan: day ${dayOf(o)}.</b> One a day.</p>`}${runs()?verdict(o):`${words(o)}${unhappy(o)}`}${o.change?`<p class="fine">Your change: “${esc(o.change)}”</p>`:''}${idea(o)}`;
 const from=o=>`<p class="fine">${esc(host(o.url))}${o.opening?` · opening ${o.opening}`:''}</p>`;
-const card=o=>{if(o.step===0)return`<article class="card">${from(o)}<h2>${esc(o.idea.title)}</h2><p class="say">${o.refused?'You didn’t like this one':'We couldn’t make this one'}, so it isn’t counted.</p>${me.plan?'':'<a class="btn light" href="/">Get 3 new ideas</a>'}</article>`;const n=at(o);return`<article class="card">${from(o)}<h2>${esc(o.idea.title)}</h2>
-  ${n>4?done(o,true):`<div class="job"><div class="tile" aria-hidden="true"><b>${n?STEPS[n]:o.place||'…'}</b><span>${n?'now':'in line'}</span></div>
+const card=(o,play)=>{if(o.step===0)return`<article class="card">${from(o)}<h2>${esc(o.idea.title)}</h2><p class="say">${o.refused?'You didn’t like this one':'We couldn’t make this one'}, so it isn’t counted.</p>${me.plan?'':'<a class="btn light" href="/">Get 3 new ideas</a>'}</article>`;const n=at(o);return`<article class="card">${from(o)}<h2>${esc(o.idea.title)}</h2>
+  ${n>4?done(o,play):`<div class="job"><div class="tile" aria-hidden="true"><b>${n?STEPS[n]:o.place||'…'}</b><span>${n?'now':'in line'}</span></div>
   <ol class="steps">${STEPS.map((s,i)=>`<li class="${i<n?'done':i===n?'now':''}"${i===n?' aria-current="step"':''}>${i||n||!o.place?s:o.place===1?'Next in line':nth(o.place)+' in line'}</li>`).join('')}</ol></div>
   <p class="say">${esc(when(o))} You can close this page and come back.</p>${o.change?video(o):''}${idea(o)}`}</article>`};
-/* the ones being made and the newest finished one are open, earlier ones are one line each */
+/* the ones being made, the newest finished one and any waiting for their yes are open, earlier ones are one line each */
 function list(){const newest=orders.findIndex(o=>o.step>3);
-  const early=orders.filter((o,i)=>o.step>3&&i>newest);
-  return orders.filter((o,i)=>o.step<4||i===newest).map(card).join('')+(early.length?`<h2 class="early">Earlier videos</h2>${early.map(o=>`<details class="card"><summary>${esc(o.idea.title)}</summary>${done(o)}</details>`).join('')}`:'')}
+  const early=orders.filter((o,i)=>o.step>3&&i>newest&&!asks(o));
+  return orders.filter(o=>!early.includes(o)).map(o=>card(o,o===orders[newest])).join('')+(early.length?`<h2 class="early">Earlier videos</h2>${early.map(o=>`<details class="card"><summary>${esc(o.idea.title)}</summary>${done(o)}</details>`).join('')}`:'')}
 
 /* what they have left, their monthly plan, and what they can buy */
 function buy(ids){
@@ -63,11 +68,11 @@ function plan(){
 /* what the team needs from a monthly customer. Account names only, never a password */
 function team(){
   const s=me.plan?.sub;if(!s)return'';
-  const v=queue.setup||{},run=s.n>=60,done=v.character&&(!run||((v.instagram||v.facebook||v.youtube)&&v.competitors?.length));
+  const v=queue.setup||{},run=s.n>=60,done=v.character&&(!run||((v.instagram||v.facebook||v.youtube)&&v.competitors?.length&&v.consent));
   const f=(name,label,val,ph)=>`<label class="f">${label}<input class="in" name="${name}" value="${esc(val||'')}" maxlength="200" autocapitalize="off" spellcheck="false" placeholder="${ph}"></label>`;
   return`<details class="card" id="team"${done?'':' open'}><summary>${run?'What we need to run it':'Your character'}</summary><form id="setup" novalidate>
     <label class="f">Your own cartoon character in every video?<select class="in" name="character"><option value="">Choose</option><option value="yes"${v.character==='yes'?' selected':''}>Yes</option><option value="no"${v.character==='no'?' selected':''}>No</option></select></label>
-    ${run?`${f('instagram','Instagram account to post on',v.instagram,'@yourapp')}${f('facebook','Facebook Page',v.facebook,'facebook.com/yourapp')}${f('youtube','YouTube channel',v.youtube,'@yourapp')}${[0,1,2].map(i=>f('c'+i,'Competitor '+(i+1),v.competitors?.[i],'their website or account')).join('')}<p class="fine">Account names only. We ask for access through each platform’s own roles. Never send a password.</p>`:''}
+    ${run?`${f('instagram','Instagram account to post on',v.instagram,'@yourapp')}${f('facebook','Facebook Page',v.facebook,'facebook.com/yourapp')}${f('youtube','YouTube channel',v.youtube,'@yourapp')}${[0,1,2].map(i=>f('c'+i,'Competitor '+(i+1),v.competitors?.[i],'their website or account')).join('')}<p class="fine">Account names only. We ask for access through each platform’s own roles. Never send a password.</p><label class="two-up consent"><input type="checkbox" name="consent"${v.consent?' checked':''}><span>${esc(OFFER.consent)}</span></label><p class="fine">Without this tick we post nothing and change nothing. Untick and save to take it back.</p>`:''}
     <p class="err" role="alert"></p><button class="btn light">Save</button></form></details>`;
 }
 
@@ -106,6 +111,13 @@ async function mine(){
   on('#copy',async x=>{const link=location.origin+'/my#'+me.key;
     try{await navigator.clipboard.writeText(link);x.textContent='Copied ✓'}catch(e){x.outerHTML=`<input class="in" readonly value="${esc(link)}" aria-label="Your private link">`}});
   on('#more',x=>{x.hidden=true;next()});
+  /* their yes or no on a ready video; the list redraws itself, so the list is what listens */
+  const answer=(b,box,body)=>quiet(post(b,'One moment…','/api/orders/answer',{id:box.dataset.id,...body},$('.err',box)).then(r=>{if(r)return load()}));
+  $('#list').onclick=e=>{const b=e.target.closest('[data-yes],[data-change]');if(!b)return;const box=b.closest('.verdict');
+    if('change' in b.dataset){const f=$('form',box);f.hidden=false;b.hidden=true;f.what.focus();return}
+    const o=orders.find(x=>x.id===box.dataset.id);answer(b,box,{yes:true,video:o.video,post:o.post??''})};
+  $('#list').onsubmit=e=>{e.preventDefault();const f=e.target,box=f.closest('.verdict'),change=f.what.value.trim();
+    if(!change){$('.err',box).textContent='Say what to change.';return}answer($('button',f),box,{change})};
   const setup=$('#setup');if(setup)setup.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(setup));
     quiet(post($('button',setup),'Saving…','/api/setup',{...d,competitors:[d.c0,d.c1,d.c2].filter(Boolean)},$('.err',setup)).then(r=>{if(r){msg='Saved.';scrollTo(0,0);return load()}}))};
   document.querySelectorAll('[data-wait]').forEach(x=>x.onclick=()=>quiet(post(x,'One moment…','/api/waitlist',{plan:x.dataset.wait},$('#planerr')).then(r=>{if(r)x.textContent='You are on the waiting list ✓'})));
@@ -117,7 +129,7 @@ async function mine(){
 
 /* the queue moves by itself while the page is open */
 setInterval(async()=>{
-  if(document.hidden||!$('#list')||!orders.some(o=>o.step&&o.step<4))return;
+  if(document.hidden||!$('#list')||$('.verdict form:not([hidden])')||!orders.some(o=>o.step&&o.step<4))return;
   const q=await api('/api/orders').catch(()=>null),ready=o=>o.filter(x=>x.step>3).length;
   if(!q||JSON.stringify(q)===JSON.stringify(queue))return;
   if(ready(q.orders)>ready(orders)&&!$('#next').innerHTML)return load();

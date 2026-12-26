@@ -59,9 +59,9 @@ details.card summary{padding:4px 0}
 .plans .btn{min-height:44px;margin-top:auto;font-size:16px}.plans ul{margin-bottom:10px}.plans .cost b{font-size:30px}.plans .cost{white-space:nowrap}.plans .off{margin:0 0 8px;font-weight:700;color:var(--ok)}
 .loop{display:flex;justify-content:center;gap:4px;max-width:520px;margin:12px auto 0;padding:0;list-style:none;counter-reset:n}.loop li{flex:1;padding:8px 6px;border-radius:14px;background:var(--sun);font-size:13px;font-weight:700;line-height:1.2;counter-increment:n}.loop li::before{content:counter(n) ". "}
 .sample summary{min-height:44px;padding:11px 0;font-weight:400}.sample{max-width:420px;margin:0 auto 12px;padding:0 14px;border:2px dashed var(--edge);border-radius:16px;font-size:14px;line-height:1.35}.sample p{margin:4px 0}
-.two-up{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.two-up input{width:22px;height:22px;flex:none}
+.two-up{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.two-up input{width:22px;height:22px;flex:none}.consent{align-items:flex-start;margin-top:12px;font-size:15px;font-weight:400}
 .posts{margin:12px 0;padding:0;list-style:none}.posts li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.posts a{display:block;padding:12px 0}.posts span{font-size:14px;color:var(--mute)}.learn h3{margin:14px 0 4px;font-size:17px}.cost{font-size:19px}.cost b{font-size:34px;letter-spacing:-.02em}s{color:var(--mute)}.plans s{display:inline-block;margin-right:6px;font-size:17px}
-.all{max-width:520px;margin:0 auto 10px;text-align:left;font-size:14px;line-height:1.35}.all summary{min-height:44px;padding:11px 0;text-align:center}.all ul{margin:0 0 6px;padding-left:20px}.all li{margin-bottom:6px}.plans form{margin:0 0 8px}.pay>.fine{max-width:520px;margin:0 auto;text-wrap:balance}.pay .btn{max-width:340px;margin:18px auto 0}
+.all{max-width:520px;margin:0 auto 10px;text-align:left;font-size:14px;line-height:1.35}.all summary{min-height:44px;padding:11px 0;text-align:center}.all ul{margin:0 0 6px;padding-left:20px}.all li{margin-bottom:6px}.plans form{margin:0 0 8px}.pay>.fine{max-width:520px;margin:0 auto;text-wrap:balance}.pay>.btn{max-width:340px;margin:18px auto 0}
 .buy{flex-direction:column;line-height:1.25;font-size:17px}.buy s{color:inherit;font-weight:400}.post{white-space:pre-wrap;overflow-wrap:anywhere}
 .founder p{margin:12px 0 0;font-size:18px;line-height:1.5;text-wrap:pretty}.founder .sign{font-weight:700}
 .founder dl{display:grid;gap:10px;margin:20px 0 0}.founder dl div{padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:0 4px 16px rgba(92,70,30,.08)}
@@ -134,7 +134,8 @@ h1{font-size:clamp(40px,4.4vw,52px)}
 .proof ul{grid-template-columns:repeat(5,1fr);gap:8px}.proof li,.proof li:nth-child(n+4){grid-column:auto}
 .films,.pay,.founder,.under{grid-column:1/-1;margin-top:64px}
 .reel{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:0;padding:0 0 4px;overflow:visible}
-.plans{grid-template-columns:repeat(3,1fr);gap:18px;max-width:860px;align-items:stretch}
+.plans{grid-template-columns:repeat(3,1fr);gap:18px;max-width:860px;margin-top:10px;align-items:stretch}
+.pay>h3{margin-top:12px}
 .founder{display:grid;grid-template-columns:1.25fr 1fr;gap:0 56px;align-items:center}.founder dl{margin:0;gap:14px}
 .under{width:100%;max-width:720px;justify-self:center}
 .sticky{display:none}
