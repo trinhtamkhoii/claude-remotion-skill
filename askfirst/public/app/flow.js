@@ -1,6 +1,6 @@
 /* The order: 3 ideas, pick one or say what to change, done. Used on the home page and on the private page.
    Every way it can fail ends in something the visitor can still do. */
-import{$,esc,api,store,host,mailto,scenes}from'./common.js';
+import{$,about as hi,esc,api,store,host,wa,scenes}from'./common.js';
 const EMAIL=`<label class="f">Your email, for your video<input class="in" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@yourapp.com"></label>`;
 const AGREE=' By continuing you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.';
 
@@ -14,7 +14,7 @@ export function makeFlow(box,{needEmail,done,back}){
       const s={url,about,id:r.id,ideas:r.ideas,pick:0};store.set(s);show(s);
     }catch(e){
       if(e.code==='cant_read'||e.code==='bad_url')back(e);
-      else if(e.code==='refused')refused(e.message);
+      else if(e.code==='refused')refused(e.message,url);
       else byHand(url,about,e.message);
     }
   }
@@ -26,9 +26,9 @@ export function makeFlow(box,{needEmail,done,back}){
     try{const r=await api('/api/orders',{...body,email});store.clear();try{sessionStorage.setItem('af_new','1')}catch(e){}done(r.key)}
     catch(e){
       b.disabled=false;b.textContent=was;
-      const more=e.code==='need_plan'?(needEmail()?' Ordered before? <a href="/my">Open your videos</a>. Or '+mailto('My free video','email us')+'.':' <a href="/my?plan">Get 10 videos a month · US$99</a>')
-        :e.code==='slow_down'?' Your ideas are saved on this device: try again tomorrow, or '+mailto('Video for '+host(body.url||store.get()?.url||'https://my.site'),'email us')+'.'
-        :e.code==='stale'?' Press “New ideas”.':' '+mailto('My order did not go through','Email us')+' if it keeps happening.';
+      const more=e.code==='need_plan'?(needEmail()?' Ordered before? <a href="/my">Open your videos</a>.':' <a href="/my?plan">Get 10 videos a month · US$99</a>')
+        :e.code==='slow_down'?' Your ideas are saved on this device. Try again tomorrow.'
+        :e.code==='stale'?' Press “New ideas”.':' Please try again.';
       err().innerHTML=esc(e.message)+more;
     }
   }
@@ -40,9 +40,10 @@ export function makeFlow(box,{needEmail,done,back}){
         <button class="btn">${needEmail()?'Make my free video':'Make this video'}</button>
         <p class="fine">${needEmail()?'Free, no card. ':''}Ready in about 3 days.${needEmail()?AGREE:''}</p>
         <label class="f change">Want something different?<span class="row"><input class="in" name="change" maxlength="200" placeholder="Make it funnier"><button type="button" class="btn light" data-new>New ideas</button></span></label>
+        <p class="talk"></p>
       </div></form>`;
-    const form=$('form',box);
-    form.onchange=e=>{if(e.target.name==='pick'){s.pick=+e.target.value;store.set(s)}};
+    const form=$('form',box),talk=()=>{$('.talk',box).innerHTML='Rather talk on WhatsApp? '+wa('ideas',hi(s.url,s.ideas[s.pick]?.title))};talk();
+    form.onchange=e=>{if(e.target.name==='pick'){s.pick=+e.target.value;store.set(s);talk()}};
     $('[data-new]',box).onclick=()=>ask(s.url,s.about,form.change.value.trim()||'Something clearly different.',s.id);
     $('[data-back]',box).onclick=()=>{store.clear();back()};
     form.change.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('[data-new]',box).click()}};
@@ -52,14 +53,14 @@ export function makeFlow(box,{needEmail,done,back}){
   function byHand(url,about,why){
     box.innerHTML=`<form class="card" novalidate><h2>We’ll write your ideas ourselves</h2><p class="say"><b>${esc(host(url))}</b>: ${esc(why)} ${needEmail()?'Leave your email and':'Send it and'} we’ll do it by hand.</p>
       ${needEmail()?EMAIL:''}<p class="err" role="alert"></p><button class="btn">Send my website</button><p class="fine">${needEmail()?'Your first video is free.'+AGREE:''}</p>
-      <p class="two"><button type="button" class="link" data-again>Try again</button><button type="button" class="link" data-back>Start over</button></p></form>`;
+      <p class="two"><button type="button" class="link" data-again>Try again</button><button type="button" class="link" data-back>Start over</button></p><p class="talk">Rather talk on WhatsApp? ${wa('byhand',hi(url,about))}</p></form>`;
     const form=$('form',box);
     $('[data-again]',box).onclick=()=>ask(url,about);
     $('[data-back]',box).onclick=()=>back();
     form.onsubmit=e=>{e.preventDefault();send(form,{url,about})};
   }
-  function refused(why){
-    box.innerHTML=`<div class="card"><h2>${esc(why)}</h2><p class="say">Think that’s wrong? ${mailto('Please look at my website','Email us')} and a person will check.</p><button type="button" class="btn" data-back>Try another website</button></div>`;
+  function refused(why,url){
+    box.innerHTML=`<div class="card"><h2>${esc(why)}</h2><p class="say">Think that’s wrong? ${wa('refused',hi(url,'please look at my website'))}</p><button type="button" class="btn" data-back>Try another website</button></div>`;
     $('[data-back]',box).onclick=()=>back();
   }
   return{ask,show};

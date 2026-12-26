@@ -1,4 +1,4 @@
-import{$,api,site,store}from'./common.js';
+import{$,about,api,site,store,wa}from'./common.js';
 import{makeFlow}from'./flow.js';
 const main=$('main'),form=$('#form'),box=$('#flow'),err=$('#err');
 let me=null;
@@ -11,7 +11,8 @@ const flow=makeFlow(box,{
   back:e=>{picking(false);if(!e)return;
     if(e.code==='cant_read'){$('#aboutLabel').textContent='What does your product do?';form.about.placeholder='It reminds clients to pay';bad(form.about,e.message)}else bad(form.url,e.message)}});
 
-form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');err.textContent=''});
+const talk=()=>{$('#talk').innerHTML='Rather talk on WhatsApp? '+wa('home',about(site(form.url.value)?.href,form.about.value.trim()))};
+form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');err.textContent='';talk()});talk();
 form.onsubmit=e=>{e.preventDefault();
   const u=site(form.url.value);
   if(!u)return bad(form.url,'Type your website, like yourapp.com.');
@@ -32,4 +33,4 @@ me=await api('/api/me').catch(()=>null);
 if(me){$('#test').hidden=!me.test;if(me.user){$('#account').textContent='My videos';$('#account').href='/my'}}
 /* the phone reloaded the tab, or they came back tomorrow: the ideas are still here */
 const was=store.get();
-if(was?.ideas&&!form.url.value){form.url.value=was.url;form.about.value=was.about;picking(true);flow.show(was)}
+if(was?.ideas&&!form.url.value){form.url.value=was.url;form.about.value=was.about;talk();picking(true);flow.show(was)}

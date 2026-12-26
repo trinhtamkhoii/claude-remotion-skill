@@ -1,11 +1,11 @@
-/* The private page (/my): where each video is, the video itself, one free change, and the plan. */
-import{$,esc,api,site,host,scenes,mailto,HELP}from'./common.js';
+/* The private page (/my): each video's place in the queue, the video itself, and the plan. */
+import{$,about,esc,api,site,host,scenes,wa}from'./common.js';
 import{makeFlow}from'./flow.js';
 const app=$('#app'),q=new URLSearchParams(location.search);
-const STEPS=['Order received','Drawing','Final check','Ready'];
+const STEPS=['In line','Writing','Voice','Drawing','Final check','Ready'],MAKING={write:1,voice:2,draw:3};
 const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-let me,msg='',orders=[];
-const said=()=>{const m=msg;msg='';return m?`<p class="card good" role="status">${esc(m)}</p>`:''};
+let me,msg='',help='',queue={orders:[]},orders=[];
+const said=()=>{const m=msg,h=help;msg=help='';return m?`<p class="card good" role="status">${esc(m)}${h}</p>`:''};
 /* one button, one call; the error shows beside it */
 async function post(b,label,path,body,err){
   const was=b.textContent;b.disabled=true;b.textContent=label;if(err)err.textContent='';
@@ -14,13 +14,30 @@ async function post(b,label,path,body,err){
 }
 const quiet=p=>p.catch(()=>{});
 
-const video=o=>!/^https:/.test(o.video||'')?'':/\.(mp4|webm)(\?|$)/i.test(o.video)?`<video class="result" controls playsinline preload="metadata" src="${esc(o.video)}"></video><a class="btn" href="${esc(o.video)}" download>Download video</a>`:`<a class="btn" href="${esc(o.video)}" target="_blank" rel="noopener">Watch your video</a>`;
-const card=o=>`<article class="card"><p class="fine">${esc(host(o.url))} · ${o.step<4?'ready by '+esc(day(o.due)):'ready'}</p><h2>${esc(o.idea.title)}</h2>
-  <ol class="steps">${STEPS.map((s,i)=>`<li class="${i+1<o.step||o.step>3?'done':i+1===o.step?'now':''}">${s}</li>`).join('')}</ol>
-  ${o.step>3||o.change?video(o):''}
-  ${o.change?`<p class="fine">Your change: “${esc(o.change)}”.${o.step<4?' We are drawing it now.':''}</p>`:''}
-  ${o.step>3&&!o.change?`<details><summary>Change one thing (free)</summary><form data-id="${esc(o.id)}" novalidate><textarea class="in" name="change" rows="2" maxlength="300" placeholder="What should we change?"></textarea><p class="err" role="alert"></p><button class="btn light">Send my change</button></form></details>`:''}
-  ${o.idea.scenes.length?`<details><summary>The idea</summary>${scenes(o.idea)}</details>`:''}</article>`;
+/* the queue: only what is true right now. An estimate in minutes appears only once real jobs were measured */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const video=(o,play)=>!/^https:/.test(o.video||'')?'':/\.(mp4|webm)(\?|$)/i.test(o.video)?`<video class="result" controls loop playsinline preload="metadata"${play&&!still?' autoplay muted':''} src="${esc(o.video)}"></video><a class="btn" href="${esc(o.video)}" download>Download video</a>`:`<a class="btn" href="${esc(o.video)}" target="_blank" rel="noopener">Watch your video</a>`;
+const at=o=>o.step>3?5:o.step>2?4:o.step<2?0:MAKING[o.stage]??3;
+const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
+function when(o){
+  const by='Ready by '+day(o.due)+'.';
+  if(o.change)return'We are drawing your change. '+by;
+  if(o.step>2)return'A person is checking your video. '+by;
+  if(o.hand||queue.machine==null)return by;
+  if(!queue.machine)return'Our drawing computer is off right now. Your place is kept. '+by;
+  return queue.minutes?`About ${queue.minutes*(o.place||1)} minutes, from our last videos. Then a person checks it.`:by;
+}
+const idea=o=>o.idea.scenes.length?`<details><summary>The idea</summary>${scenes(o.idea)}</details>`:'';
+const unhappy=o=>`<p class="talk">Not happy with it? ${wa('ready',`Hi, AskFirst video ${o.id}, ${host(o.url)}: I'd like a change: `)}</p>`;
+const done=(o,play)=>`${video(o,play)}${unhappy(o)}${o.change?`<p class="fine">Your change: “${esc(o.change)}”</p>`:''}${idea(o)}`;
+const card=o=>{const n=at(o);return`<article class="card"><p class="fine">${esc(host(o.url))}</p><h2>${esc(o.idea.title)}</h2>
+  ${n>4?done(o,true):`<div class="job"><div class="tile" aria-hidden="true"><b>${n?STEPS[n]:o.place||'…'}</b><span>${n?'now':'in line'}</span></div>
+  <ol class="steps">${STEPS.map((s,i)=>`<li class="${i<n?'done':i===n?'now':''}"${i===n?' aria-current="step"':''}>${i||n||!o.place?s:o.place===1?'Next in line':nth(o.place)+' in line'}</li>`).join('')}</ol></div>
+  <p class="say">${esc(when(o))} You can close this page and come back.</p>${o.change?video(o):''}${idea(o)}`}</article>`};
+/* the ones being made and the newest finished one are open, earlier ones are one line each */
+function list(){const newest=orders.findIndex(o=>o.step>3);
+  const early=orders.filter((o,i)=>o.step>3&&i>newest);
+  return orders.filter((o,i)=>o.step<4||i===newest).map(card).join('')+(early.length?`<h2 class="early">Earlier videos</h2>${early.map(o=>`<details class="card"><summary>${esc(o.idea.title)}</summary>${done(o)}</details>`).join('')}`:'')}
 
 function plan(){
   const p=me.plan;
@@ -28,7 +45,7 @@ function plan(){
   if(p){const left=p.limit-p.used;return`<section class="card plan"><h2>${left} of ${p.limit} videos left this month</h2><p class="dots" aria-hidden="true">${'<i class="used"></i>'.repeat(p.used)}${'<i></i>'.repeat(left)}</p>${left?'<button type="button" class="btn" id="more">Plan my next video</button>':''}<p class="fine">${p.cancelAtEnd?'Cancelled. Ends':'US$99 a month. Renews'} ${esc(day(p.renews))}. <button type="button" class="link" id="${p.cancelAtEnd?'resume':'cancel'}">${p.cancelAtEnd?'Resume plan':'Cancel plan'}</button></p><p class="err" id="planerr" role="alert"></p></section>`}
   if(!q.has('plan')&&!orders.some(o=>o.step>3||o.change))return orders.length?'<p class="fine">When your free video is ready, you can get 10 videos a month for US$99 here.</p>':'';
   return`<section class="card plan"><h2>Want 10 more?</h2><p class="say"><b>US$99 a month</b> for 10 videos, each with one free change. Cancel any time. Full refund if you don’t like your first month.</p>
-    <button type="button" class="btn" id="buy"${me.billing?'':' disabled'}>Get 10 videos a month</button><p class="err" id="planerr" role="alert"></p><p class="fine">${me.billing?'Secure payment by Stripe. Renews monthly until you cancel.':'Payments are not open yet. '+mailto('I want 10 videos a month','Email us')+'.'}</p></section>`;
+    <button type="button" class="btn" id="buy"${me.billing?'':' disabled'}>Get 10 videos a month</button><p class="err" id="planerr" role="alert"></p><p class="fine">${me.billing?'Secure payment by Stripe. Renews monthly until you cancel.':'Payments are not open yet.'}</p></section>`;
 }
 
 /* a subscriber's next video: the same 3 ideas, without the email */
@@ -42,14 +59,15 @@ function next(){
 }
 
 async function mine(){
-  ({orders}=await api('/api/orders'));
+  queue=await api('/api/orders');orders=queue.orders;
   if(me.key)history.replaceState(null,'','/my#'+me.key); /* so a bookmark opens it again */
   let fresh=false;try{fresh=sessionStorage.getItem('af_new');sessionStorage.removeItem('af_new')}catch(e){}
   app.innerHTML=`${said()}<h1>${fresh?'We got it.':'Your videos'}</h1>
-    ${me.key?`<div class="card save"><p><b>Save this page.</b> ${orders.every(o=>o.step>3)?'It’s your private way back.':'Your video will appear here.'}${me.mail?' We also emailed you the link, and we’ll email you when a video is ready.':''}</p><button type="button" class="btn light" id="copy">Copy my private link</button>${me.mail?'':`<p class="fine self"><a href="mailto:${encodeURIComponent(me.user.email)}?subject=My%20AskFirst%20video&body=${encodeURIComponent('My private page: '+location.origin+'/my#'+me.key)}">Email it to myself</a></p>`}</div>`:''}
-    ${orders.map(card).join('')||'<p class="sub">Nothing here yet.</p><a class="btn" href="/">Get 3 ideas</a>'}
+    <div id="list">${list()||'<p class="sub">Nothing here yet.</p><a class="btn" href="/">Get 3 ideas</a>'}</div>
+    ${me.key?`<div class="card save"><button type="button" class="btn light" id="copy">Copy my private link</button><p><b>Save this page.</b> It’s your private way back.${me.mail?' We also emailed you the link, and we’ll email you when a video is ready.':''}</p>${me.mail?'':`<p class="self"><a href="mailto:${encodeURIComponent(me.user.email)}?subject=My%20AskFirst%20video&body=${encodeURIComponent('My private page: '+location.origin+'/my#'+me.key)}">Email it to myself</a></p>`}</div>`:''}
     ${plan()}<div id="next"></div>
-    <p class="fine">${esc(me.user.email)} · Questions? ${mailto('My AskFirst videos',HELP)}</p>`;
+    ${orders[0]?.step>3?'':`<p class="talk">Rather talk on WhatsApp? ${wa('page',orders[0]?`Hi, AskFirst video ${orders[0].id}, ${host(orders[0].url)}: `:about())}</p>`}
+    <p class="fine">${esc(me.user.email)}</p>`;
   const on=(id,fn)=>{const x=$(id);if(x)x.onclick=()=>fn(x)};
   on('#copy',async x=>{const link=location.origin+'/my#'+me.key;
     try{await navigator.clipboard.writeText(link);x.textContent='Copied ✓'}catch(e){x.outerHTML=`<input class="in" readonly value="${esc(link)}" aria-label="Your private link">`}});
@@ -57,16 +75,23 @@ async function mine(){
   on('#buy',x=>quiet(post(x,'Opening checkout…','/api/billing/subscribe',{},$('#planerr')).then(r=>{if(r)location.assign(r.url)})));
   on('#resume',x=>quiet(post(x,'One moment…','/api/billing/cancel',{resume:true},$('#planerr')).then(load)));
   on('#cancel',x=>{if(x.dataset.sure)return quiet(post(x,'Cancelling…','/api/billing/cancel',{},$('#planerr')).then(load));x.dataset.sure=1;x.textContent='Tap again to cancel the plan'});
-  for(const f of app.querySelectorAll('form[data-id]'))f.onsubmit=e=>{e.preventDefault();
-    quiet(post($('button',f),'Sending…','/api/orders/change',{id:f.dataset.id,change:f.change.value.trim()},$('.err',f)).then(r=>{if(r){msg='Got your change.';return load()}}))};
 }
+
+/* the queue moves by itself while the page is open */
+setInterval(async()=>{
+  if(document.hidden||!$('#list')||!orders.some(o=>o.step<4))return;
+  const q=await api('/api/orders').catch(()=>null),ready=o=>o.filter(x=>x.step>3).length;
+  if(!q||JSON.stringify(q)===JSON.stringify(queue))return;
+  if(ready(q.orders)>ready(orders)&&!$('#next').innerHTML)return load();
+  queue=q;orders=q.orders;$('#list').innerHTML=list();
+},20000);
 
 /* no sign-in on this device */
 function login(){
   app.innerHTML=`${said()}<h1>Open your videos</h1>
     <div class="card"><p><b>Ordered with your email?</b> Open the private link you saved.</p>
       ${me.mail?'<form id="lost" novalidate><label class="f">Lost it? We’ll send it again<input class="in" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@yourapp.com"></label><p class="err" role="alert"></p><button class="btn">Email my link</button></form>'
-        :`<p class="say">Lost it? ${mailto('Please send my private link','Email us')} from the address you ordered with.</p>`}</div>
+        :`<p class="say">Lost it? ${wa('lost',about('','I lost my private link'))}. We send it to the email you ordered with.</p>`}</div>
     <details class="card"><summary>I have a password</summary>
       ${me.google&&!/Instagram|FBAN|FBAV/.test(navigator.userAgent)?'<a class="btn light" href="/api/auth/google?next=%2Fcreate">Continue with Google</a>':''}
       <form id="auth" novalidate><label class="f">Email<input class="in" name="email" type="email" autocomplete="email" maxlength="254"></label><label class="f">Password<input class="in" name="password" type="password" autocomplete="current-password" maxlength="200"></label><p class="err" role="alert"></p><button class="btn">Log in</button></form></details>
@@ -90,7 +115,7 @@ async function load(){
     if(key){const r=await api('/api/enter',{key}).catch(e=>{if(e.code!=='bad_link')throw e;msg=e.message;history.replaceState(null,'','/my')});if(r?.other)return choose(key,r.other)}
     me=await api('/api/me');$('#test').hidden=!me.test;$('#logout').hidden=!me.user;
     await(me.user?mine():login());
-  }catch(e){app.innerHTML=`<p class="card" role="alert">${esc(e.message)}</p><button class="btn" id="again">Try again</button><p class="fine">Still stuck? ${mailto('My page will not open','Email us')}.</p>`;$('#again').onclick=load}
+  }catch(e){app.innerHTML=`<p class="card" role="alert">${esc(e.message)}</p><button class="btn" id="again">Try again</button><p class="fine">Still stuck? ${wa('stuck',about('','my page will not open'))}</p>`;$('#again').onclick=load}
 }
 $('#logout').onclick=async()=>{await quiet(api('/api/auth/logout',{}));location.href='/'};
 
@@ -99,7 +124,7 @@ if(q.get('checkout')==='cancel')msg='No payment was made.';
 if(q.get('login'))msg='Google sign-in did not work. Use your email, or try again.';
 const paid=q.get('session_id');
 if(paid||q.has('checkout')||q.has('login'))history.replaceState(null,'',location.pathname+location.hash);
-if(paid)await api('/api/billing/confirm',{session_id:paid}).then(()=>{msg='You are subscribed. 10 videos a month.'},e=>{msg=e.message+' If you were charged, do not pay again. Email '+HELP+'.'});
+if(paid)await api('/api/billing/confirm',{session_id:paid}).then(()=>{msg='You are subscribed. 10 videos a month.'},e=>{msg=e.message+' If you were charged, do not pay again. ';help=wa('payment',about('','I paid but my plan does not show'))});
 load();
 addEventListener('pageshow',e=>{if(e.persisted)load()});
 addEventListener('hashchange',load); /* another private link pasted over this one */
