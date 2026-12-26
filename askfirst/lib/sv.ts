@@ -43,7 +43,14 @@ export const newId = (prefix: "u" | "v") => `${prefix}_${randomBytes(12).toStrin
 export const day = () => new Date().toISOString().slice(0, 10);
 export function ipHash(req: Request): string {
   const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  return createHash("sha256").update("sv:" + ip).digest("hex").slice(0, 24);
+  return createHash("sha256").update("sv:" + network(ip)).digest("hex").slice(0, 24);
+}
+/** One IPv6 customer holds a whole /64, so the limits count that, not each address in it. */
+function network(ip: string): string {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail] = ip.split("::").map((s) => (s ? s.split(":") : []));
+  const all = tail ? [...head, ...Array<string>(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail] : head;
+  return all.slice(0, 4).map((h) => parseInt(h, 16) || 0).join(":");
 }
 /** Add one to a counter that empties itself; returns the new count. */
 export async function bump(key: string, seconds: number): Promise<number> {

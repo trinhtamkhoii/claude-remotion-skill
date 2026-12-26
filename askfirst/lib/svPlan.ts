@@ -123,7 +123,7 @@ export async function subscribe(req: Request, user: User): Promise<string> {
   const rec = await r.get<SubRec>(K(`sub:${user.id}`));
   if (!live) {
     if (rec) throw already();
-    return `${origin}/create?session_id=mock_${user.id}`;
+    return `${origin}/my?session_id=mock_${user.id}`;
   }
   const lock = K(`buying:${user.id}`);
   if (!(await r.set(lock, "1", { nx: true, ex: 30 }))) throw new Fail(429, "slow_down", "One moment, then try again.");
@@ -153,8 +153,8 @@ export async function subscribe(req: Request, user: User): Promise<string> {
       "subscription_data[metadata][sv]": "1",
       "subscription_data[metadata][uid]": user.id,
       "subscription_data[metadata][env]": ENV,
-      success_url: `${origin}/create?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/create?checkout=cancel`,
+      success_url: `${origin}/my?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/my?checkout=cancel`,
     }, `sv-sub:${ENV}:${user.id}:${rec?.sub || "new"}:${openId || "first"}`);
     if (!s.url) throw new Error("checkout without url");
     await r.set(K(`open:${user.id}`), s.id, { ex: 35 * 86400 });

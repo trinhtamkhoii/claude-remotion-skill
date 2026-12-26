@@ -1,19 +1,26 @@
-/** Accounts: email + password, or Google (kept separate from password accounts, never merged). */
+/** Accounts: a guest (just an email, opened by a private link), email + password, or Google. Never merged: an email typed by a visitor proves nothing. */
 import { cookies } from "next/headers";
-import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cleanEmail } from "@/lib/config";
 import { makeToken, readToken } from "@/lib/session";
 import { getRedis } from "@/lib/redis";
 import { ENV, Fail, K, bump, count, day, db, ipHash, newId } from "@/lib/sv";
 
-export type User = { id: string; email: string; name: string; salt?: string; hash?: string; created: number };
+export type User = { id: string; email: string; name: string; salt?: string; hash?: string; guest?: boolean; proved?: boolean; gen?: number; created: number };
 
 const COOKIE = "af_sv";
 const PREFIX = `sv:${ENV}:`;
 const hashPw = (pw: string, salt: string) => scryptSync(pw, salt, 32);
+/** What a cookie or a saved link carries. gen goes up once a guest proves the mailbox, which ends every older one. */
+const stamp = (u: { id: string; gen?: number }) => (u.gen ? `${u.id}~${u.gen}` : u.id);
+async function stamped(value: string): Promise<User | null> {
+  const [id, gen] = value.split("~");
+  const u = await db().get<User>(K(`user:${id}`));
+  return u && (u.gen || 0) === Number(gen || 0) ? u : null;
+}
 
-export async function signIn(uid: string) {
-  (await cookies()).set(COOKIE, makeToken(PREFIX + uid), { httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 180, path: "/" });
+export async function signIn(uid: string, gen?: number) {
+  (await cookies()).set(COOKIE, makeToken(PREFIX + stamp({ id: uid, gen })), { httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 180, path: "/" });
 }
 export async function signOut() {
   (await cookies()).delete(COOKIE);
@@ -23,7 +30,7 @@ export async function currentUser(): Promise<User | null> {
   const r = getRedis();
   const t = readToken((await cookies()).get(COOKIE)?.value);
   if (!r || !t || !t.startsWith(PREFIX)) return null;
-  return await r.get<User>(K(`user:${t.slice(PREFIX.length)}`));
+  return await stamped(t.slice(PREFIX.length));
 }
 export async function requireUser(): Promise<User> {
   const u = await currentUser();
@@ -91,4 +98,49 @@ export async function googleSignIn(sub: string, email: string, name: string) {
     } else id = await r.get<string>(K(`google:${sub}`));
   }
   if (id) await signIn(id);
+}
+
+export const emailHash = (email: string) => createHash("sha256").update(email).digest("hex").slice(0, 32);
+
+/* ---------- guests: the first order needs only an email ---------- */
+const LINK = `svl:${ENV}:`;
+export function newGuest(raw: unknown): User {
+  const email = cleanEmail(raw);
+  if (!email) throw new Fail(400, "bad_email", "Please check your email address.");
+  return { id: newId("u"), email, name: "", guest: true, created: Date.now() };
+}
+/** Saved only once the order went through, then signed in on this browser. */
+export async function keepGuest(u: User) {
+  const r = db();
+  await r.set(K(`user:${u.id}`), u);
+  await r.set(K(`guest:${emailHash(u.email)}`), u.id);
+  await count("signup");
+  await signIn(u.id);
+}
+export const guestId = (email: string) => db().get<string>(K(`guest:${emailHash(email)}`));
+
+/**
+ * The private page: a signed key that signs that guest in. Nothing is stored and it lasts 6 months.
+ * Two kinds: the one this browser is given (LINK), and the one that only ever goes to the mailbox (MAIL).
+ * Anyone can type someone else's email, so the first time a MAIL key is opened every LINK key and cookie made before stops working.
+ */
+const MAIL = `svm:${ENV}:`;
+export const linkKey = (u: User) => makeToken(LINK + stamp(u));
+export const pageLink = (origin: string, uid: string, guest?: boolean) => (guest ? `${origin}/my#${makeToken(MAIL + uid)}` : `${origin}/login`);
+/** "other" = this browser is signed in as someone else and was not told to switch. */
+export async function enter(key: unknown, swap: boolean): Promise<"ok" | "bad" | { other: string }> {
+  const t = typeof key === "string" ? readToken(key) : null;
+  const mailed = Boolean(t?.startsWith(MAIL));
+  if (!t || (!mailed && !t.startsWith(LINK))) return "bad";
+  const u = mailed ? await db().get<User>(K(`user:${t.slice(MAIL.length)}`)) : await stamped(t.slice(LINK.length));
+  if (!u?.guest) return "bad";
+  const now = await currentUser();
+  if (now && now.id !== u.id && !swap) return { other: now.email };
+  if (mailed && !u.proved) {
+    u.proved = true;
+    u.gen = (u.gen || 0) + 1;
+    await db().set(K(`user:${u.id}`), u);
+  }
+  await signIn(u.id, u.gen);
+  return "ok";
 }
