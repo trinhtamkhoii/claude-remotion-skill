@@ -20,7 +20,7 @@ export const host=u=>new URL(u).hostname.replace(/^www\./,'');
 /* the quick way to reach us: WhatsApp. The text always starts with "Hi, AskFirst video" so we can find it. Never put an email in it */
 export const WA='61420979331';
 export const about=(url,rest='')=>`Hi, AskFirst video${url?' for '+host(url):''}: ${rest}`;
-export const wa=(place,text,words='Message our CEO')=>`<a class="wa" data-wa="${place}" href="https://wa.me/${WA}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${words}</a>`;
+export const wa=(place,text,words='Message our CEO',look='wa')=>`<a class="${look}" data-wa="${place}" href="https://wa.me/${WA}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${words}</a>`;
 addEventListener('click',e=>{const a=e.target.closest?.('[data-wa]');
   try{if(a&&!localStorage.getItem('af_team'))navigator.sendBeacon('/api/event',JSON.stringify({e:'wa',s:a.dataset.wa}))}catch(x){}});
 /* every official way to reach us, at the bottom of each page */

@@ -8,10 +8,10 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/app/site.css">
-<title>AskFirst: short videos that explain your software</title>
+<title>AskFirst: short videos that show what your app does</title>
 <meta name="description" content="Type your website, pick one of 3 ideas, and we make a short animated video. First video free.">
 <link rel="canonical" href="https://askfirst.now/">
-<meta property="og:title" content="Short videos that explain your software">
+<meta property="og:title" content="Short videos that show what your app does">
 <meta property="og:description" content="Type your website. Pick one of 3 ideas. We make the video. First one free.">
 <meta property="og:url" content="https://askfirst.now/">
 <meta property="og:type" content="website">
@@ -22,55 +22,35 @@
 <header class="top"><a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt="">AskFirst</a><span class="test" id="test" hidden>Test</span><a class="nav" id="account" href="/my">Log in</a></header>
 <main class="home">
   <section class="start">
-    <div class="intro"><h1>Short videos that <em>explain</em> your software.</h1>
-      <p class="sub">Pick 1 of 3 ideas. We make the video.</p></div>
+    <div class="intro"><h1>Short videos that <em>show</em> what your app does.</h1>
+      <p class="sub">Watch one. Get yours free.</p>
+      <div class="reel" id="films" aria-label="Our own videos">
+      <figure><button type="button" class="play" id="demo" aria-label="Play the AskFirst film with sound"><video muted loop playsinline preload="none" poster="/app/media/intro.jpg" data-src="/app/media/intro.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Meet AskFirst</figcaption></figure>
+      <figure><button type="button" class="play" aria-label="Play “In this town, files are alive” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-dropbox.jpg" data-src="/app/media/film-dropbox.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Unofficial concept, not made for or by Dropbox.</figcaption></figure>
+      <figure><button type="button" class="play" aria-label="Play “Every door makes you accept cookies” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-cookies.jpg" data-src="/app/media/film-cookies.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Every door makes you accept cookies</figcaption></figure>
+      <figure><button type="button" class="play" aria-label="Play “They sold cereal to save their startup” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-airbnb.jpg" data-src="/app/media/film-airbnb.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Unofficial concept, not made for or by Airbnb.</figcaption></figure>
+      <figure><button type="button" class="play" aria-label="Play “If Duolingo was your roommate” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-duolingo.jpg" data-src="/app/media/film-duolingo.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Unofficial concept, not made for or by Duolingo.</figcaption></figure>
+      </div>
+      <p class="ours">Our own videos, not client work.</p></div>
     <form class="card" id="form" novalidate>
       <label class="f">Your website<input class="in" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="yourapp.com"></label>
-      <label class="f"><span id="aboutLabel">Your idea (optional)</span><input class="in" name="about" type="text" maxlength="300" placeholder="Anything you want in the video"></label>
+      <label class="f" id="aboutRow" hidden><span id="aboutLabel">What does your app do?</span><input class="in" name="about" type="text" maxlength="300" placeholder="It reminds clients to pay"></label>
       <p class="err" id="err" role="alert"></p>
       <p class="fine" id="picked" role="status"></p>
-      <button class="btn" id="go">Show me 3 ideas</button>
-      <p class="fine price"><b>First video free</b>, no card. <a href="#price">See prices</a></p>
+      <button class="btn" id="go">Get my free video</button>
+      <p class="fine price"><b>First video free</b>, no card. Ready in about 3 days. <a href="#price">Prices</a></p>
       <p class="talk" id="talk"></p>
     </form>
     <div id="flow" aria-live="polite"></div>
     <noscript><p class="card">Please turn on JavaScript to use this page.</p></noscript>
   </section>
-  <section class="proof" id="proof" aria-label="In numbers"><ul>
-      <li><b>50</b>proven concepts</li><li><b>1M+</b>views on every original</li><li><b>732M</b>views on them together</li>
-      <li><b>~6 sec</b>to get 3 ideas</li><li><b>~3 days</b>to your video</li></ul>
-    <p class="fine">Views belong to the original creators. We study the idea and draw our own.</p></section>
-  <figure class="demo"><button type="button" class="play" id="demo" aria-label="Play the AskFirst film with sound"><video muted loop playsinline preload="none" poster="/app/media/intro.jpg" data-src="/app/media/intro.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Meet AskFirst. We made this film ourselves.</figcaption></figure>
-  <section class="films" id="films"><h2>Some of our videos</h2><p class="sub">Our own films, cut short for this page. Not client work.</p>
-    <div class="reel">
-      <figure><button type="button" class="play" aria-label="Play “In this town, files are alive” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-dropbox.jpg" data-src="/app/media/film-dropbox.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>In this town, files are alive</b>Unofficial concept, not made for or by Dropbox.</figcaption></figure>
-      <figure><button type="button" class="play" aria-label="Play “Every door makes you accept cookies” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-cookies.jpg" data-src="/app/media/film-cookies.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>Every door makes you accept cookies</b></figcaption></figure>
-      <figure><button type="button" class="play" aria-label="Play “They sold cereal to save their startup” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-airbnb.jpg" data-src="/app/media/film-airbnb.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>They sold cereal to save their startup</b>Unofficial concept, not made for or by Airbnb.</figcaption></figure>
-      <figure><button type="button" class="play" aria-label="Play “If Duolingo was your roommate” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-duolingo.jpg" data-src="/app/media/film-duolingo.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>If Duolingo was your roommate</b>Unofficial concept, not made for or by Duolingo.</figcaption></figure>
-    </div>
-  </section>
-  <section class="pay" id="price"><h2>A new video about your app, every day. Done for you.</h2>
-      <p class="first">Your first one is free.</p>
-      <h3>Your videos learn from your numbers.</h3>
-      <ol class="loop"><li>You post</li><li>We read the numbers</li><li>The next videos use what worked</li></ol>
+  <section class="pay" id="price"><h2>Want more videos? Pick one.</h2>
       <p class="deal" id="founding" hidden></p>
       <div class="plans"></div>
+      <p class="more" id="more1">Your first one is free.</p>
       <p class="err" id="pickerr" role="alert"></p>
-      <details class="sample"><summary><b>Example</b> weekly report, made-up numbers</summary><p>“You sent the invoice” 2,300 views<br>“Our app does invoices” 240 views</p><p><b>Next:</b> open on the viewer’s own moment.</p></details>
       <details class="all"><summary>Every detail</summary><ul id="details"></ul></details>
-      <p class="fine">14-day full refund. Payment by Stripe. No promise of views or sales. <a href="#films">Videos we made</a></p>
-      <a class="btn cta" href="#form">Get my free video</a></section>
-  <section class="founder" id="founder"><div><h2>I built software too. Marketing was the hard part.</h2>
-      <p>Building it was the part I understood. Getting people to care was not. I didn’t need another tool. I needed someone to ask the right questions and turn my idea into something people want to watch. So I started AskFirst.</p>
-      <p class="sign">Founder, AskFirst</p></div>
-    <dl><div><dt>Our mission</dt><dd>No good software stays unknown because its founder isn’t a marketer.</dd></div><div><dt>Our vision</dt><dd>Every software founder has a story people want to watch.</dd></div></dl></section>
-  <section class="under" id="faq"><h2>Questions</h2>
-    <details><summary>How long does it take?</summary><p>About 3 days. You get a date, and a private page that shows your place in line and each step.</p></details>
-    <details><summary>Is it really free?</summary><p>Yes, one per website and email. No card. We make a limited number each day.</p></details>
-    <details><summary>Who makes it?</summary><p>We do. We animate with AI tools and check your video before you get it.</p></details>
-    <details><summary>Do I own the video?</summary><p>Yes. You own the finished video and may use it to market your product, paid ads included. Your name, logo and pictures stay yours. Styles and templates stay ours. We won’t use your video in our own advertising without asking you.</p></details>
-  </section>
-  <a class="btn cta sticky" id="sticky" href="#form" hidden>Get my free video</a>
+      <p class="fine">14-day full refund. Payment by Stripe. No promise of views or sales.</p></section>
 </main>
 <footer><nav class="us" id="us" aria-label="Contact us"></nav><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Help</a><p class="addr">AskFirst · Commonwealth Street, Surry Hills, NSW, Australia</p></footer>
 <script type="module" src="/app/home.js"></script>

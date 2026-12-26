@@ -1,18 +1,22 @@
 {
-  "note": "The three bundles: names, prices (US cents), card lines, the fold-out, places and what we owe. The site, checkout, team list and tests read this file. terms.html and help.html say prices in their own words. The ids (pack10, m30, m60) stay.",
+  "note": "The three bundles, the contract card and the one-more video: names, prices (US cents), card lines, the fold-out, places and what we owe. The site, checkout, team list and tests read this file. terms.html and help.html say prices in their own words. The ids (pack10, m30, m60) stay.",
   "foundingPlaces": 10,
   "foundingLine": "Founding price for our first 10 customers",
   "credit": { "off": 9000, "days": 14 },
   "consent": "I allow AskFirst to post, on the accounts above, each video I say yes to, with its text, to answer simple comments there and to update the profile photo, bio and cover. I can take this back at any time.",
+  "contract": {
+    "name": "Contract", "price": "From US$1,500 a month",
+    "line": "Made for your company. We agree the videos, the posting and the price together.",
+    "button": "Talk on WhatsApp", "message": "Hi AskFirst, I'd like to talk about a contract for my software."
+  },
   "plans": {
     "pack10": {
       "name": "Starter", "button": "Choose Starter", "n": 10, "monthly": false, "founding": 9000, "regular": 9900,
       "lines": [
         "10 videos",
-        "You only pay for videos you like",
-        "Ready replies for comments",
-        "One review of your numbers after 10 posts",
-        "US$90 off if you go monthly within 14 days"
+        "Pay only for videos you like",
+        "Replies ready for comments",
+        "We check your views once"
       ],
       "owes": ["replies", "review"]
     },
@@ -22,9 +26,8 @@
       "lines": [
         "30 videos a month",
         "Everything in Starter",
-        "Your own cartoon character in every video",
-        "Learns from your numbers every week",
-        "Monthly viral ideas for your niche"
+        "Your own cartoon character",
+        "Learns from your views each week"
       ],
       "owes": ["replies", "character", "numbers", "ideas"], "numbersEvery": 7
     },
@@ -34,24 +37,29 @@
       "lines": [
         "60 videos a month",
         "Everything in Growth",
-        "We post for you on Instagram, Facebook and YouTube and answer simple comments on weekdays",
-        "Learns from your numbers every day",
-        "Profile makeover, one longer story a month and a monthly page on 3 competitors"
+        "We post for you after your yes",
+        "We answer simple comments"
       ],
       "owes": ["replies", "character", "numbers", "ideas", "makeover", "story", "competitors", "posting", "comments"], "numbersEvery": 1
-    }
+    },
+    "one": { "name": "One more video", "n": 1, "monthly": false, "founding": 1400, "regular": 1400, "owes": [] }
   },
   "details": [
-    "Your first video is free, about your own app, before you pay.",
+    "Your first video is free: one per website and email, no card, about your own app. It takes about 3 days. We make a limited number each day.",
+    "We animate with AI tools and a person checks your video before you get it.",
     "Each video has one free redraw. Still not happy with a bought video? It doesn’t count, you get it back, and it is not for posting.",
     "Each video comes with text to post. Your page shows a posting plan: which day.",
+    "One more video: US$14, once, after your free one. You get the video, the text to post and one free redraw. No number checks, no own character, no posting.",
     "Starter videos never expire. Unused monthly videos roll over while your plan runs. Cancel any time.",
     "Full refund within 14 days of your first payment: email askfirsthelp@gmail.com. Payment by Stripe.",
-    "We Run It: we post a video only after you press “Yes, post it” on your page. “Change it” uses its free redraw. We also need your written consent on your page before we touch your accounts.",
     "US$90 off: once, for a first monthly plan started within 14 days of buying Starter, not if Starter was refunded. A Starter that took US$90 off is refunded only together with that month.",
+    "Growth also brings new video ideas for your topic each month.",
+    "We Run It: we post on Instagram, Facebook and YouTube and answer simple comments on weekdays. We post a video only after you press “Yes, post it” on your page. “Change it” uses its free redraw. We also need your written consent on your page before we touch your accounts.",
+    "We Run It also has: views read every day, a profile makeover, one longer story a month and a monthly page on 3 competitors. It is first in line with priority replies on WhatsApp. We post through each platform’s own access roles, never your password, and pass every buyer to you the same day.",
     "Two openings to test: Growth on 4 videos a month, We Run It on every idea. Each opening uses one video.",
-    "We Run It is also first in line with priority replies on WhatsApp. We post through each platform’s own access roles, never your password, and pass every buyer to you the same day.",
     "3 We Run It places at a time. When they are full you can join the waiting list.",
-    "We read the public views, likes and comments of your own posts. Your videos learn only from your own numbers. They need about 10 posts to mean much. No promise of views or sales."
+    "Contract: from US$1,500 a month. We agree the videos, the posting and the price with you on WhatsApp first. Nothing is paid on this page.",
+    "We read the public views, likes and comments of your own posts. Your videos learn only from your own numbers. They need about 10 posts to mean much. No promise of views or sales.",
+    "You own the finished video and may use it to market your product, paid ads included. Your name, logo and pictures stay yours. Styles and templates stay ours. We won’t use your video in our own advertising without asking you."
   ]
 }

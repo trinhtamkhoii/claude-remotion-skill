@@ -54,15 +54,18 @@ function buy(ids){
     return`<button type="button" class="btn${p.look==='main'?'':' light'} buy" ${full?`data-wait="${id}"`:`data-buy="${id}"${me.billing?'':' disabled'}`}><span>${esc(p.name)} · ${p.n} videos</span><span>${price(id,me.founding)}${per(p)}</span>${first?`<span>${first}</span>`:''}${p.places?`<span>${full?'Full: join the waiting list':p.places+' places at a time'}</span>`:''}</button>`}).join('');
   return`${me.founding?`<p class="deal">${esc(OFFER.foundingLine)}</p>`:''}${cards}<p class="fine">${me.billing?'One free redraw per video. Unused monthly videos roll over. Cancel any time. Full refund within 14 days of your first payment. Payment by Stripe.':'Payments are not open yet.'}</p>`;
 }
+/* one more video: only after their free one was delivered */
+const one=()=>me.one?`<p class="talk"><button type="button" class="link" data-buy="one"${me.billing?'':' disabled'}>Just want one more? US$${OFFER.plans.one.founding/100} a video</button></p>`:'';
+const bundles=()=>Object.keys(OFFER.plans).filter(x=>x!=='one');
 function plan(){
   const p=me.plan,s=p?.sub,err='<p class="err" id="planerr" role="alert"></p>';
   if(!p||(!p.left&&!s)){
     if(!p&&!q.has('plan')&&!orders.some(o=>o.step>3||o.change))return orders.some(o=>o.step)?'<p class="fine">When your free video is ready, you can get more here.</p>':'';
-    return`<section class="card plan"><h2>Want more?</h2>${buy(Object.keys(OFFER.plans))}${err}</section>`;
+    return`<section class="card plan"><h2>Want more?</h2>${buy(bundles())}${one()}${err}</section>`;
   }
   const owed=s&&!s.active?`<p class="say"><b>Your payment did not go through.</b></p>${/^https:/.test(s.invoiceUrl||'')?`<a class="btn" href="${esc(s.invoiceUrl)}" rel="noopener">Pay the open invoice</a><p class="fine">You can pay with a different card there.</p>`:''}`:'';
   const month=!s?'':`<p class="fine">${s.n} videos a month${s.price?`, US$${s.price/100}`:''}. ${!s.active?'':s.cancelAtEnd?`Cancelled. Ends ${esc(day(s.renews))}; use your videos before then.`:`Renews ${esc(day(s.renews))}.`} ${s.cancelAtEnd&&me.key?`To resume, ${wa('resume',about('','I want to resume my plan'))}`:`<button type="button" class="link" id="${s.cancelAtEnd?'resume':'cancel'}">${s.cancelAtEnd?'Resume plan':'Cancel plan'}</button>`}</p>`;
-  return`<section class="card plan"><h2>${p.left} ${p.left===1?'video':'videos'} left</h2>${owed}${p.left?'<button type="button" class="btn" id="more">Plan my next video</button>':''}${month}${!p.left&&!s?.waiting&&!owed?`<details><summary>Get 10 more</summary>${buy(['pack10'])}</details>`:''}${s?'':`<details${me.credit?' open':''}><summary>Go monthly</summary>${me.credit?`<p class="say"><b>US$${me.credit.off/100} off your first month</b> until ${esc(day(me.credit.until))}.</p>`:''}${buy(['m30','m60'])}</details>`}${err}</section>`;
+  return`<section class="card plan"><h2>${p.left} ${p.left===1?'video':'videos'} left</h2>${owed}${p.left?'<button type="button" class="btn" id="more">Plan my next video</button>':''}${month}${!p.left&&!s?.waiting&&!owed?`<details><summary>Get 10 more</summary>${buy(['pack10'])}</details>`:''}${s?'':`<details${me.credit?' open':''}><summary>Go monthly</summary>${me.credit?`<p class="say"><b>US$${me.credit.off/100} off your first month</b> until ${esc(day(me.credit.until))}.</p>`:''}${buy(['m30','m60'])}</details>`}${one()}${err}</section>`;
 }
 
 /* what the team needs from a monthly customer. Account names only, never a password */
@@ -78,7 +81,7 @@ function team(){
 
 /* paid videos: their posts, what we read on them, and what we change next */
 function numbers(){
-  if(!me.plan)return'';const s=me.plan.sub;
+  if(!me.plan||me.plan.single)return'';const s=me.plan.sub;
   const{posts=[],note}=queue.learn||{},n=v=>v==null?'–':Number(v).toLocaleString('en-GB');
   return`<section class="card learn"><h2>Your numbers</h2><p class="say">Paste the link of each video you post. We read its public views, likes and comments ${!s?'once, after 10 posts, and write 3 next ideas':s.n>=60?'every day':'every week'}. No passwords, no account access.</p>
     <form id="post" novalidate><label class="f">Link to your post<input class="in" name="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="instagram.com/reel/…"></label><p class="err" role="alert"></p><button class="btn light">Add post</button></form>
