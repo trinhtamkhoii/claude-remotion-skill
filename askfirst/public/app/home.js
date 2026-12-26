@@ -19,11 +19,20 @@ form.onsubmit=e=>{e.preventDefault();
   picking(true);flow.ask(u.href,form.about.value.trim());
 };
 
-/* our example: moves silently on screen, a tap starts it again with sound */
-const demo=$('#demo video'),label=$('#demo span');
-const light=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData;
-if(!light)new IntersectionObserver(([e])=>{if(!e.isIntersecting){demo.pause();return}if(!demo.src)demo.src=demo.dataset.src;demo.play().catch(()=>{})},{threshold:.4}).observe(demo);
-$('#demo').onclick=()=>{if(!demo.src)demo.src=demo.dataset.src;demo.muted=!demo.muted;if(!demo.muted)demo.currentTime=0;demo.play().catch(()=>{});label.textContent=demo.muted?'▶ Sound on':'Sound off'};
+/* every film: covers load when the row is near, a film only when it plays. Silent on screen, one at a time; a tap starts it again with sound.
+   On a phone the film in the middle plays; with a mouse the first one, then the one under the pointer */
+const light=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData,mouse=matchMedia('(hover:hover)').matches;
+const films=[...document.querySelectorAll('.play')].map(b=>({b,v:$('video',b),label:$('span',b),row:!!b.closest('.reel')}));
+const say=f=>{f.label.textContent=f.v.muted?'▶ Sound on':'Sound off'};
+const stop=f=>{f.v.pause();if(!f.v.muted){f.v.muted=true;say(f)}};
+const play=f=>{films.forEach(x=>x!==f&&stop(x));if(!f.v.src)f.v.src=f.v.dataset.src;f.v.play().catch(()=>{})};
+const quiet=()=>films.every(f=>f.v.muted);
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){films.forEach(f=>{if(f.row)f.v.poster=f.v.dataset.poster});o.disconnect()}},{rootMargin:'400px'}).observe($('.reel'));
+films.forEach((f,i)=>{const part=f.row?.6:.4;
+  new IntersectionObserver(es=>{if(es.at(-1).intersectionRatio<part-.01)stop(f);else if(!light&&quiet()&&!(mouse&&i>1))play(f)},{threshold:part}).observe(f.v);
+  if(mouse&&f.row&&!light)f.b.onmouseenter=()=>{if(f.v.paused&&quiet())play(f)};
+  f.b.onclick=()=>{f.v.muted=!f.v.muted;say(f);if(!f.v.muted)f.v.currentTime=0;play(f)}});
+$('#up').onclick=e=>{e.preventDefault();form.url.focus({preventScroll:true});scrollTo(0,0)};
 
 /* one visit per tab, a plain count. Our own devices open /?team=1 once and are never counted */
 try{const q=new URLSearchParams(location.search),s=q.get('s');if(q.has('team'))localStorage.setItem('af_team','1');

@@ -35,14 +35,27 @@
     <div id="flow" aria-live="polite"></div>
     <noscript><p class="card">Please turn on JavaScript to use this page.</p></noscript>
   </section>
-  <figure><button type="button" class="play" id="demo" aria-label="Play the AskFirst film with sound"><video muted loop playsinline preload="none" poster="/app/media/intro.jpg" data-src="/app/media/intro.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Meet AskFirst. We made this film ourselves.</figcaption></figure>
+  <figure class="demo"><button type="button" class="play" id="demo" aria-label="Play the AskFirst film with sound"><video muted loop playsinline preload="none" poster="/app/media/intro.jpg" data-src="/app/media/intro.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption>Meet AskFirst. We made this film ourselves.</figcaption></figure>
   <section class="under">
     <details><summary>How long does it take?</summary><p>About 3 days. You get a date, and a private page that shows your place in line and each step.</p></details>
     <details><summary>Is it really free?</summary><p>Yes, one per website and email. No card. We make a limited number each day.</p></details>
     <details><summary>Who makes it?</summary><p>We do. We animate with AI tools and check your video before you get it.</p></details>
   </section>
-  <!-- A short note from the founder goes here. Off until the words are approved. -->
-  <section class="founder" id="founder" hidden></section>
+  <section class="films" id="films"><h2>Some of our videos</h2><p class="sub">Our own films, cut short for this page. Not client work.</p>
+    <div class="reel">
+      <figure><button type="button" class="play" aria-label="Play “Everybody forgot their password” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-password.jpg" data-src="/app/media/film-password.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>Everybody forgot their password</b></figcaption></figure>
+      <figure><button type="button" class="play" aria-label="Play “They sold cereal to save their startup” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-airbnb.jpg" data-src="/app/media/film-airbnb.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>They sold cereal to save their startup</b>Unofficial concept, not made for or by Airbnb.</figcaption></figure>
+      <figure><button type="button" class="play" aria-label="Play “Everything is a subscription” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-subscription.jpg" data-src="/app/media/film-subscription.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>Everything is a subscription</b></figcaption></figure>
+      <figure><button type="button" class="play" aria-label="Play “If Duolingo was your roommate” with sound"><video muted loop playsinline preload="none" data-poster="/app/media/film-duolingo.jpg" data-src="/app/media/film-duolingo.mp4" aria-hidden="true"></video><span>▶ Sound on</span></button><figcaption><b>If Duolingo was your roommate</b>Unofficial concept, not made for or by Duolingo.</figcaption></figure>
+    </div>
+  </section>
+  <section class="proof" id="proof"><h2>We start from ideas people already watched.</h2><ul><li><b>50</b>proven concepts</li><li><b>1M+</b>views on every original</li><li><b>Free</b>first video</li></ul>
+    <p class="fine">Views belong to the original creators’ videos, checked December 2026. We study the idea and draw our own.</p></section>
+  <section class="founder" id="founder"><div><h2>I built software too. Marketing was the hard part.</h2>
+      <p>Building it was the part I understood. Getting people to care was not. I didn’t need another tool. I needed someone to ask the right questions and turn my idea into something people want to watch. So I started AskFirst.</p>
+      <p class="sign">Founder, AskFirst</p></div>
+    <dl><div><dt>Our mission</dt><dd>No good software stays unknown because its founder isn’t a marketer.</dd></div><div><dt>Our vision</dt><dd>Every software founder has a story people want to watch.</dd></div></dl>
+    <a class="btn" id="up" href="#form">Show me 3 ideas</a></section>
 </main>
 <footer><nav class="us" id="us" aria-label="Contact us"></nav><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Help</a></footer>
 <script type="module" src="/app/home.js"></script>
