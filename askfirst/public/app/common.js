@@ -7,14 +7,16 @@ export async function api(path,body){
   try{r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(60000),...(body&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})})}
   catch(e){throw Object.assign(new Error('No connection. Check your internet and try again.'),{code:'network'})}
   const j=await r.json().catch(()=>null);
-  if(!r.ok||!j)throw Object.assign(new Error((j&&j.error)||'Something went wrong on our side. Please try again.'),{code:j&&j.code});
+  if(!r.ok||!j)throw Object.assign(new Error((j&&j.error)||'Something went wrong on our side.'),{code:j&&j.code});
   return j;
 }
-/* what they chose, kept in this tab until it is ordered */
-export const brief={
-  get(){try{return JSON.parse(sessionStorage.getItem('af_brief'))}catch(e){return null}},
-  set(b){try{sessionStorage.setItem('af_brief',JSON.stringify(b))}catch(e){}},
-  clear(){try{sessionStorage.removeItem('af_brief')}catch(e){}}};
+/* the ideas they were shown stay on this device until they order */
+export const store={
+  get(){try{return JSON.parse(localStorage.getItem('af_ideas'))}catch(e){return null}},
+  set(v){try{localStorage.setItem('af_ideas',JSON.stringify(v))}catch(e){}},
+  clear(){try{localStorage.removeItem('af_ideas')}catch(e){}}};
 export const site=v=>{v=v.trim();try{const u=new URL(/^https?:\/\//i.test(v)?v:'https://'+v);return/\.[^.\s]{2,}$/.test(u.hostname)&&!u.username?u:null}catch(e){return null}};
+export const host=u=>new URL(u).hostname.replace(/^www\./,'');
+export const HELP='askfirsthelp@gmail.com';
+export const mailto=(subject,text)=>`<a href="mailto:${HELP}?subject=${encodeURIComponent(subject)}">${text}</a>`;
 export const scenes=i=>`<ol>${i.scenes.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
-export const ideaHtml=i=>`<h2>${esc(i.title)}</h2>${scenes(i)}`;
