@@ -121,7 +121,7 @@ export async function writeScene(o: Order): Promise<Scene | null> {
   }
   client ??= new Anthropic();
   const learned = (await learnOf(o.uid).catch(() => null))?.note; // what worked in this customer's own posts
-  const data = JSON.stringify({ website: o.url, videoIsAbout: o.about, title: o.idea.title, scenes: o.idea.scenes, note: o.note, ...(learned && { learned }), ...(/picture:|hook:|key:|idea:/.test(o.run?.why ?? "") && { lastTry: o.run.why }) }).replace(/</g, "\\u003c");
+  const data = JSON.stringify({ website: o.url, videoIsAbout: o.about, title: o.idea.title, scenes: o.idea.scenes, note: o.note, ...(learned && { learned }), ...(/picture:|hook:|key:|idea:/.test(o.run?.why ?? "") && { lastTry: o.run?.why }) }).replace(/</g, "\\u003c");
   const started = Date.now();
   const msg = await client.beta.messages.create(
     {
