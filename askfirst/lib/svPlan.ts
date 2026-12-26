@@ -140,6 +140,8 @@ export async function subscribe(req: Request, user: User): Promise<string> {
     }
     const s = await stripe<Session>("POST", "checkout/sessions", {
       mode: "subscription",
+      // Managed Payments is on for the account, and it does not allow marketing or design services.
+      "managed_payments[enabled]": false,
       client_reference_id: user.id,
       customer_email: user.email || undefined,
       "line_items[0][quantity]": 1,
@@ -155,7 +157,7 @@ export async function subscribe(req: Request, user: User): Promise<string> {
       "subscription_data[metadata][env]": ENV,
       success_url: `${origin}/my?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/my?checkout=cancel`,
-    }, `sv-sub:${ENV}:${user.id}:${rec?.sub || "new"}:${openId || "first"}`);
+    }, `sv-sub2:${ENV}:${user.id}:${rec?.sub || "new"}:${openId || "first"}`);
     if (!s.url) throw new Error("checkout without url");
     await r.set(K(`open:${user.id}`), s.id, { ex: 35 * 86400 });
     await forget(user.id);
@@ -173,11 +175,14 @@ export async function setCancel(user: User, resume: boolean) {
     real("billing");
     await r.set(K(`sub:${user.id}`), { ...rec, cancel: !resume });
   } else {
-    const { status } = await getSub(rec.sub);
+    const { status, latest_invoice: last } = await getSub(rec.sub);
+    // A renewal invoice that isn't paid yet is still charged if the plan only ends with the period.
+    const due = typeof last === "object" && (last?.status === "draft" || last?.status === "open");
     const path = `subscriptions/${encodeURIComponent(rec.sub)}`;
     if (resume && status !== "active" && status !== "trialing") throw new Fail(409, "no_plan", "This plan can't be resumed. Pay the open invoice or start a new plan.");
     // With a failed payment, end it now: waiting for the period end would leave Stripe retrying the open invoice.
-    if (!resume && unpaid(status)) await stripe("DELETE", path);
+    // Ending it now also stops Stripe collecting a renewal it has not charged yet.
+    if (!resume && (unpaid(status) || (due && !ended(status)))) await stripe("DELETE", path);
     else if (!ended(status)) await stripe("POST", path, { cancel_at_period_end: !resume });
   }
   await forget(user.id);
