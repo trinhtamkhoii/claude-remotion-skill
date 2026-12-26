@@ -4,7 +4,7 @@ import { getRedis } from "@/lib/redis";
 import { MOCK_OK, handle, has, json } from "@/lib/sv";
 import { currentUser, linkKey } from "@/lib/svAccount";
 import { freeLeft } from "@/lib/svOrder";
-import { publicPlan } from "@/lib/svPlan";
+import { founding, fullPlans, packCredit, publicPlan } from "@/lib/svPlan";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,8 +20,11 @@ export async function GET(req: Request) {
       google: db && config.googleLogin,
       test: MOCK_OK && !(has.script && has.billing),
       billing: db && ((has.billing && has.script) || MOCK_OK),
+      founding: db ? await founding().catch(() => false) : false, // false shows the regular prices
       freeLeft: user ? await freeLeft(user.id) : 1,
       plan: user ? await publicPlan(user.id).catch(() => null) : null,
+      credit: user && db ? await packCredit(user).catch(() => null) : null, // their pack comes off a first month
+      full: db ? await fullPlans(user?.id).catch(() => []) : [], // limited bundles with no place left
     });
   });
 }
