@@ -30,7 +30,7 @@ function when(o){
 const idea=o=>o.idea.scenes.length?`<details><summary>The idea</summary>${scenes(o.idea)}</details>`:'';
 const unhappy=o=>`<p class="talk">Not happy with it? ${wa('ready',`Hi, AskFirst video ${o.id}, ${host(o.url)}: I'd like a change: `)}</p>`;
 const done=(o,play)=>`${video(o,play)}${unhappy(o)}${o.change?`<p class="fine">Your change: “${esc(o.change)}”</p>`:''}${idea(o)}`;
-const card=o=>{const n=at(o);return`<article class="card"><p class="fine">${esc(host(o.url))}</p><h2>${esc(o.idea.title)}</h2>
+const card=o=>{if(o.step===0)return`<article class="card"><p class="fine">${esc(host(o.url))}</p><h2>${esc(o.idea.title)}</h2><p class="say">We couldn’t make this one, so it isn’t counted.</p>${me.plan?'':'<a class="btn light" href="/">Get 3 new ideas</a>'}</article>`;const n=at(o);return`<article class="card"><p class="fine">${esc(host(o.url))}</p><h2>${esc(o.idea.title)}</h2>
   ${n>4?done(o,true):`<div class="job"><div class="tile" aria-hidden="true"><b>${n?STEPS[n]:o.place||'…'}</b><span>${n?'now':'in line'}</span></div>
   <ol class="steps">${STEPS.map((s,i)=>`<li class="${i<n?'done':i===n?'now':''}"${i===n?' aria-current="step"':''}>${i||n||!o.place?s:o.place===1?'Next in line':nth(o.place)+' in line'}</li>`).join('')}</ol></div>
   <p class="say">${esc(when(o))} You can close this page and come back.</p>${o.change?video(o):''}${idea(o)}`}</article>`};
@@ -41,9 +41,9 @@ function list(){const newest=orders.findIndex(o=>o.step>3);
 
 function plan(){
   const p=me.plan;
-  if(p&&!p.active)return`<section class="card plan"><h2>Your payment did not go through</h2>${/^https:/.test(p.invoiceUrl||'')?`<a class="btn" href="${esc(p.invoiceUrl)}" rel="noopener">Pay the open invoice</a>`:''}<button type="button" class="link" id="cancel">Cancel plan</button><p class="err" id="planerr" role="alert"></p></section>`;
-  if(p){const left=p.limit-p.used;return`<section class="card plan"><h2>${left} of ${p.limit} videos left this month</h2><p class="dots" aria-hidden="true">${'<i class="used"></i>'.repeat(p.used)}${'<i></i>'.repeat(left)}</p>${left?'<button type="button" class="btn" id="more">Plan my next video</button>':''}<p class="fine">${p.cancelAtEnd?'Cancelled. Ends':'US$99 a month. Renews'} ${esc(day(p.renews))}. <button type="button" class="link" id="${p.cancelAtEnd?'resume':'cancel'}">${p.cancelAtEnd?'Resume plan':'Cancel plan'}</button></p><p class="err" id="planerr" role="alert"></p></section>`}
-  if(!q.has('plan')&&!orders.some(o=>o.step>3||o.change))return orders.length?'<p class="fine">When your free video is ready, you can get 10 videos a month for US$99 here.</p>':'';
+  if(p&&!p.active)return`<section class="card plan"><h2>Your payment did not go through</h2>${/^https:/.test(p.invoiceUrl||'')?`<a class="btn" href="${esc(p.invoiceUrl)}" rel="noopener">Pay the open invoice</a><p class="fine">You can pay with a different card there.</p>`:''}<button type="button" class="link" id="cancel">Cancel plan</button><p class="err" id="planerr" role="alert"></p></section>`;
+  if(p){const left=p.limit-p.used;return`<section class="card plan"><h2>${left} of ${p.limit} videos left this month</h2><p class="dots" aria-hidden="true">${'<i class="used"></i>'.repeat(p.used)}${'<i></i>'.repeat(left)}</p>${left?'<button type="button" class="btn" id="more">Plan my next video</button>':''}<p class="fine">${p.cancelAtEnd?'Cancelled. Ends':'US$99 a month. Renews'} ${esc(day(p.renews))}. ${p.cancelAtEnd&&me.key?`To resume, ${wa('resume',about('','I want to resume my plan'))}`:`<button type="button" class="link" id="${p.cancelAtEnd?'resume':'cancel'}">${p.cancelAtEnd?'Resume plan':'Cancel plan'}</button>`}</p><p class="err" id="planerr" role="alert"></p></section>`}
+  if(!q.has('plan')&&!orders.some(o=>o.step>3||o.change))return orders.some(o=>o.step)?'<p class="fine">When your free video is ready, you can get 10 videos a month for US$99 here.</p>':'';
   return`<section class="card plan"><h2>Want 10 more?</h2><p class="say"><b>US$99 a month</b> for 10 videos, each with one free change. Cancel any time. Full refund if you don’t like your first month.</p>
     <button type="button" class="btn" id="buy"${me.billing?'':' disabled'}>Get 10 videos a month</button><p class="err" id="planerr" role="alert"></p><p class="fine">${me.billing?'Secure payment by Stripe. Renews monthly until you cancel.':'Payments are not open yet.'}</p></section>`;
 }
@@ -79,7 +79,7 @@ async function mine(){
 
 /* the queue moves by itself while the page is open */
 setInterval(async()=>{
-  if(document.hidden||!$('#list')||!orders.some(o=>o.step<4))return;
+  if(document.hidden||!$('#list')||!orders.some(o=>o.step&&o.step<4))return;
   const q=await api('/api/orders').catch(()=>null),ready=o=>o.filter(x=>x.step>3).length;
   if(!q||JSON.stringify(q)===JSON.stringify(queue))return;
   if(ready(q.orders)>ready(orders)&&!$('#next').innerHTML)return load();
