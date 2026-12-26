@@ -1,8 +1,9 @@
 /** Email to customers, through Resend. Off until RESEND_API_KEY and MAIL_FROM are set. The words are fixed: nothing a visitor typed goes into an email. */
 const MAILS = {
   got: ["We got your video order", "We got your order. Your video takes about 3 days.\nSee where it is:"],
-  ready: ["Your video is ready", "Your video is ready. You get one free change.\nWatch it here:"],
+  ready: ["Your video is ready", "Your video is ready. You get one free redraw.\nWatch it here:"],
   link: ["Your AskFirst page", "Here is your private page:"],
+  wait: ["You are on the AskFirst waiting list", "You are on the waiting list. We will write to you when a place opens.\nYour page:"],
 } as const;
 
 export const mailOn = () => Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM);

@@ -1,14 +1,15 @@
-/** Orders: the idea a customer picked, drawn by our studio. The first is free per email and website, then 10 a month on the plan. */
+/** Orders: the idea a customer picked, drawn by our studio. The first is free per email and website, then they come from what was bought. */
 import { randomBytes } from "crypto";
 import { Fail, K, bump, count, day, db, ipHash, siteUrl, text } from "@/lib/sv";
 import { emailHash, type User } from "@/lib/svAccount";
 import { conceptName, readDraft, type Idea, type Style } from "@/lib/svIdeas";
-import { LIMIT, planOf, usedKey } from "@/lib/svPlan";
+import { sources } from "@/lib/svPlan";
+import { setupOf } from "@/lib/svTeam";
 
 /** step: 0 we could not make it (not counted), 1 in line, 2 being made (stage says which part), 3 final check, 4 ready. hand = our team draws it, not the machine. write = the AI was not there, so we write the ideas ourselves. */
 export type Order = {
   id: string; uid: string; email: string; guest?: boolean; created: number; due: number; url: string; about: string;
-  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; run?: Run; paid?: string;
+  style: Style | "any"; concept: string; idea: Idea; write?: boolean; note: string; change?: string; step: number; stage?: Stage; hand?: boolean; video?: string; post?: string; run?: Run; paid?: string; first?: boolean; opening?: "A" | "B"; refused?: boolean; character?: boolean;
 };
 /** A machine has it: which try, its private pass, when it last spoke. solo = we asked for this one order by hand, so nobody's page says the machine is on. */
 export type Run = { pass: string; at: number; began: number; tries: number; why?: string; solo?: boolean };
@@ -25,8 +26,14 @@ const getOrder = async (raw: unknown): Promise<Order | null> => {
   return /^o_[0-9a-f]{24}$/.test(id) ? db().get<Order>(key(id)) : null;
 };
 
+export async function findOrder(id: unknown): Promise<Order> {
+  const o = await getOrder(id);
+  if (!o) throw new Fail(404, "not_found", "No such order.");
+  return o;
+}
+
 /** What customers see of their own order. Style and format stay with us. */
-export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, step: o.step, stage: o.stage, hand: o.hand, video: o.step === DONE || o.change ? o.video : undefined }); // a film in final check stays with us
+export const viewOrder = (o: Order) => ({ id: o.id, created: o.created, due: o.due, url: o.url, idea: o.idea, write: o.write, change: o.change, opening: o.opening, counted: Boolean(o.paid) || undefined, refused: o.refused, post: o.step === DONE ? o.post : undefined, step: o.step, stage: o.stage, hand: o.hand, video: !o.refused && (o.step === DONE || o.change) ? o.video : undefined }); // a film in final check stays with us
 export const ourView = ({ run, ...o }: Order) => ({ ...o, tries: run?.tries, why: run?.why, concept: conceptName(o.concept) || o.concept, format: o.concept });
 
 async function read(list: string): Promise<Order[]> {
@@ -60,6 +67,8 @@ function siteOf(url: string): string {
 }
 
 const slow = (m: string) => new Fail(429, "slow_down", m);
+/** Place in line: oldest first, and the 60-a-month plan ahead of everyone. */
+const score = (o: Order) => (o.first ? o.created - 1e13 : o.created);
 
 /** b: {brief, pick, change} from the ideas, or {url, about} when we are to write them. */
 export async function placeOrder(req: Request, user: User, b: Record<string, unknown>): Promise<Order> {
@@ -74,19 +83,20 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
   if (!(await r.set(lock, "1", { nx: true, ex: 20 }))) throw slow("One moment, then try again.");
   try {
     const id = `o_${randomBytes(12).toString("hex")}`;
-    const plan = await planOf(user.id);
-    if (plan?.waiting) throw new Fail(402, "need_plan", "This month's 10 videos open once the renewal payment goes through, usually within a couple of hours.");
-    let paid: string | undefined;
-    if (plan?.active) {
-      paid = usedKey(plan);
-      const n = await r.incr(usedKey(plan));
-      if (n === 1) await r.expire(usedKey(plan), 7776000);
-      if (n > LIMIT) {
-        await r.decr(usedKey(plan));
-        throw new Fail(402, "need_plan", "You've used all 10 videos for this month.");
+    // What was bought is used first. paid = the counter it came from, so a failed order can give it back.
+    const { plan, list } = await sources(user.id);
+    const take = async () => {
+      for (const source of list.filter((x) => x.left > 0)) {
+        if ((await r.incr(source.key)) <= source.total) return source.key;
+        await r.decr(source.key);
       }
-    } else {
-      if (!(await freeLeft(user.id))) throw new Fail(402, "need_plan", plan ? "Your last payment did not go through. Pay the open invoice on your page." : "Your free video is used.");
+    };
+    const paid = await take();
+    if (!paid) {
+      const owed = plan && (!plan.active || plan.waiting); // the next videos come with the payment
+      const unpaid = plan && !plan.active ? "Your last payment did not go through. Pay the open invoice on your page."
+        : "Your next videos open once the renewal payment goes through, usually within a couple of hours.";
+      if (!(await freeLeft(user.id))) throw new Fail(402, "need_plan", owed ? unpaid : list.length ? "You have used all your videos for now." : "Your free video is used.");
       const site = K(`ordersite:${siteOf(url)}`);
       const mail = K(`freemail:${emailHash(user.email)}`);
       if (!(await r.set(site, id, { nx: true }))) throw new Fail(402, "need_plan", "This website already had its free video.");
@@ -110,20 +120,30 @@ export async function placeOrder(req: Request, user: User, b: Record<string, unk
       id, uid: user.id, email: user.email, guest: user.guest, created: now, due, url, about,
       style: picked?.style ?? "any", concept: picked?.format ?? "any",
       idea: picked ? { title: picked.title, scenes: picked.scenes } : { title: "We write your idea", scenes: [] },
-      write: picked ? undefined : true, note: text(b.change, 300), step: 1, paid,
+      write: picked ? undefined : true, note: text(b.change, 300), step: 1, paid, first: (plan && plan.n >= 60) || undefined,
+      // Growth and We Run It: their own cartoon character is in every video.
+      character: (plan && paid && plan.n >= 30 && (await setupOf(user.id)).character === "yes") || undefined,
     };
-    await r.set(key(id), o);
-    await r.lpush(mine(user.id), id);
-    await r.lpush(ALL(), id);
-    await r.zadd(LINE(), { score: now, member: id });
-    await count("order");
-    return o;
+    // Two openings to test (monthly plans): a second video of the same idea, which uses one more.
+    const second = b.two && plan && paid ? await take() : undefined;
+    const all: Order[] = !second ? [o] : [{ ...o, opening: "A" }, {
+      ...o, id: `o_${randomBytes(12).toString("hex")}`, paid: second, opening: "B", created: now + 1,
+      note: `Opening B: the same idea, but a different first line and first shot. ${o.note}`.trim(),
+    }];
+    for (const x of all) {
+      await r.set(key(x.id), x);
+      await r.lpush(mine(user.id), x.id);
+      await r.lpush(ALL(), x.id);
+      await r.zadd(LINE(), { score: score(x), member: x.id });
+      await count("order");
+    }
+    return all[0];
   } finally {
     await r.del(lock).catch(() => {});
   }
 }
 
-/** An order we could not make gives back what it used: one of the month's 10, or the free video. Once per order. */
+/** An order we could not make gives back what it used: a bought video, or the free one. Once per order. */
 async function giveBack(o: Order) {
   const r = db();
   if (!(await r.set(K(`back:${o.id}`), "1", { nx: true }))) return;
@@ -136,7 +156,7 @@ async function giveBack(o: Order) {
   for (const k of [K(`freemail:${emailHash(o.email)}`), K(`ordersite:${siteOf(o.url)}`)]) if ((await r.get(k)) === o.id) await r.del(k);
 }
 
-/** Our side: {id, fail: why} when we fail or refuse it, {id, step, stage?, video?}, or {id, change} for the one free change they asked for on WhatsApp. ready = it just became ready, so the customer should hear about it. */
+/** Our side: {id, fail: why} when we fail or refuse it, {id, refused: why} when they still don't like it after the redraw (a bought video is given back), {id, step, stage?, video?}, or {id, change} for the one free change they asked for on WhatsApp. ready = it just became ready, so the customer should hear about it. */
 export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Order; ready: boolean }> {
   const o = await getOrder(b.id);
   if (!o) throw new Fail(404, "not_found", "No such order.");
@@ -150,6 +170,15 @@ export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Or
     await giveBack(o);
     return { order, ready: false };
   }
+  const refused = text(b.refused, 300);
+  if (refused) {
+    if (o.step !== DONE || !o.change) throw new Fail(409, "no_redraw", "Only after their free redraw was delivered.");
+    if (!o.paid) throw new Fail(409, "free", "That was the free video: there is nothing to give back.");
+    const order: Order = { ...o, step: 0, refused: true, run: { pass: "", at: 0, began: 0, tries: o.run?.tries ?? 0, why: refused } };
+    await db().set(key(o.id), order);
+    await giveBack(order);
+    return { order, ready: false };
+  }
   const change = text(b.change, 300);
   if (change) {
     if (o.step !== DONE) throw new Fail(409, "not_ready", "This video is not ready yet.");
@@ -158,19 +187,30 @@ export async function moveOrder(b: Record<string, unknown>): Promise<{ order: Or
     await db().set(key(o.id), order);
     return { order, ready: false };
   }
+  if (b.step === undefined && typeof b.post === "string") {
+    const order: Order = { ...o, post: b.post.trim().slice(0, 2000) };
+    await db().set(key(o.id), order);
+    return { order, ready: false };
+  }
   const step = Number(b.step);
   const video = text(b.video, 500) || o.video;
+  const post = typeof b.post === "string" ? b.post.trim().slice(0, 2000) : o.post; // the words to post with it
   if (!Number.isInteger(step) || step < 1 || step > DONE) throw new Fail(400, "bad_step", "step is 1 to 4.");
   if (video && !/^https:\/\/[^\s"'<>]+$/.test(video)) throw new Fail(400, "bad_video", "video is an https link.");
   if (step === DONE && !video) throw new Fail(400, "bad_video", "A finished order needs its video link.");
-  const order: Order = { ...o, step, stage: undefined, hand: step === 1 ? undefined : step === 2 || o.hand, video, run: undefined };
+  const order: Order = { ...o, step, stage: undefined, hand: step === 1 ? undefined : step === 2 || o.hand, video, post, run: undefined };
   await db().set(key(o.id), order);
-  await (step > 1 ? db().zrem(LINE(), o.id) : db().zadd(LINE(), { score: o.created, member: o.id }));
+  await (step > 1 ? db().zrem(LINE(), o.id) : db().zadd(LINE(), { score: score(o), member: o.id }));
   return { order, ready: step === DONE && o.step !== DONE };
 }
 
 /* ---- the drawing machine ---- */
-const CAP = 20; // films a day
+const CAP = Number(process.env.SV_DAILY_CAP) || 20; // films a day, all machines together
+const HELD = () => K("held"); // the orders machines have now, however many machines there are
+async function held(): Promise<Order[]> {
+  const ids = await db().smembers(HELD());
+  return ids.length ? (await db().mget<(Order | null)[]>(ids.map(key))).filter((o): o is Order => Boolean(o)) : [];
+}
 const QUIET = 15 * 60000; // no word for this long: the machine is gone
 const save = (o: Order) => db().set(key(o.id), o);
 /** One more try, then a person draws it. ours = not the film's fault (battery, computer off), so it costs no try. */
@@ -179,7 +219,7 @@ async function back(o: Order, why: string, ours = false): Promise<Order> {
   const hand = tries > 1 || undefined;
   const next: Order = { ...o, step: hand ? 2 : 1, stage: undefined, hand, run: { pass: "", at: 0, began: 0, tries, why } };
   await save(next);
-  if (!hand) await db().zadd(LINE(), { score: o.created, member: o.id });
+  if (!hand) await db().zadd(LINE(), { score: score(o), member: o.id });
   return next;
 }
 const byHand = (o: Order, why: string) => save({ ...o, step: 2, stage: undefined, hand: true, run: { pass: "", at: 0, began: 0, tries: o.run?.tries ?? 0, why } });
@@ -197,7 +237,10 @@ export async function takeOrder(id?: unknown): Promise<{ order?: Order; why?: st
   const one = id === undefined ? null : await getOrder(id);
   if (id !== undefined && !one) return { why: "no such order" };
   if (!one) await r.set(K("machine"), Date.now(), { ex: 7 * 86400 });
-  for (const o of one ? [one] : await allOrders()) if (o.step === 2 && o.run?.pass && Date.now() - o.run.at > QUIET) await back(o, "the machine went quiet");
+  for (const o of one ? [one] : await held()) {
+    if (o.step !== 2 || !o.run?.pass) await r.srem(HELD(), o.id);
+    else if (Date.now() - o.run.at > QUIET) await back(o, "the machine went quiet");
+  }
   for (;;) {
     if ((await made()) >= CAP) return { why: "daily cap" };
     const next = one ? one.id : (await r.zrange<string[]>(LINE(), 0, 0))[0];
@@ -208,14 +251,15 @@ export async function takeOrder(id?: unknown): Promise<{ order?: Order; why?: st
     }
     const o = await db().get<Order>(key(next));
     if (!o || o.step !== 1) continue;
-    if (o.write) {
-      await byHand(o, "no idea was picked");
+    if (o.write || o.character) {
+      await byHand(o, o.write ? "no idea was picked" : "draw it with their own character");
       continue;
     }
     await bump(K(`made:${day()}`), 172800); // every try counts: each one can cost a Claude call
     const now = Date.now();
-    const order: Order = { ...o, step: 2, stage: "write", run: { pass: randomBytes(16).toString("hex"), at: now, began: now, tries: (o.run?.tries ?? 0) + 1, solo: Boolean(one) } };
+    const order: Order = { ...o, step: 2, stage: "write", run: { pass: randomBytes(16).toString("hex"), at: now, began: now, tries: (o.run?.tries ?? 0) + 1, why: o.run?.why, solo: Boolean(one) } };
     await save(order);
+    await r.sadd(HELD(), order.id);
     return { order };
   }
 }
