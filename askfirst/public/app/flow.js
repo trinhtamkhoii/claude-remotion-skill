@@ -50,9 +50,9 @@ export function makeFlow(box,{needEmail,two=()=>null,done,back}){
     form.change.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('[data-new]',box).click()}};
     form.onsubmit=e=>{e.preventDefault();send(form,{brief:s.id,pick:s.pick,change:form.change.value.trim(),two:form.two?.checked})};
   }
-  /* the AI is down or today's ideas are used up: we take the website and write the ideas ourselves */
+  /* the AI is down or today's ideas are used up: we take the website and write the idea when we make the video */
   function byHand(url,about,why){
-    box.innerHTML=`<form class="card" novalidate><h2>We’ll write your ideas ourselves</h2><p class="say"><b>${esc(host(url))}</b>: ${esc(why)} ${needEmail()?'Leave your email and':'Send it and'} we’ll do it by hand.</p>
+    box.innerHTML=`<form class="card" novalidate><h2>We’ll write your idea for you</h2><p class="say"><b>${esc(host(url))}</b>: ${esc(why)} ${needEmail()?'Leave your email and':'Send it and'} we’ll write the idea and make your video with AI tools.</p>
       ${needEmail()?EMAIL:''}<p class="err" role="alert"></p><button class="btn">Send my website</button><p class="fine">${needEmail()?'Your first video is free.'+AGREE:''}</p>
       <p class="two"><button type="button" class="link" data-again>Try again</button><button type="button" class="link" data-back>Start over</button></p><p class="talk">Rather talk on WhatsApp? ${wa('byhand',hi(url,about))}</p></form>`;
     const form=$('form',box);
