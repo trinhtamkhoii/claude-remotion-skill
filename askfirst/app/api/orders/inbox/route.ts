@@ -18,7 +18,11 @@ const full = (req: Request, o: Order) => ({ ...ourView(o), page: pageLink(origin
 export async function GET(req: Request) {
   return handle(req, async () => {
     ours(req);
-    if (new URL(req.url).searchParams.has("owed")) return json({ owed: await owed(bundlesOf, saidOf), waiting: await waiting(), places: await places() });
+    if (new URL(req.url).searchParams.has("owed")) {
+      const asked = new Set((await allOrders()).map((o) => o.uid));
+      const jobs = (await owed(bundlesOf, saidOf)).map((j) => (asked.has(j.uid) ? j : { ...j, page: pageLink(originOf(req), j.uid, true) }));
+      return json({ owed: jobs, waiting: await waiting(), places: await places() });
+    }
     const orders = await allOrders();
     const learn = Object.fromEntries(await Promise.all([...new Set(orders.map((o) => o.uid))].map(async (uid) => [uid, await learnOf(uid)])));
     const credit = Object.fromEntries(await Promise.all(Object.keys(learn).map(async (uid) => [uid, await creditNote(uid).catch(() => undefined)])));
