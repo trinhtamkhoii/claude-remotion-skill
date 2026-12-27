@@ -26,7 +26,7 @@ export function makeFlow(box,{needEmail,two=()=>null,done,back}){
     try{const r=await api('/api/orders',{...body,email});store.clear();try{sessionStorage.setItem('af_new','1')}catch(e){}done(r.key)}
     catch(e){
       b.disabled=false;b.textContent=was;
-      const more=e.code==='need_plan'?(needEmail()?' Ordered before? <a href="/my">Open your videos</a>.':' <a href="/my?plan">See prices</a>')
+      const more=e.code==='need_plan'?(needEmail()?' Ordered before? <a href="/my">Open your videos</a>. Or <a href="/?buy=pack10">buy Starter now</a>.':' <a href="/my?plan">See prices</a>')
         :e.code==='slow_down'?' Your ideas are saved on this device. Try again tomorrow.'
         :e.code==='stale'?' Press “New ideas”.':' Please try again.';
       err().innerHTML=esc(e.message)+more;
