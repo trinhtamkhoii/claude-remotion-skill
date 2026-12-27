@@ -2,8 +2,8 @@
 import OFFER from "@/public/app/plans.json";
 import { originOf } from "@/lib/config";
 import { stripe } from "@/lib/stripe";
-import { ENV, Fail, K, MOCK_OK, db, has, real } from "@/lib/sv";
-import { emailHash, type User } from "@/lib/svAccount";
+import { ENV, Fail, K, MOCK_OK, bump, day, db, has, ipHash, real } from "@/lib/sv";
+import { emailHash, guestId, keepGuest, newGuest, paidPage, type User } from "@/lib/svAccount";
 import { owe } from "@/lib/svTeam";
 
 /** n videos: once, or each month. Prices in US cents. The founding price is for the first customers, the regular one after. All in public/app/plans.json. */
@@ -251,6 +251,7 @@ async function apply(s: Session, uid: string): Promise<boolean> {
   if (s.subscription) await hold(bought, uid, s.subscription);
   if (bought) await owe(uid, s.customer_details?.email || "", bought);
   if (bought !== "one") await paying(s.customer_details?.email || ""); // one more video doesn't take a founding place
+  await paidPage(uid);
   await r.del(K(`open:${uid}`));
   await forget(uid);
   return true;
@@ -279,6 +280,21 @@ export async function confirm(user: User, sessionId: string): Promise<"ok" | "no
 }
 
 const already = () => new Fail(409, "already_subscribed", "You already have a monthly plan. Message our CEO to change it.");
+
+/** Buying before any order: Starter or Growth only. The email they type makes their page. */
+const BUY_NOW = ["pack10", "m30"];
+export async function buyer(req: Request, email: unknown, plan: unknown): Promise<User> {
+  const id = String(plan) as PlanId;
+  if (!email || !BUY_NOW.includes(id)) throw new Fail(401, "login", "Please log in first.");
+  real("script"); // no account for something we can't sell
+  const user = newGuest(email);
+  if ((await bump(K(`buys:${ipHash(req)}:${day()}`), 172800)) > 10) throw new Fail(429, "slow_down", "Too many tries today. Message our CEO.");
+  // Lost their private link and buying Growth again would be charged twice.
+  const old = PLANS[id].monthly ? await guestId(user.email) : null;
+  if (old && (await walletOf(old)).sub) throw new Fail(409, "already_subscribed", "That email already has a monthly plan. Open your private link, or message our CEO.");
+  await keepGuest(user);
+  return user;
+}
 
 export async function subscribe(req: Request, user: User, planId: unknown): Promise<string> {
   const id = String(planId) as PlanId;

@@ -113,11 +113,18 @@ export function newGuest(raw: unknown): User {
 export async function keepGuest(u: User) {
   const r = db();
   await r.set(K(`user:${u.id}`), u);
-  await r.set(K(`guest:${emailHash(u.email)}`), u.id);
+  // An email someone typed never takes over from a page that paid: "send my link" keeps finding that one.
+  const old = await guestId(u.email);
+  if (!old || !(await r.exists(K(`sub:${old}`), K(`packs:${old}`)))) await r.set(K(`guest:${emailHash(u.email)}`), u.id);
   await count("signup");
   await signIn(u.id);
 }
 export const guestId = (email: string) => db().get<string>(K(`guest:${emailHash(email)}`));
+/** After a payment, "send my link" finds the page that paid. */
+export async function paidPage(uid: string) {
+  const u = await db().get<User>(K(`user:${uid}`));
+  if (u?.guest) await db().set(K(`guest:${emailHash(u.email)}`), uid);
+}
 
 /**
  * The private page: a signed key that signs that guest in. Nothing is stored and it lasts 6 months.
