@@ -60,12 +60,13 @@ const bundles=()=>Object.keys(OFFER.plans).filter(x=>x!=='one');
 function plan(){
   const p=me.plan,s=p?.sub,err='<p class="err" id="planerr" role="alert"></p>';
   if(!p||(!p.left&&!s)){
-    if(!p&&!q.has('plan')&&!orders.some(o=>o.step>3||o.change))return orders.some(o=>o.step)?'<p class="fine">When your free video is ready, you can get more here.</p>':'';
-    return`<section class="card plan"><h2>Want more?</h2>${buy(bundles())}${one()}${err}</section>`;
+    /* no order at all: they came to buy (left Stripe before paying), so Starter and Growth are here */
+    if(!p&&!q.has('plan')&&orders.length&&!orders.some(o=>o.step>3||o.change))return orders.some(o=>o.step)?'<p class="fine">When your free video is ready, you can get more here. <a href="/my?plan">Or buy now</a></p>':'';
+    return`<section class="card plan"><h2>${orders.length?'Want more?':'Pick a plan'}</h2>${buy(orders.length?bundles():['pack10','m30'])}${one()}${err}</section>`;
   }
   const owed=s&&!s.active?`<p class="say"><b>Your payment did not go through.</b></p>${/^https:/.test(s.invoiceUrl||'')?`<a class="btn" href="${esc(s.invoiceUrl)}" rel="noopener">Pay the open invoice</a><p class="fine">You can pay with a different card there.</p>`:''}`:'';
   const month=!s?'':`<p class="fine">${s.n} videos a month${s.price?`, US$${s.price/100}`:''}. ${!s.active?'':s.cancelAtEnd?`Cancelled. Ends ${esc(day(s.renews))}; use your videos before then.`:`Renews ${esc(day(s.renews))}.`} ${s.cancelAtEnd&&me.key?`To resume, ${wa('resume',about('','I want to resume my plan'))}`:`<button type="button" class="link" id="${s.cancelAtEnd?'resume':'cancel'}">${s.cancelAtEnd?'Resume plan':'Cancel plan'}</button>`}</p>`;
-  return`<section class="card plan"><h2>${p.left} ${p.left===1?'video':'videos'} left</h2>${owed}${p.left?'<button type="button" class="btn" id="more">Plan my next video</button>':''}${month}${!p.left&&!s?.waiting&&!owed?`<details><summary>Get 10 more</summary>${buy(['pack10'])}</details>`:''}${s?'':`<details${me.credit?' open':''}><summary>Go monthly</summary>${me.credit?`<p class="say"><b>US$${me.credit.off/100} off your first month</b> until ${esc(day(me.credit.until))}.</p>`:''}${buy(['m30','m60'])}</details>`}${one()}${err}</section>`;
+  return`<section class="card plan"><h2>${p.left} ${p.left===1?'video':'videos'} left</h2>${owed}${p.left?`<button type="button" class="btn" id="more">${orders.length?'Plan my next video':'Make my first video'}</button>`:''}${month}${!p.left&&!s?.waiting&&!owed?`<details><summary>Get 10 more</summary>${buy(['pack10'])}</details>`:''}${s?'':`<details${me.credit?' open':''}><summary>Go monthly</summary>${me.credit?`<p class="say"><b>US$${me.credit.off/100} off your first month</b> until ${esc(day(me.credit.until))}.</p>`:''}${buy(['m30','m60'])}</details>`}${one()}${err}</section>`;
 }
 
 /* what the team needs from a monthly customer. Account names only, never a password */
@@ -105,7 +106,7 @@ async function mine(){
   if(me.key)history.replaceState(null,'','/my#'+me.key); /* so a bookmark opens it again */
   let fresh=false;try{fresh=sessionStorage.getItem('af_new');sessionStorage.removeItem('af_new')}catch(e){}
   app.innerHTML=`${said()}<h1>${fresh?'We got it.':'Your videos'}</h1>
-    <div id="list">${list()||'<p class="sub">Nothing here yet.</p><a class="btn" href="/">Get 3 ideas</a>'}</div>
+    <div id="list">${list()||(me.plan?.left?'<p class="sub">Tell us your website and we start.</p>':'<p class="sub">Nothing here yet.</p><a class="btn" href="/">Get 3 ideas</a>')}</div>
     ${me.key?`<div class="card save"><button type="button" class="btn light" id="copy">Copy my private link</button><p><b>Save this page.</b> It’s your private way back.${me.mail?' We also emailed you the link, and we’ll email you when a video is ready.':''}</p>${me.mail?'':`<p class="self"><a href="mailto:${encodeURIComponent(me.user.email)}?subject=My%20AskFirst%20video&body=${encodeURIComponent('My private page: '+location.origin+'/my#'+me.key)}">Email it to myself</a></p>`}</div>`:''}
     ${plan()}<div id="next"></div>${team()}${numbers()}
     ${orders[0]?.step>3?'':`<p class="talk">Rather talk on WhatsApp? ${wa('page',orders[0]?`Hi, AskFirst video ${orders[0].id}, ${host(orders[0].url)}: `:about())}</p>`}

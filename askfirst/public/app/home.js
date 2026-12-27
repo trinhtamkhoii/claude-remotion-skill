@@ -41,7 +41,18 @@ try{const q=new URLSearchParams(location.search),s=q.get('s');if(q.has('team'))l
 
 const bundles=offer().catch(()=>null);
 me=await api('/api/me').catch(()=>null);
-/* the cards, from plans.json: one price and one button each. A card's button: signed in, straight to Stripe; new here, the free video comes first */
+/* the cards, from plans.json: one price and one button each. A card's button: signed in, straight to Stripe.
+   New here: Starter and Growth ask for their email and go to Stripe; We Run It starts with the free video */
+const NOW=['pack10','m30'];
+const payNow=(b,id)=>{const card=b.closest('.card');b.hidden=true;
+  b.insertAdjacentHTML('beforebegin',`<form novalidate><label class="f">Your email, for your videos<input class="in" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="you@yourapp.com"></label><p class="err" role="alert"></p><button class="btn">Continue to payment</button><p class="fine">Next: pay on Stripe, then tell us your website. By continuing you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p></form>`);
+  const f=$('form',card),go=$('.btn',f);
+  f.oninput=()=>{$('.err',f).textContent=''};
+  f.onsubmit=async e=>{e.preventDefault();const email=f.email.value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(email)){$('.err',f).textContent='Type your email, so the videos are yours.';f.email.focus();return}
+    $('.err',f).textContent='';go.disabled=true;
+    try{location.assign((await api('/api/billing/subscribe',{plan:id,email})).url)}catch(x){$('.err',f).textContent=x.message;go.disabled=false}};
+  f.email.focus({preventScroll:true});card.scrollIntoView({block:'nearest'})};
 const all=await bundles;
 if(all){
   $('#founding').textContent=all.foundingLine;$('#founding').hidden=!me?.founding;
@@ -54,11 +65,11 @@ if(all){
 }
 const picks=document.querySelectorAll('[data-pick]');
 picks.forEach(b=>b.onclick=async()=>{const id=b.dataset.pick,p=all.plans[id],say=$('#pickerr');say.textContent='';
-  if(!me?.user){$('#picked').textContent=`${p.name}: get your free video first, then buy from your page.`;form.url.focus({preventScroll:true});scrollTo(0,0);return}
+  if(!me?.user){if(me?.billing&&NOW.includes(id))return payNow(b,id);$('#picked').textContent=`${p.name}: get your free video first, then buy from your page.`;form.url.focus({preventScroll:true});scrollTo(0,0);return}
   if(!me.billing){say.textContent='Payments are not open yet.';return}
   b.disabled=true;
   try{location.assign((await api('/api/billing/subscribe',{plan:id})).url)}catch(e){say.textContent=e.message;b.disabled=false}});
-addEventListener('pageshow',()=>picks.forEach(b=>b.disabled=false));
+addEventListener('pageshow',()=>document.querySelectorAll('[data-pick],.plans form .btn').forEach(b=>b.disabled=false));
 /* a full bundle: signed in, one tap; new here, their email */
 document.querySelectorAll('[data-wait]').forEach(b=>b.onclick=async()=>{const id=b.dataset.wait,card=b.closest('.card');
   if(!me?.user&&!$('form',card)){b.insertAdjacentHTML('beforebegin','<form novalidate><label class="f">Your email<input class="in" name="email" type="email" autocomplete="email" maxlength="254"></label><p class="err" role="alert"></p></form>');
@@ -69,4 +80,7 @@ document.querySelectorAll('[data-wait]').forEach(b=>b.onclick=async()=>{const id
 if(me){$('#test').hidden=!me.test;if(me.user){$('#account').textContent='My videos';$('#account').href='/my'}}
 /* the phone reloaded the tab, or they came back tomorrow: the ideas are still here */
 const was=store.get();
-if(was?.ideas&&!form.url.value){form.url.value=was.url;form.about.value=was.about;talk();picking(true);flow.show(was)}
+/* a link we send in a chat or email, /?buy=pack10 or /?buy=m30, opens that card */
+const want=new URLSearchParams(location.search).get('buy'),linked=NOW.includes(want)&&$(`[data-pick="${want}"]`);
+if(linked){linked.closest('.card').scrollIntoView({block:'center'});if(!me?.user)linked.click()}
+else if(was?.ideas&&!form.url.value){form.url.value=was.url;form.about.value=was.about;talk();picking(true);flow.show(was)}
