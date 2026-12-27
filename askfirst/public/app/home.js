@@ -20,7 +20,7 @@ form.onsubmit=e=>{e.preventDefault();
   picking(true);flow.ask(u.href,form.about.value.trim());
 };
 
-/* every film: covers load when the row is near, a film only when it plays. Silent on screen, one at a time; a tap starts it again with sound.
+/* every film: a film loads only when it plays. Silent on screen, one at a time; a tap starts it again with sound.
    On a phone the film in the middle plays; with a mouse the first one, then the one under the pointer */
 const light=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData,mouse=matchMedia('(hover:hover)').matches;
 const films=[...document.querySelectorAll('.play')].map(b=>({b,v:$('video',b),label:$('span',b)}));
@@ -28,12 +28,13 @@ const say=f=>{f.label.textContent=f.v.muted?'▶ Sound on':'Sound off'};
 const stop=f=>{f.v.pause();if(!f.v.muted){f.v.muted=true;say(f)}};
 const play=f=>{films.forEach(x=>x!==f&&stop(x));if(!f.v.src)f.v.src=f.v.dataset.src;f.v.play().catch(()=>{})};
 const quiet=()=>films.every(f=>f.v.muted);
-new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){films.forEach(f=>{if(f.v.dataset.poster)f.v.poster=f.v.dataset.poster});o.disconnect()}},{rootMargin:'100px'}).observe($('.reel'));
 /* only the first plays by itself; the others on a tap, or under the mouse */
 films.forEach((f,i)=>{
   new IntersectionObserver(es=>{if(es.at(-1).intersectionRatio<.59)stop(f);else if(!light&&quiet()&&!i)play(f)},{threshold:.6}).observe(f.v);
   if(mouse&&!light)f.b.onmouseenter=()=>{if(f.v.paused&&quiet())play(f)};
   f.b.onclick=()=>{f.v.muted=!f.v.muted;say(f);if(!f.v.muted)f.v.currentTime=0;play(f)}});
+/* the last button leads back to the form */
+$('.cta').onclick=e=>{e.preventDefault();form.url.focus({preventScroll:true});scrollTo(0,0)};
 /* one visit per tab, a plain count. Our own devices open /?team=1 once and are never counted */
 try{const q=new URLSearchParams(location.search),s=q.get('s');if(q.has('team'))localStorage.setItem('af_team','1');
   if(!localStorage.getItem('af_team')&&!sessionStorage.getItem('af_v')){sessionStorage.setItem('af_v','1');navigator.sendBeacon('/api/event',JSON.stringify({e:'visit',s:/^[a-z0-9-]{1,12}$/.test(s||'')?s:'direct'}))}}catch(e){}

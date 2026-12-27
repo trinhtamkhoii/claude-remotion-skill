@@ -55,7 +55,15 @@ details.card summary{padding:4px 0}
 .all{max-width:520px;margin:0 auto 10px;text-align:left;font-size:14px;line-height:1.35}.all summary{min-height:44px;padding:11px 0;text-align:center}.all ul{margin:0 0 6px;padding-left:20px}.all li{margin-bottom:6px}.plans form{margin:0 0 8px}.pay>.fine{max-width:520px;margin:0 auto;text-wrap:balance}
 .buy{flex-direction:column;line-height:1.25;font-size:17px}.buy s{color:inherit;font-weight:400}.post{white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* phone: the form and the numbers share the first screen */
+.proof{margin-top:14px}.proof ul{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}.proof li{padding:12px 4px;border-radius:16px;background:var(--sun);font-size:13px;font-weight:600;line-height:1.2;text-align:center}.proof b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.03em}.proof .fine{font-size:13px;text-align:center;text-wrap:balance}
+.ideas-from,.how,.founder,.under,.last{margin-top:44px;min-width:0}.ideas-from h2,.how h2,.founder h2,.under h2{font-size:clamp(25px,6.6vw,34px);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+.ideas-from .sub{margin:8px 0 14px;font-size:15px}.ideas-from ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}.ideas-from li{display:flex;flex-direction:column;padding:14px 16px;border-radius:18px;background:var(--card);box-shadow:0 4px 16px rgba(92,70,30,.08)}
+.ideas-from h3{margin:0;font-size:17px;line-height:1.25}.ideas-from p{margin:6px 0 0;font-size:15px}.ideas-from .src{margin-top:auto;padding-top:8px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}.ideas-from .watch{display:flex;align-items:center;min-height:44px;margin-bottom:-10px;font-size:14px;font-weight:700}
+.how ol{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none;counter-reset:n}.how li{position:relative;padding:11px 14px 11px 58px;border-radius:18px;background:var(--card);box-shadow:0 4px 16px rgba(92,70,30,.08);color:var(--mute);font-size:15px}.how li b{display:block;color:var(--ink);font-size:17px}.how li::before{counter-increment:n;content:counter(n);position:absolute;left:14px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:800;line-height:32px;text-align:center}
+.founder p{margin:12px 0 0;font-size:18px;line-height:1.5;text-wrap:pretty}.founder .sign{font-weight:700}.founder dl{display:grid;gap:10px;margin:20px 0 0}.founder dl div{padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:0 4px 16px rgba(92,70,30,.08)}.founder dt{color:var(--brand);font-size:14px;font-weight:700}.founder dd{margin:4px 0 0;font-size:18px;font-weight:700;line-height:1.3;text-wrap:balance}
+.under h2{margin-bottom:6px}.last{margin-bottom:10px}.last .fine{text-align:center}
+
+/* phone */
 @media(max-width:899px){
 .home h1{margin:2px 0 6px}.home .sub{margin-bottom:10px;font-size:16px}
 .home .start>.card{padding:14px}.home label.f{margin-bottom:8px}.home .in{min-height:46px;margin-top:3px}
@@ -118,6 +126,11 @@ main,.top,footer{max-width:1160px;padding-left:28px;padding-right:28px}
 h1{font-size:clamp(36px,3.6vw,46px)}
 .reel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;max-width:860px;margin:0 auto;padding:0 0 4px;overflow:visible}
 .pay{margin-top:56px}
+.proof,.how,.founder,.under,.last{margin-inline:auto}.proof{max-width:620px}
+.ideas-from,.how,.founder{margin-top:64px}.ideas-from{text-align:center}.ideas-from ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left}
+.how h2{text-align:center}.how ol{grid-template-columns:repeat(3,1fr);gap:16px}
+.founder{display:grid;grid-template-columns:1.25fr 1fr;gap:0 56px;align-items:center}.founder dl{margin:0;gap:14px}
+.under{max-width:720px;margin-top:64px}.last{max-width:340px}
 .plans{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:none;margin-top:12px;align-items:stretch}
 main.home.picking{display:block}
 .picking .ideas{grid-template-columns:repeat(3,1fr);gap:16px}
@@ -125,5 +138,6 @@ main.home.picking{display:block}
 .picking .send{max-width:620px;margin:18px auto 0}.picking .start{text-align:left}
 .account{max-width:560px}
 }
+@media(min-width:1180px){.ideas-from ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:900px) and (max-width:1179px){.plans{grid-template-columns:repeat(2,minmax(0,1fr));max-width:700px;margin-left:auto;margin-right:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
