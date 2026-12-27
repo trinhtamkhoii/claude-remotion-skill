@@ -22,10 +22,10 @@ const nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
 function when(o){
   const by='Ready by '+day(o.due)+'.';
   if(o.change)return'We are drawing your change. '+by;
-  if(o.step>2)return'A person is checking your video. '+by;
+  if(o.step>2)return'We are checking your video. '+by;
   if(o.hand||queue.machine==null)return by;
   if(!queue.machine)return'Our drawing computer is off right now. Your place is kept. '+by;
-  return queue.minutes?`About ${queue.minutes*(o.place||1)} minutes, from our last videos. Then a person checks it.`:by;
+  return queue.minutes?`About ${queue.minutes*(o.place||1)} minutes, from our last videos. Then we check it.`:by;
 }
 const idea=o=>o.idea.scenes.length?`<details><summary>The idea</summary>${scenes(o.idea)}</details>`:'';
 const unhappy=o=>o.change&&!o.counted?'':`<p class="talk">${o.change?'Still not happy? Tell us and it won’t count.':'Not happy with it?'} ${wa('ready',`Hi, AskFirst video ${o.id}, ${host(o.url)}: ${o.change?'still not happy after the redraw: ':"I'd like a change: "}`)}</p>`;
