@@ -27,7 +27,7 @@ addEventListener('click',e=>{const a=e.target.closest?.('[data-wa]');
 const icon=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const us=$('#us');
 if(us)us.innerHTML=wa('footer',about(),icon('<path d="M3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 3.1 3z"/><path d="M9.3 8c-.9 3.1 3.5 7.5 6.7 6.7l.3-1.7-2-1-.9.8a5.5 5.5 0 0 1-2.2-2.2l.8-.9-1-2z"/>')+'WhatsApp')+[
-  ['https://www.instagram.com/askfirst.now/','Instagram','<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M16.9 7.1h.01"/>'],
+  ['https://www.instagram.com/askfirst_now/','Instagram','<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M16.9 7.1h.01"/>'],
   ['https://www.facebook.com/profile.php?id=61597162693036','Facebook','<path d="M14 21v-7.5h2.8l.5-3.3H14V8.3c0-1 .5-1.7 1.7-1.7h1.7V3.7c-3.9-.8-6.9.6-6.9 4.2v2.3H7.7v3.3h2.8V21z"/>'],
   ['https://www.youtube.com/@askfirstnow','YouTube','<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.3 9.3v5.4l4.6-2.7z"/>'],
   ['mailto:askfirsthelp@gmail.com','Email','<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/>'],
